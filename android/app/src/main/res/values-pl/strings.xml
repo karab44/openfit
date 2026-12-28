@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenFit</string>
+
+    <!-- App drawer -->
+    <string name="open_treadmill_control">Otwórz sterowanie bieżnią</string>
+    <string name="drawer_theme_units">motyw %1$s · %2$s</string>
+    <string name="section_train">Trening</string>
+    <string name="home">Start</string>
+    <string name="quick_start">Szybki start</string>
+    <string name="workouts">Treningi</string>
+    <string name="series">Serie</string>
+    <string name="virtual_routes">Trasy wirtualne</string>
+    <string name="manual_control">Sterowanie ręczne</string>
+    <string name="section_discover">Odkrywaj</string>
+    <string name="browse">Przeglądaj</string>
+    <string name="find_a_video">Znajdź wideo</string>
+    <string name="community_library">Biblioteka społeczności</string>
+    <string name="section_you">Ty</string>
+    <string name="training_plans">Plany treningowe</string>
+    <string name="history">Historia</string>
+    <string name="devices">Urządzenia</string>
+    <string name="profiles">Profile</string>
+    <string name="coach_designer">Projektant trenera</string>
+    <string name="keys_and_services">Klucze i usługi</string>
+    <string name="about_and_legal">O aplikacji i kwestie prawne</string>
+    <string name="section_settings">Ustawienia</string>
+    <string name="fullscreen">Pełny ekran</string>
+    <string name="fullscreen_description">Ukryj pasek stanu i pasek zadań</string>
+    <string name="back">Wstecz</string>
+    <string name="menu">Menu</string>
+
+    <!-- Language -->
+    <string name="language_title">Język</string>
+    <string name="language_follow_system">Zgodnie z systemem</string>
+    <string name="language_english">English</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_french">Français</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_portuguese">Português</string>
+    <string name="language_dutch">Nederlands</string>
+    <string name="language_polish">Polski</string>
+    <string name="language_swedish">Svenska</string>
+    <string name="language_turkish">Türkçe</string>
+
+    <!-- Backup / restore -->
+    <string name="save_a_backup">Zapisz kopię zapasową</string>
+    <string name="restore_a_backup">Przywróć kopię zapasową</string>
+    <string name="backup_saved">Kopia zapasowa zapisana (%1$d plików). Zapisane klucze nie są dołączone: dodaj je ponownie po przywróceniu.</string>
+    <string name="backup_save_failed">Nie udało się zapisać kopii zapasowej: %1$s</string>
+    <string name="finish_workout_first">Najpierw zakończ trening: przywracanie ponownie uruchamia OpenFit.</string>
+    <string name="restore_this_backup">Przywrócić tę kopię zapasową?</string>
+    <string name="restore_backup_body">Profile, ustawienia, treningi, historia i trener na tym tablecie zostaną zastąpione danymi z kopii zapasowej, a następnie OpenFit się ponownie uruchomi. Zapisane klucze pozostaną bez zmian.</string>
+    <string name="restored_files">Przywrócono %1$d plików. OpenFit się ponownie uruchamia.</string>
+    <string name="nothing_was_changed">Nic nie zostało zmienione: %1$s</string>
+    <string name="restore">Przywróć</string>
+    <string name="cancel">Anuluj</string>
+
+    <!-- Health Connect -->
+    <string name="health_connect">Health Connect</string>
+    <string name="health_connect_unavailable">Health Connect nie jest dostępny na tym urządzeniu.</string>
+    <string name="health_connect_description">Wyślij każdy ukończony trening do Health Connect: chodzenie lub bieganie, dystans, kalorie, wznios, tętno i prędkość. Aplikacje takie jak Fitbit i Google Fit mogą je następnie wyświetlać. OpenFit tylko zapisuje, niczego nie odczytuje.</string>
+    <string name="send_workouts">Wyślij treningi</string>
+    <string name="send_all_past_workouts">Wyślij też wszystkie wcześniejsze treningi</string>
+    <string name="done">Gotowe</string>
+    <!-- Home dashboard -->
+    <string name="pick_up_where_you_left_off">KONTYNUUJ OD MIEJSCA PRZERWANIA</string>
+    <string name="resume">Wznów</string>
+    <string name="start">Start</string>
+    <string name="today">Dzisiaj</string>
+    <string name="yesterday">Wczoraj</string>
+    <string name="this_week">Ten tydzień</string>
+    <string name="last_week">Ostatni tydzień</string>
+    <string name="this_month">Ten miesiąc</string>
+    <string name="last_month">Ostatni miesiąc</string>
+    <string name="earlier">Wcześniejsze</string>
+    <string name="no_workouts_yet">Brak treningów</string>
+    <string name="no_workouts_yet_body">Rozpocznij pierwszy trening, a pojawi się tutaj.</string>
+    <string name="start_a_workout">Rozpocznij trening</string>
+    <string name="browse_workouts">Przeglądaj treningi</string>
+    <string name="this_week_in_numbers">TEN TYDZIEŃ W LICZBACH</string>
+    <string name="workouts_label">Treningi</string>
+    <string name="distance">Dystans</string>
+    <string name="calories">Kalorie</string>
+    <string name="climb">Wznios</string>
+    <string name="heart_rate">Tętno</string>
+    <string name="avg_heart_rate">Śr. tętno</string>
+    <string name="no_heart_rate_data">Brak danych o tętnie</string>
+    <string name="no_heart_rate_data_body">Sparuj czujnik tętna w Urządzeniach, aby zobaczyć średnią.</string>
+    <string name="community">Społeczność</string>
+    <string name="community_detail_title">Szczegóły społeczności</string>
+    <string name="community_detail_rating">Ocena %1$d · %2$s</string>
+    <string name="virtual_trails">Trasy wirtualne</string>
+    <string name="virtual_trails_body">Biegaj lub chodź po prawdziwej trasie, a bieżnia będzie podążać za jej profilem.</string>
+    <string name="open">Otwórz</string>
+    <string name="coach">Trener</string>
+    <string name="coach_body">Stwórz plan, a następnie realizuj go dzień po dniu.</string>
+    <string name="open_coach">Otwórz trenera</string>
+    <string name="hud_hold_zone_full">Utrzymuję %1$s na %2$s — %3$s bpm. Dotknij, aby zatrzymać.</string>
+    <string name="hud_stat_picker_add">Dodaj statystykę</string>
+    <string name="hud_stat_picker_show_in_tile">Pokaż na kafelku</string>
+    <string name="hud_stat_shown">Wyświetlane</string>
+    <string name="hud_stat_remove_tile">Usuń kafelek</string>
+    <string name="hr_coach_card_title">Trener tętna</string>
+    <string name="hr_coach_card_desc">Dostosowuje wskazówki dotyczące tempa do bieżącego tętna.</string>
+    <string name="quick_start_title">Szybki start</string>
+    <string name="quick_start_body">Wejdź od razu w trening.</string>
+    <string name="open_quick_start">Otwórz szybki start</string>
+    <string name="series_title">Serie</string>
+    <string name="series_body">Realizuj plan wielotygodniowy.</string>
+    <string name="open_series">Otwórz serie</string>
+    <string name="manual_control_title">Sterowanie ręczne</string>
+    <string name="manual_control_body">Ustaw prędkość i nachylenie samodzielnie.</string>
+    <string name="open_manual_control">Otwórz sterowanie ręczne</string>
+    <string name="browse_title">Przeglądaj</string>
+    <string name="browse_body">Znajdź trening po nazwie lub etykiecie.</string>
+    <string name="open_browse">Otwórz przeglądanie</string>
+    <string name="community_library_title">Biblioteka społeczności</string>
+    <string name="community_library_body">Treningi udostępnione przez społeczność.</string>
+    <string name="open_community_library">Otwórz bibliotekę społeczności</string>
+    <string name="training_plans_title">Plany treningowe</string>
+    <string name="training_plans_body">Zestawione plany do realizacji.</string>
+    <string name="open_training_plans">Otwórz plany treningowe</string>
+    <string name="history_title">Historia</string>
+    <string name="history_body">Wszystko, co ukończyłeś.</string>
+    <string name="open_history">Otwórz historię</string>
+    <string name="devices_title">Urządzenia</string>
+    <string name="devices_body">Sparuj bieżnię i czujniki.</string>
+    <string name="open_devices">Otwórz urządzenia</string>
+    <string name="profiles_title">Profile</string>
+    <string name="profiles_body">Zarządzaj tym, kto trenuje.</string>
+    <string name="open_profiles">Otwórz profile</string>
+    <string name="coach_designer_title">Projektant trenera</string>
+    <string name="coach_designer_body">Zaprojektuj własnego trenera.</string>
+    <string name="open_coach_designer">Otwórz projektanta trenera</string>
+    <string name="keys_services_title">Klucze i usługi</string>
+    <string name="keys_services_body">Zarządzaj kluczami i połączonymi usługami.</string>
+    <string name="open_keys_services">Otwórz klucze i usługi</string>
+    <string name="about_legal_title">O aplikacji i kwestie prawne</string>
+    <string name="about_legal_body">Informacje o OpenFit i kwestie prawne.</string>
+    <string name="open_about_legal">Otwórz informacje o aplikacji</string>
+    <!-- Update -->
+    <string name="update_available">Dostępna aktualizacja</string>
+    <string name="update_available_body">Zaktualizować teraz? OpenFit pobierze aktualizację, sprawdzi ją, a Android poprosi o potwierdzenie instalacji. Po tym aplikacja się ponownie uruchomi.</string>
+    <string name="update">Aktualizuj</string>
+    <string name="later">Później</string>
+
+    <!-- Devices -->
+    <string name="pair_treadmill">Sparuj bieżnię</string>
+    <string name="pair_heart_rate">Sparuj tętno</string>
+    <string name="connected">Połączono</string>
+    <string name="not_connected">Nie połączono</string>
+    <string name="speed">Prędkość</string>
+    <string name="incline">Nachylenie</string>
+    <string name="kmh">km/h</string>
+    <string name="mph">mph</string>
+    <string name="percent">%</string>
+
+    <!-- Home dashboard -->
+    <string name="today_workout">Dzisiejszy trening</string>
+    <string name="today_workout_hint">Dzisiejszy trening</string>
+    <string name="no_workout_today">Brak treningu dzisiaj</string>
+    <string name="no_workout_today_hint">Brak treningu dzisiaj</string>
+    <string name="browse_workouts_hint">Przeglądaj treningi</string>
+    <string name="recent_workouts">Ostatnie treningi</string>
+    <string name="recent_workouts_hint">Ostatnie treningi</string>
+    <string name="no_recent_workouts">Brak ostatnich treningów</string>
+    <string name="no_recent_workouts_hint">Brak ostatnich treningów</string>
+    <string name="workouts_completed">Ukończone treningi</string>
+    <string name="workouts_completed_hint">Ukończone treningi</string>
+    <string name="total_time">Czas całkowity</string>
+    <string name="total_time_hint">Czas całkowity</string>
+    <string name="total_distance">Dystans całkowity</string>
+    <string name="total_distance_hint">Dystans całkowity</string>
+    <string name="total_calories">Kalorie całkowite</string>
+    <string name="total_calories_hint">Kalorie całkowite</string>
+    <string name="km">km</string>
+    <string name="calories_hint">kcal</string>
+    <string name="minutes">min</string>
+    <string name="minutes_hint">min</string>
+    <string name="hours">h</string>
+    <string name="hours_hint">h</string>
+    <string name="seconds">s</string>
+    <string name="seconds_hint">s</string>
+    <string name="today_workout_completed">Dzisiejszy trening ukończony</string>
+    <string name="today_workout_completed_hint">Dzisiejszy trening ukończony</string>
+    <string name="today_workout_completed_body">Ukończyłeś dzisiejszy trening. Świetna robota!</string>
+    <string name="today_workout_completed_body_hint">Ukończyłeś dzisiejszy trening. Świetna robota!</string>
+    <string name="view_summary">Zobacz podsumowanie</string>
+    <string name="view_summary_hint">Zobacz podsumowanie</string>
+    <string name="dismiss">Odrzuć</string>
+    <string name="dismiss_hint">Odrzuć</string>
+    <!-- Plurals -->
+    <plurals name="workouts_count">
+        <item quantity="one">%d trening</item>
+        <item quantity="few">%d treningi</item>
+        <item quantity="many">%d treningów</item>
+        <item quantity="other">%d treningów</item>
+    </plurals>
+
+    <!-- Home dashboard: session & resume -->
+    <string name="openfit_closed_at">OpenFit zamknięto o %1$s dnia %2$s.</string>
+    <string name="todays_session">DZISIEJSZA SESJA · %1$s</string>
+    <string name="plan_session_progress">%1$d min · ukończono %2$d z %3$d sesji</string>
+    <string name="plan">Plan</string>
+    <string name="your_workouts">Twoje treningi</string>
+    <string name="workout_detail">%1$s · %2$d kroków</string>
+    <string name="from_the_community">Od społeczności</string>
+    <string name="community_detail_min">%1$d min</string>
+    <string name="community_rating"> · ★ %1$s</string>
+    <string name="start_something_new">Zacznij coś nowego</string>
+    <string name="my_workouts">Moje treningi</string>
+    <string name="start_where_you_left_off">START OD MIEJSCA PRZERWANIA</string>
+    <string name="featured">WYBRANE</string>
+    <string name="up_to">do %1$s</string>
+    <string name="percent_max">maks. %1$d %%</string>
+    <string name="last_run">ostatni bieg %1$s</string>
+    <string name="edit">Edytuj</string>
+    <string name="welcome">WITAJ</string>
+    <string name="run_anywhere_in_the_world">Biegaj gdziekolwiek na świecie</string>
+    <string name="find_a_running_video">Znajdź wideo z bieganiem</string>
+    <string name="see_all">Zobacz wszystkie</string>
+    <string name="of_goal_min">z %1$d min</string>
+    <string name="this_week_label">TEN TYDZIEŃ</string>
+    <string name="workout_lower">trening</string>
+    <string name="workouts_lower">treningi</string>
+    <string name="cals">kcal</string>
+    <string name="streak">SERIA</string>
+    <string name="week_streak">w tym tygodniu: %1$d</string>
+    <string name="week">tydzień</string>
+    <string name="weeks">tygodnie</string>
+    <string name="best_in_a_row">rekord %1$d · z rzędu</string>
+    <string name="no_treadmill_yet">Jeszcze bez bieżni</string>
+    <string name="find_yours_once">Znajdź ją raz; OpenFit ją zapamięta.</string>
+    <string name="in_use_by_hand">W użyciu ręcznie</string>
+    <string name="openfit_sends_nothing">OpenFit niczego nie wysyła.</string>
+    <string name="workout_running">Trening w toku</string>
+    <string name="connecting">Łączenie…</string>
+    <string name="ready">Gotowe</string>
+    <string name="connects_when_you_start">%1$s · łączy się po starcie</string>
+    <string name="treadmill_label">BIEŻNIA</string>
+    <string name="days_ago">%1$d dni temu</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="minutes_short">%1$d min</string>
+    <!-- Manual control & treadmill -->
+    <string name="drive_treadmill_by_hand">Steruj bieżnią ręcznie</string>
+    <string name="demo_treadmill">Bieżnia demo</string>
+    <string name="finding_walk">Szukam spaceru przez %1$s…</string>
+    <string name="speed_ceiling">Limit prędkości</string>
+    <string name="incline_ceiling">Limit nachylenia</string>
+    <string name="ceiling_summary">Prędkość %1$s · Nachylenie %2$s</string>
+    <string name="crash_recovery">Aplikacja zamknęła się nieoczekiwanie za ostatnim razem. Jeśli trening był w toku, bieżnia może nadal się poruszać: sprawdź ją, a następnie odrzuć.</string>
+    <string name="greeting">Cześć, %1$s</string>
+    <string name="bluetooth_instruction">Upewnij się, że Bluetooth jest włączony, a bieżnia zasilana.</string>
+
+    <!-- OfitApp: update, crash recovery, end workout, connect, drawer -->
+    <string name="update_available_version">Dostępna jest wersja OpenFit %1$s</string>
+    <string name="treadmill_still_running">Bieżnia nadal działa</string>
+    <string name="belt_kept_running">OpenFit zamknął się podczas treningu, a bieżnia nadal porusza się z prędkością %1$s. Zatrzymać ją teraz?</string>
+    <string name="stop_the_belt">Zatrzymaj bieżnię</string>
+    <string name="leave_it_running">Pozostaw w ruchu</string>
+    <string name="new_workout">Nowy trening</string>
+    <string name="end_cool_down">Zakończyć schładzanie?</string>
+    <string name="end_workout">Zakończyć trening?</string>
+    <string name="end_workout_body">Bieżnia zatrzyma się teraz. Trening zostanie zapisany w Historii.</string>
+    <string name="cool_down_body">Rozpocznie się 10-minutowe schładzanie: bieżnia zwolni do spokojnego marszu, a następnie się zatrzyma. Aby zatrzymać ją natychmiast, użyj E-STOP.</string>
+    <string name="end_workout_short_body">Trening kończy się tutaj i zostanie zapisany w Historii, jeśli trwał co najmniej minutę.</string>
+    <string name="start_cool_down">Rozpocznij schładzanie</string>
+    <string name="end_workout_action">Zakończ trening</string>
+    <string name="keep_going">Kontynuuj</string>
+    <string name="workout_summary">Podsumowanie treningu</string>
+    <string name="connect_now">Połącz teraz</string>
+    <string name="look_for_equipment">Szukaj sprzętu</string>
+    <string name="connect_instruction">Włącz sprzęt i zamknij inne aplikacje fitness, które mogą być z nim połączone, a następnie go wyszukaj. Na liście pojawią się wszystkie pobliskie urządzenia Bluetooth, więc wybierz to o nazwie I_TL. Nie jest potrzebne parowanie.</string>
+    <string name="choose_equipment">Wybierz swój sprzęt</string>
+    <string name="looking_for_equipment">Szukam sprzętu… włącz go i trzymaj blisko. Dotknij Szukaj ponownie, aby wyszukać jeszcze raz.</string>
+    <string name="nothing_found_yet">Nic nie znaleziono.</string>
+    <string name="ifit_console_hint">Jeśli Twoja bieżnia ma konsolę iFit, może pojawić się jako konsola. Wybierz ją mimo to — OpenFit steruje bieżnią przez konsolę.</string>
+    <string name="signal_label">sygnał %1$d dBm</string>
+    <string name="looking_short">Szukam…</string>
+    <string name="look_again">Szukaj ponownie</string>
+    <string name="close">Zamknij</string>
+    <plurals name="files_count">
+        <item quantity="one">%d plik</item>
+        <item quantity="few">%d pliki</item>
+        <item quantity="many">%d plików</item>
+        <item quantity="other">%d plików</item>
+    </plurals>
+
+    <!-- Workout controls -->
+    <string name="stop">Stop</string>
+    <string name="emergency_stop">AWARYJNE ZATRZYMANIE</string>
+
+    <!-- Advanced / unlock -->
+    <string name="hide_advanced">Ukryj zaawansowane</string>
+    <string name="advanced_unlock_prompt">Zaawansowane: wpisz kod odblokowania ręcznie</string>
+    <string name="unlock_code_label">Kod odblokowania (72 znaki szesnastkowe)</string>
+    <string name="save_unlock">Zapisz odblokowanie</string>
+    <string name="ready_to_accept_commands">Gotowy do przyjmowania poleceń</string>
+    <string name="unlock_treadmill">Odblokuj bieżnię</string>
+    <string name="take_control">Przejmij kontrolę</string>
+
+    <!-- Slider / ceiling rows -->
+    <string name="slider_row">%1$s: %2$s</string>
+    <string name="ceiling_row_label">%1$s (%2$s)</string>
+
+    <!-- Workout end -->
+    <string name="workout_not_saved_short">Trening zakończony. Trwał mniej niż minutę, więc nie został zapisany w Historii.</string>
+    <string name="save_anyway">Zapisz mimo to</string>
+
+    <!-- Treadmill connect / demo -->
+    <string name="your_treadmill">TWOJA BIEŻNIA</string>
+    <string name="max_speed_incline">Do %1$s, nachylenie %2$s do %3$s</string>
+    <string name="not_connected_note">Nie połączono. Włącz bieżnię i zamknij inne aplikacje fitness, które mogą być z nią połączone, a następnie dotknij Połącz. Na liście pojawią się wszystkie pobliskie urządzenia Bluetooth, więc wybierz to o nazwie I_TL. Nie jest potrzebne parowanie.</string>
+    <string name="demo_treadmill_body">Symulacja; nic realnego się nie porusza. Wyłącz, aby użyć prawdziwej bieżni.</string>
+    <string name="no_equipment">Brak sprzętu</string>
+    <string name="no_equipment_body">Trenuj tylko na ekranie, z sugerowanymi prędkościami; nic nie jest wysyłane do żadnego sprzętu.</string>
+    <string name="choose_equipment_hint">Wybierz to o nazwie I_TL. Nie jest potrzebne parowanie.</string>
+    <string name="sessions_done">%1$d min · ukończono %2$d z %3$d sesji</string>
+    <string name="workout">trening</string>
+
+    <!-- Workout HUD -->
+    <string name="hud_stat_incline">Nachylenie</string>
+    <string name="hud_stat_distance">Dystans</string>
+    <string name="hud_stat_avg_pace">Śr. tempo</string>
+    <string name="hud_stat_remaining">Pozostało</string>
+    <string name="hud_stat_elapsed">Upłynęło</string>
+    <string name="hud_stat_calories">Kalorie</string>
+    <string name="hud_stat_vert_gain">Suma przewyższeń</string>
+    <string name="hud_stat_speed">Prędkość</string>
+    <string name="hud_stat_heart_rate">Tętno</string>
+    <string name="hud_stat_avg_heart_rate">Śr. tętno</string>
+    <string name="hud_coach_title">Jak mocno pchać</string>
+    <string name="hud_coach_level_gentle">Łagodny</string>
+    <string name="hud_coach_level_normal">Normalny</string>
+    <string name="hud_coach_level_strong">Silny</string>
+    <string name="hud_zone_1">Łatwa</string>
+    <string name="hud_zone_2">Tłuszczenie</string>
+    <string name="hud_zone_3">Tlenowa</string>
+    <string name="hud_zone_4">Próg</string>
+    <string name="hud_zone_5">Maks.</string>
+    <string name="hud_hold_zone">♥ Utrzymuję strefę %1$s (dotknij, aby wyłączyć)</string>
+    <string name="hud_hold_zone_title">Utrzymuj strefę tętna</string>
+    <string name="hud_hold_zone_turn_off">Wyłącz utrzymywanie strefy</string>
+    <string name="hud_hold_zone_on">Utrzymywanie strefy włączone</string>
+
+    <!-- Workout HUD: coach menu -->
+    <string name="hud_coach_title_run">Biegaj z trenerem</string>
+    <string name="hud_coach_title_ride">Jedź z trenerem</string>
+    <string name="hud_coach_row_detail_run">biegnie przed Tobą w Twoim tempie i dopinguje</string>
+    <string name="hud_coach_row_detail_ride">jedzie przed Tobą w Twoim tempie i dopinguje</string>
+    <string name="hud_coach_pace_detail_run">dopasuj kroki trenera do wideo</string>
+    <string name="hud_coach_pace_detail_ride">dopasuj pedałowanie trenera do roweru</string>
+    <string name="hud_coach_no_coach_detail_run">brak trenera na wideo</string>
+    <string name="hud_coach_no_coach_detail_ride">brak trenera na przejażdżce</string>
+    <string name="hud_coach_on">Trener włączony</string>
+    <string name="hud_coach_voice">Głos trenera</string>
+    <string name="hud_coach_voice_detail">nadchodzące zmiany, doping i ciekawostki o miejscu, na głos</string>
+    <string name="hud_coach_captions">Napisy</string>
+    <string name="hud_coach_captions_detail">to, co mówi trener, nad kontrolkami</string>
+    <string name="hud_coach_man">mężczyzna</string>
+    <string name="hud_coach_woman">kobieta</string>
+    <string name="hud_coach_voice_volume">Głośność głosu trenera %1$d %%</string>
+    <string name="hud_coach_voice_off">Głośność głosu trenera (głos wyłączony)</string>
+    <string name="hud_coach_voice_sub">głos w tle wideo i muzyki</string>
+    <string name="hud_coach_pace">Tempo trenera %1$.2fx</string>
+    <string name="hud_coach_size">Rozmiar trenera %1$d %%</string>
+    <string name="hud_menu_show_song">Pokaż odtwarzany utwór</string>
+    <string name="hud_menu_show_song_detail">pozwól muzyce OpenFit w dostępie do powiadomień Androida</string>
+    <string name="hud_menu_coach_reset">Przywróć trenera</string>
+    <string name="hud_menu_coach_reset_detail">na zwykłe miejsce (przytrzymaj trenera, aby go przesunąć)</string>
+    <string name="hud_menu_design_coach">Zaprojektuj trenera</string>
+    <string name="hud_menu_design_coach_detail">twórz i zapisuj trenerów: imię, głos, strój i wygląd</string>
+    <string name="hud_menu_no_coach">Bez trenera</string>
+    <string name="hud_sound">Dźwięk</string>
+    <string name="hud_sound_with">Dźwięk · %1$s</string>
+
+    <!-- Workout HUD: accessibility -->
+    <string name="hud_a11y_menu">Menu</string>
+    <string name="hud_a11y_back">Wstecz</string>
+    <string name="hud_a11y_sound">Dźwięk: Twoja muzyka i wideo</string>
+    <string name="hud_a11y_hide_controls">Ukryj kontrolki. Dotknij wideo, aby je przywrócić.</string>
+    <string name="hud_a11y_swap_sides">Zamień strony prędkości i nachylenia</string>
+    <string name="hud_a11y_scenery">Sceneria: krajobraz, pora dnia i pogoda</string>
+    <string name="hud_a11y_back_30">Wstecz o 30 sekund</string>
+    <string name="hud_a11y_forward_30">Do przodu o 30 sekund</string>
+    <string name="hud_a11y_playback_speed">Prędkość odtwarzania</string>
+    <string name="hud_a11y_show_controls">Pokaż kontrolki</string>
+    <string name="hud_a11y_pause">Wstrzymaj trening</string>
+    <string name="hud_a11y_resume">Wznów trening</string>
+
+    <!-- Workout HUD: labels -->
+    <string name="hud_label_incline">NACHYLENIE</string>
+    <string name="hud_label_speed">PRĘDKOŚĆ</string>
+    <string name="hud_label_no_equipment">Brak sprzętu</string>
+    <string name="hud_label_skip">Pomiń</string>
+    <string name="hud_label_end">Zakończ</string>
+    <string name="hud_label_estop">E-STOP</string>
+    <string name="hud_dialog_adjust_speed">Dostosuj prędkość</string>
+    <string name="hud_dialog_adjust_incline">Dostosuj nachylenie</string>
+    <string name="hud_pill_no_treadmill">BEZ BIEŻNI</string>
+    <string name="hud_next">Następnie: %1$s · %2$.1f%%</string>
+    <string name="hud_next_incline">Następnie %1$.1f%%</string>
+    <string name="hud_next_speed">Następnie %1$.1f</string>
+    <string name="hud_last_step">Ostatni etap</string>
+
+    <!-- Workout HUD: tiles -->
+    <string name="hud_tile_incline">nachylenie %</string>
+    <string name="hud_tile_avg_pace">śr. tempo %1$s</string>
+    <string name="hud_tile_remaining">pozostało</string>
+    <string name="hud_tile_elapsed">upłynęło</string>
+    <string name="hud_tile_cals">kcal (szac.)</string>
+    <string name="hud_tile_vert_gain">wzniesienia (%1$s)</string>
+    <string name="hud_tile_speed">prędkość %1$s</string>
+    <string name="hud_tile_bpm">bpm</string>
+    <string name="hud_tile_bpm_zone">bpm · strefa %1$d</string>
+    <string name="hud_tile_bpm_grips">bpm (uchwyt)</string>
+    <string name="hud_tile_avg_bpm">śr. bpm</string>
+    <string name="hud_tile_avg_bpm_max">śr. bpm · maks. %1$d</string>
+
+    <!-- Workout HUD: status -->
+    <string name="hud_status_finished_hr">Zakończono · śr. %1$d bpm, maks. %2$d bpm</string>
+    <string name="hud_status_finished">Zakończono</string>
+    <string name="hud_status_stopped">Zatrzymano</string>
+    <string name="hud_status_ended">Zakończono: %1$s</string>
+    <string name="hud_status_ended_default">bieżnia przestała odpowiadać</string>
+    <string name="hud_status_step">Etap %1$d z %2$d · %3$s / %4$s</string>
+    <string name="hud_status_not_started">Nie rozpoczęto</string>
+
+    <!-- Workout HUD: nudge and range -->
+    <string name="hud_nudge_plus">+0,5</string>
+    <string name="hud_nudge_minus">-0,5</string>
+    <string name="hud_range">Zakres od %1$.1f do %2$.1f %3$s</string>
+
+    <!-- Workout HUD: buttons, headers and menus -->
+    <string name="hud_label_rejoin">Przywróć</string>
+    <string name="hud_btn_pause">Pauza</string>
+    <string name="hud_btn_cool_down">Schładzanie</string>
+    <string name="hud_btn_again">Jeszcze raz</string>
+    <string name="hud_suggested">SUGEROWANE</string>
+    <string name="hud_speed_header">PRĘDKOŚĆ</string>
+    <string name="hud_speed_header_coach">♥ PRĘDKOŚĆ</string>
+    <string name="hud_rejoin_program">Wróć do programu</string>
+    <string name="hud_coach_rejoin">♥ Trener: wróć</string>
+    <string name="hud_done">Gotowe</string>
+    <string name="hud_music_volume">Głośność muzyki %1$d %%</string>
+    <string name="hud_match">dopasuj</string>
+    <string name="hud_video_speed">Prędkość wideo</string>
+    <string name="hud_match_speed">Dopasuj do mojej prędkości</string>
+    <string name="hud_match_speed_on">Dopasuj do mojej prędkości: wł.</string>
+    <string name="hud_match_speed_detail_preview">1× zgodnie z planem; ustaw szybszą lub wolniejszą prędkość przyciskami + i −, aby przyspieszyć lub zwolnić</string>
+    <string name="hud_match_speed_detail">1× zgodnie z planem; szybszy lub wolniejszy pas przyspiesza lub zwalnia</string>
+    <string name="hud_skip_intro_on">Pomiń wstęp i zakończenie: wł.</string>
+    <string name="hud_skip_intro_off">Pomiń wstęp i zakończenie: wył.</string>
+    <string name="hud_skip_intro_detail">zaczyna tam, gdzie zaczyna się bieg, i kończy tam, gdzie kończy się bieg</string>
+</resources>

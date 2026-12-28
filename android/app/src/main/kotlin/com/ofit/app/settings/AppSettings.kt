@@ -46,6 +46,19 @@ class AppSettings(context: Context, prefsName: String = BASE_PREFS) {
         _units.value = units
     }
 
+    private val _language = MutableStateFlow(globalPrefs.getString(KEY_LANGUAGE, "") ?: "")
+
+    /**
+     * The app's display language, as a BCP-47 tag. Empty means "follow the system". Applied by
+     * [com.ofit.app.MainActivity] by recreating the activity with a wrapped locale.
+     */
+    val language: StateFlow<String> = _language.asStateFlow()
+
+    fun setLanguage(tag: String) {
+        globalPrefs.edit().putString(KEY_LANGUAGE, tag).apply()
+        _language.value = tag
+    }
+
     private val _hudTiles = MutableStateFlow(com.ofit.app.workout.HudStat.parse(prefs.getString(KEY_HUD_TILES, null)))
 
     /** The workout HUD's top-bar tiles, in order (spec 002, R3). */
@@ -115,6 +128,7 @@ class AppSettings(context: Context, prefsName: String = BASE_PREFS) {
     companion object {
         const val BASE_PREFS = "ofit_settings"
         private const val KEY_UNITS = "units"
+        private const val KEY_LANGUAGE = "language"
         private const val KEY_INSTALL_ID = "install_id"
         private const val KEY_HUD_TILES = "hud_tiles"
         private const val KEY_HUD_SWAPPED = "hud_swapped"

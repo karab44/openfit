@@ -85,6 +85,8 @@ import com.ofit.protocol.TreadmillState
 import com.ofit.protocol.WorkoutTemplates
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /** Minutes a week the goal ring counts towards (the common 150-minute guideline). */
 private const val WEEKLY_GOAL_MINUTES = 150
@@ -145,12 +147,12 @@ fun HomeDashboard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("PICK UP WHERE YOU LEFT OFF", style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
+                    Text(stringResource(R.string.pick_up_where_you_left_off), style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
                     Text(saved.program.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("OpenFit closed at ${clock(point.elapsedMillis)} of ${clock(point.totalMillis)}.", style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
+                    Text(stringResource(R.string.openfit_closed_at, clock(point.elapsedMillis), clock(point.totalMillis)), style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
                 }
-                androidx.compose.material3.Button(onClick = { onResume(saved, point.elapsedMillis) }) { Text("Resume") }
-                androidx.compose.material3.OutlinedButton(onClick = onDismissResume) { Text("Dismiss") }
+                androidx.compose.material3.Button(onClick = { onResume(saved, point.elapsedMillis) }) { Text(stringResource(R.string.resume)) }
+                androidx.compose.material3.OutlinedButton(onClick = onDismissResume) { Text(stringResource(R.string.dismiss)) }
             }
         }
 
@@ -169,12 +171,12 @@ fun HomeDashboard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("TODAY'S SESSION · ${status.plan.name.uppercase()}", style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
+                    Text(stringResource(R.string.todays_session, status.plan.name.uppercase()), style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
                     Text(next.name.substringAfter(" · "), fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${next.totalDurationSeconds / 60} min · ${status.done} of ${status.plan.totalSessions} sessions done", style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
+                    Text(stringResource(R.string.sessions_done, next.totalDurationSeconds / 60, status.done, status.plan.totalSessions), style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
                 }
-                androidx.compose.material3.Button(onClick = { onPlanStart(next) }) { Text("Start") }
-                androidx.compose.material3.OutlinedButton(onClick = onPlans) { Text("Plan") }
+                androidx.compose.material3.Button(onClick = { onPlanStart(next) }) { Text(stringResource(R.string.start)) }
+                androidx.compose.material3.OutlinedButton(onClick = onPlans) { Text(stringResource(R.string.plan)) }
             }
         }
 
@@ -205,35 +207,36 @@ fun HomeDashboard(
 
         // 3. Shelves.
         if (workouts.isNotEmpty()) {
-            Shelf("Your workouts", onSeeAll = onMyWorkouts) {
+            Shelf(stringResource(R.string.your_workouts), onSeeAll = onMyWorkouts) {
                 items(workouts.sortedByDescending { it.updatedAtMillis }, key = { it.id }) { saved ->
                     PosterCard(
                         title = saved.program.name,
-                        detail = "${lengthText(saved.program.totalDurationSeconds)} · ${saved.program.steps.size} steps",
+                        detail = stringResource(R.string.workout_detail, lengthText(saved.program.totalDurationSeconds), saved.program.steps.size),
                         onClick = { onOpenWorkout(saved) },
                     ) { WorkoutArt(youtubeIdFor(saved.id), saved.program.steps, accent, Modifier.fillMaxSize()) }
                 }
             }
         }
         if (community.isNotEmpty()) {
-            Shelf("From the community", onSeeAll = onBrowse) {
+            Shelf(stringResource(R.string.from_the_community), onSeeAll = onBrowse) {
                 items(community.take(12), key = { it.id }) { entry ->
                     PosterCard(
                         title = entry.name,
-                        detail = "${entry.durationSeconds / 60} min" + (if (entry.ratings > 0) " · ★ %.1f".format(entry.rating) else ""),
+                        detail = stringResource(R.string.community_detail_min, entry.durationSeconds / 60) +
+                            (if (entry.ratings > 0) stringResource(R.string.community_rating, "%.1f".format(entry.rating)) else ""),
                         onClick = onBrowse,
                     ) { WorkoutArt(entry.videoId, emptyList(), accent, Modifier.fillMaxSize()) }
                 }
             }
         }
         // 3D landscapes to run through, no video needed.
-        Shelf("Virtual trails", onSeeAll = { onTrail(com.ofit.protocol.TrailProgram.TRAILS.first().key) }) {
+        Shelf(stringResource(R.string.virtual_trails), onSeeAll = { onTrail(com.ofit.protocol.TrailProgram.TRAILS.first().key) }) {
             items(com.ofit.protocol.TrailProgram.TRAILS, key = { it.key }) { trail ->
                 PosterCard(title = trail.name, detail = trail.blurb, onClick = { onTrail(trail.key) }) { TrailPicture(trail.key) }
             }
         }
         // Tap to play (3D, pick the scenery before Start); the pencil edits it instead (user 2026-11-25).
-        Shelf("Start something new", onSeeAll = null) {
+        Shelf(stringResource(R.string.start_something_new), onSeeAll = null) {
             items(WorkoutTemplates.all, key = { it.name }) { template ->
                 val blank = template.name == "Blank" // nothing to play: it is for building
                 PosterCard(
@@ -248,12 +251,12 @@ fun HomeDashboard(
 
         // 4. Everything else, as pills.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Pill("Quick start", Icons.Filled.Bolt, onQuickStart)
-            Pill("Browse", Icons.Filled.Movie, onBrowse)
-            Pill("My workouts", Icons.AutoMirrored.Filled.List, onMyWorkouts)
-            Pill("Find a video", Icons.Filled.Search, onFindVideo)
-            Pill("History", Icons.Filled.History, onHistory)
-            Pill("Manual control", Icons.Filled.Tune, onManual)
+            Pill(stringResource(R.string.quick_start), Icons.Filled.Bolt, onQuickStart)
+            Pill(stringResource(R.string.browse), Icons.Filled.Movie, onBrowse)
+            Pill(stringResource(R.string.my_workouts), Icons.AutoMirrored.Filled.List, onMyWorkouts)
+            Pill(stringResource(R.string.find_a_video), Icons.Filled.Search, onFindVideo)
+            Pill(stringResource(R.string.history), Icons.Filled.History, onHistory)
+            Pill(stringResource(R.string.manual_control), Icons.Filled.Tune, onManual)
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -313,7 +316,7 @@ private fun HeroCarousel(
                 ) {
                     val isResume = resume?.id == saved.id && last != null
                     Text(
-                        if (isResume) "START WHERE YOU LEFT OFF" else "FEATURED",
+                        if (isResume) stringResource(R.string.start_where_you_left_off) else stringResource(R.string.featured),
                         color = accent,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp,
@@ -334,9 +337,9 @@ private fun HeroCarousel(
                     val units = LocalUnits.current
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Meta(Icons.Filled.Timer, lengthText(p.totalDurationSeconds))
-                        Meta(Icons.Filled.Speed, "up to " + units.speedText(p.steps.maxOfOrNull { it.speedKph } ?: 0.0))
-                        Meta(Icons.AutoMirrored.Filled.TrendingUp, "%.0f %% max".format(p.steps.maxOfOrNull { it.inclinePercent } ?: 0.0))
-                        if (isResume && last != null) Meta(Icons.Filled.History, "last run " + relativeDay(last.startedAtMillis))
+                        Meta(Icons.Filled.Speed, stringResource(R.string.up_to, units.speedText(p.steps.maxOfOrNull { it.speedKph } ?: 0.0)))
+                        Meta(Icons.AutoMirrored.Filled.TrendingUp, stringResource(R.string.percent_max, Math.round(p.steps.maxOfOrNull { it.inclinePercent } ?: 0.0).toInt()))
+                        if (isResume && last != null) Meta(Icons.Filled.History, stringResource(R.string.last_run, relativeDay(last.startedAtMillis)))
                     }
                     Spacer(Modifier.height(20.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -351,7 +354,7 @@ private fun HeroCarousel(
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF0D0D0D))
                             Spacer(Modifier.width(8.dp))
-                            Text("Start", color = Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(stringResource(R.string.start), color = Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         }
                         Box(
                             Modifier
@@ -360,7 +363,7 @@ private fun HeroCarousel(
                                 .background(Color(0x33FFFFFF))
                                 .clickable { onEdit(saved) },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Color.White) }
+                        ) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit), tint = Color.White) }
                     }
                 }
             }
@@ -395,12 +398,12 @@ private fun EmptyHero(onFindVideo: () -> Unit, onQuickStart: () -> Unit) {
             .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.background)))
             .padding(40.dp),
     ) {
-        Text("WELCOME", color = accent, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        Text("Run anywhere in the world", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text(stringResource(R.string.welcome), color = accent, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(stringResource(R.string.run_anywhere_in_the_world), fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Pill("Find a running video", Icons.Filled.Search, onFindVideo)
-            Pill("Quick start", Icons.Filled.Bolt, onQuickStart)
+            Pill(stringResource(R.string.find_a_running_video), Icons.Filled.Search, onFindVideo)
+            Pill(stringResource(R.string.quick_start), Icons.Filled.Bolt, onQuickStart)
         }
     }
 }
@@ -429,7 +432,7 @@ private fun Shelf(title: String, onSeeAll: (() -> Unit)?, content: androidx.comp
                         .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("See all", fontSize = 14.sp)
+                    Text(stringResource(R.string.see_all), fontSize = 14.sp)
                     Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
@@ -516,15 +519,15 @@ private fun WeekGoalCard(history: List<HistoryEntry>, onHistory: () -> Unit, mod
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("$minutes", fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
-                    Text("of $WEEKLY_GOAL_MINUTES min", fontSize = 11.sp, color = Color(0x99FFFFFF))
+                    Text(stringResource(R.string.of_goal_min, WEEKLY_GOAL_MINUTES), fontSize = 11.sp, color = Color(0x99FFFFFF))
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("THIS WEEK", style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.this_week_label), style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Big(week.workouts.toString(), if (week.workouts == 1) "workout" else "workouts")
+                    Big(week.workouts.toString(), if (week.workouts == 1) stringResource(R.string.workout_lower) else stringResource(R.string.workouts_lower))
                     Big(units.distanceValueText(week.distanceMeters), units.distanceUnitLong)
-                    Big("%.0f".format(week.calories), "cals")
+                    Big("%.0f".format(week.calories), stringResource(R.string.cals))
                 }
             }
         }
@@ -541,13 +544,13 @@ private fun StreakCard(history: List<HistoryEntry>, onHistory: () -> Unit, modif
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFB923C), modifier = Modifier.size(36.dp)) }
             Column {
-                Text("STREAK", style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.streak), style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
                 Text(
-                    "${bests.weekStreak} " + if (bests.weekStreak == 1) "week" else "weeks",
+                    stringResource(R.string.week_streak, bests.weekStreak),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                Text("best ${bests.bestWeekStreak} · in a row", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.best_in_a_row, bests.bestWeekStreak), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -563,12 +566,12 @@ private fun TreadmillCard(
 ) {
     val connected = state.connectionState == ConnectionState.CONNECTED
     val (title, detail) = when {
-        name == null -> "No treadmill yet" to "Find yours once; OpenFit remembers it."
-        state.readiness == MachineReadiness.BUSY_LOCAL -> "In use by hand" to "OpenFit sends nothing."
-        connected && state.workoutMode == com.ofit.protocol.WorkoutMode.RUNNING -> "Workout running" to name
-        connected -> "Connected" to name
-        state.connectionState == ConnectionState.CONNECTING -> "Connecting…" to name
-        else -> "Ready" to "$name · connects when you start"
+        name == null -> stringResource(R.string.no_treadmill_yet) to stringResource(R.string.find_yours_once)
+        state.readiness == MachineReadiness.BUSY_LOCAL -> stringResource(R.string.in_use_by_hand) to stringResource(R.string.openfit_sends_nothing)
+        connected && state.workoutMode == com.ofit.protocol.WorkoutMode.RUNNING -> stringResource(R.string.workout_running) to name
+        connected -> stringResource(R.string.connected) to name
+        state.connectionState == ConnectionState.CONNECTING -> stringResource(R.string.connecting) to name
+        else -> stringResource(R.string.ready) to stringResource(R.string.connects_when_you_start, name)
     }
     HomeCard(modifier.clickable { if (name == null) onFind() else if (!connected) onConnect() }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -584,7 +587,7 @@ private fun TreadmillCard(
                 )
             }
             Column(Modifier.weight(1f)) {
-                Text("TREADMILL", style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.treadmill_label), style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
                 Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
@@ -613,17 +616,21 @@ private fun Big(value: String, label: String) {
     }
 }
 
+@Composable
 private fun relativeDay(millis: Long): String {
     val days = ((System.currentTimeMillis() - millis) / 86_400_000L).toInt()
     return when (days) {
-        0 -> "today"
-        1 -> "yesterday"
-        else -> "$days days ago"
+        0 -> stringResource(R.string.today)
+        1 -> stringResource(R.string.yesterday)
+        else -> stringResource(R.string.days_ago, days)
     }
 }
 
 /** "39 min", or "30 s" for a workout under a minute. */
-private fun lengthText(seconds: Int): String = if (seconds < 60) "$seconds s" else "${seconds / 60} min"
+@Composable
+private fun lengthText(seconds: Int): String =
+    if (seconds < 60) stringResource(R.string.seconds_short, seconds)
+    else stringResource(R.string.minutes_short, seconds / 60)
 
 /** A small pencil in the corner of a poster: edit instead of play. */
 @Composable
@@ -639,7 +646,7 @@ private fun androidx.compose.foundation.layout.BoxScope.EditCorner(focus: Modifi
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(androidx.compose.material.icons.Icons.Filled.Edit, contentDescription = "Edit", tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(androidx.compose.material.icons.Icons.Filled.Edit, contentDescription = stringResource(R.string.edit), tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 

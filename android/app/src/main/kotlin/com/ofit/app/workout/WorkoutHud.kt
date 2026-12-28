@@ -92,12 +92,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 import com.ofit.app.settings.LocalUnits
 import com.ofit.protocol.ConnectionState
+import com.ofit.protocol.HeartRateCoach
 import com.ofit.protocol.SafetyLimits
 import com.ofit.protocol.TreadmillState
 import com.ofit.protocol.WorkoutEngineSnapshot
@@ -152,8 +157,8 @@ fun WorkoutHud(
     coachNotice: String? = null,
     onCoachStart: (Int) -> Unit = {},
     onCoachStop: () -> Unit = {},
-    coachLevel: String = "Normal",
-    onCoachLevel: (String) -> Unit = {},
+    coachLevel: HeartRateCoach.Aggressiveness = HeartRateCoach.Aggressiveness.NORMAL,
+    onCoachLevel: (HeartRateCoach.Aggressiveness) -> Unit = {},
     /** Leave the workout screen (asks first while a workout runs). */
     onBack: () -> Unit = {},
     /** Jump to a point in the workout. */
@@ -202,6 +207,7 @@ fun WorkoutHud(
     /** 3D scenery (null with a video): the HUD's scenery button. */
     onScenery: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     var editing by remember { mutableStateOf<OverrideTarget?>(null) }
     val units = LocalUnits.current
@@ -276,11 +282,11 @@ fun WorkoutHud(
                 ) {
                     // Menu first, then back: the same order as every other screen (user report 2026-11-24).
                     com.ofit.app.ui.LocalOpenMenu.current?.let { open ->
-                        HudSquareButton(icon = Icons.Filled.Menu, description = "Menu", enabled = true, onClick = open)
+                        HudSquareButton(icon = Icons.Filled.Menu, description = stringResource(R.string.hud_a11y_menu), enabled = true, onClick = open)
                     }
                     HudSquareButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        description = "Back",
+                        description = stringResource(R.string.hud_a11y_back),
                         enabled = true,
                         onClick = onBack,
                     )
@@ -361,20 +367,20 @@ fun WorkoutHud(
                     val nextIncline = if (snapshot.isActive) snapshot.nextInclinePercent else program?.steps?.getOrNull(1)?.inclinePercent
                     val suggestedIncline: @Composable () -> Unit = {
                         HudSuggestedCard(
-                            label = "INCLINE",
+                            label = stringResource(R.string.hud_label_incline),
                             accent = HudColors.incline,
                             value = suggestIncline?.let { "%.1f".format(it) } ?: "--",
                             unit = "%",
-                            next = nextIncline?.let { "Next %.1f%%".format(it) },
+                            next = nextIncline?.let { stringResource(R.string.hud_next_incline, it) },
                         )
                     }
                     val suggestedSpeed: @Composable () -> Unit = {
                         HudSuggestedCard(
-                            label = "SPEED",
+                            label = stringResource(R.string.hud_label_speed),
                             accent = HudColors.speed,
                             value = suggestSpeed?.let { "%.1f".format(units.speedFromKph(it)) } ?: "--",
                             unit = units.speedUnit,
-                            next = nextSpeed?.let { "Next %.1f".format(units.speedFromKph(it)) },
+                            next = nextSpeed?.let { stringResource(R.string.hud_next_speed, units.speedFromKph(it)) },
                         )
                     }
                     if (!preview || snapshot.isActive) { if (swapSides) speedCard() else inclineCard() } else { if (swapSides) suggestedSpeed() else suggestedIncline() }
@@ -398,8 +404,12 @@ fun WorkoutHud(
                         // "Hold zone" (spec 003 S6): always visible while on, one tap turns it off.
                         if (coachStatus != null) {
                             Text(
-                                text = "♥ Holding zone ${coachStatus.zone} (${coachStatus.level}) · ${coachStatus.band.first}–${coachStatus.band.last} bpm" +
-                                    (coachStatus.note?.let { " · $it" } ?: "") + "   (tap to turn off)",
+                                text = context.fullHoldingZoneBanner(
+                                    coachStatus.zone,
+                                    coachStatus.level,
+                                    coachStatus.band,
+                                    coachStatus.note,
+                                ),
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
@@ -651,7 +661,7 @@ fun WorkoutHud(
 
     when (editing) {
         OverrideTarget.SPEED -> HudOverrideDialog(
-            title = "Adjust speed",
+            title = stringResource(R.string.hud_dialog_adjust_speed),
             value = units.speedFromKph(snapshot.speedKph),
             unit = units.speedUnit,
             min = units.speedFromKph(limits.machineMinSpeedKph ?: 0.0),
@@ -675,7 +685,7 @@ fun WorkoutHud(
         )
 
         OverrideTarget.INCLINE -> HudOverrideDialog(
-            title = "Adjust incline",
+            title = stringResource(R.string.hud_dialog_adjust_incline),
             value = snapshot.inclinePercent,
             unit = "%",
             // No decline unless the machine says it has one: the T 6.5 refuses anything below 0 %.
@@ -712,6 +722,7 @@ private fun HudTopBar(
     heartSummary: com.ofit.app.heart.HeartRateSummary? = null,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     // The console zeroes its own time and distance when it switches to its results screen, so a
     // finished workout keeps the last values seen while it ran.
     var keptDistance by remember { mutableStateOf(0L) }
@@ -772,27 +783,27 @@ private fun HudTopBar(
         ) {
             // Each tile: value, label, icon, and a colour (heart rate is coloured by zone).
             fun tileOf(stat: HudStat): HudTileData = when (stat) {
-                HudStat.INCLINE -> HudTileData(state.displayedInclinePercent?.let { "%.2f".format(it) } ?: "--", "incline %", Icons.AutoMirrored.Filled.TrendingUp)
+                HudStat.INCLINE -> HudTileData(state.displayedInclinePercent?.let { "%.2f".format(it) } ?: "--", context.getString(R.string.hud_tile_incline), Icons.AutoMirrored.Filled.TrendingUp)
                 HudStat.DISTANCE -> HudTileData(units.distanceValueText(distance.toDouble()), units.distanceUnitLong, Icons.AutoMirrored.Filled.DirectionsWalk)
-                HudStat.AVG_PACE -> HudTileData(units.paceText(averageSpeedKph), "avg. pace${units.paceUnit}", Icons.Filled.Speed)
-                HudStat.REMAINING -> HudTileData(formatClock(remaining), "remaining", Icons.Filled.Timer)
-                HudStat.ELAPSED -> HudTileData(formatClock(elapsed), "elapsed", Icons.Filled.Timer)
-                HudStat.CALORIES -> HudTileData(calories?.let { "%.0f".format(it) } ?: "--", "cals (est)", Icons.Filled.LocalFireDepartment)
-                HudStat.VERT_GAIN -> HudTileData(verticalText, if (imperial) "vert gain (ft)" else "vert gain (m)", Icons.Filled.Landscape)
-                HudStat.SPEED -> HudTileData(state.displayedSpeedKph?.let { "%.2f".format(units.speedFromKph(it)) } ?: "--", "speed ${units.speedUnit}", Icons.Filled.Speed)
+                HudStat.AVG_PACE -> HudTileData(units.paceText(averageSpeedKph), context.getString(R.string.hud_tile_avg_pace, units.paceUnit), Icons.Filled.Speed)
+                HudStat.REMAINING -> HudTileData(formatClock(remaining), context.getString(R.string.hud_tile_remaining), Icons.Filled.Timer)
+                HudStat.ELAPSED -> HudTileData(formatClock(elapsed), context.getString(R.string.hud_tile_elapsed), Icons.Filled.Timer)
+                HudStat.CALORIES -> HudTileData(calories?.let { "%.0f".format(it) } ?: "--", context.getString(R.string.hud_tile_cals), Icons.Filled.LocalFireDepartment)
+                HudStat.VERT_GAIN -> HudTileData(verticalText, context.getString(R.string.hud_tile_vert_gain, if (imperial) "ft" else "m"), Icons.Filled.Landscape)
+                HudStat.SPEED -> HudTileData(state.displayedSpeedKph?.let { "%.2f".format(units.speedFromKph(it)) } ?: "--", context.getString(R.string.hud_tile_speed, units.speedUnit), Icons.Filled.Speed)
                 HudStat.HEART_RATE -> HudTileData(
                     value = heartRate?.bpm?.toString() ?: "--",
                     label = when (heartRate?.source) {
-                        com.ofit.protocol.HeartRateSource.STRAP -> "bpm" + (heartRate.zone?.let { " · zone $it" } ?: "")
-                        com.ofit.protocol.HeartRateSource.CONSOLE -> "bpm (grips)"
-                        else -> "bpm"
+                        com.ofit.protocol.HeartRateSource.STRAP -> heartRate.zone?.let { context.getString(R.string.hud_tile_bpm_zone, it) } ?: context.getString(R.string.hud_tile_bpm)
+                        com.ofit.protocol.HeartRateSource.CONSOLE -> context.getString(R.string.hud_tile_bpm_grips)
+                        else -> context.getString(R.string.hud_tile_bpm)
                     },
                     icon = Icons.Filled.Favorite,
                     color = if (heartRate?.bpm != null) com.ofit.app.heart.zoneColor(heartRate.zone) else Color.White,
                 )
                 HudStat.AVG_HEART_RATE -> HudTileData(
                     value = heartSummary?.averageBpm?.toString() ?: "--",
-                    label = "avg bpm" + (heartSummary?.maxBpm?.let { " · max $it" } ?: ""),
+                    label = heartSummary?.maxBpm?.let { context.getString(R.string.hud_tile_avg_bpm_max, it) } ?: context.getString(R.string.hud_tile_avg_bpm),
                     icon = Icons.Filled.Favorite,
                 )
             }
@@ -844,7 +855,7 @@ private fun HudTopBar(
                 Box {
                     Icon(
                         imageVector = Icons.Filled.Add,
-                        contentDescription = "Add a stat",
+                        contentDescription = context.getString(R.string.hud_stat_picker_add),
                         tint = Color(0x99FFFFFF),
                         modifier = Modifier
                             .padding(start = 6.dp)
@@ -888,19 +899,19 @@ private fun HudTopBar(
             Text(
                 text = when {
                     snapshot.state == WorkoutEngineState.COMPLETED && heartSummary?.averageBpm != null ->
-                        "Finished · avg ${heartSummary.averageBpm} bpm, max ${heartSummary.maxBpm} bpm"
-                    snapshot.state == WorkoutEngineState.COMPLETED -> "Finished"
-                    snapshot.state == WorkoutEngineState.ABANDONED -> "Stopped"
-                    snapshot.state == WorkoutEngineState.FAILED -> "Ended: ${snapshot.message ?: "the treadmill stopped answering"}"
-                    snapshot.stepCount > 0 -> "Step ${snapshot.stepIndex + 1} of ${snapshot.stepCount} · ${formatClock((snapshot.stepElapsedMillis / 1000).toInt())} / ${formatClock(((snapshot.stepElapsedMillis + snapshot.stepRemainingMillis) / 1000).toInt())}"
-                    else -> "Not started"
+                        stringResource(R.string.hud_status_finished_hr, heartSummary.averageBpm, heartSummary.maxBpm ?: heartSummary.averageBpm)
+                    snapshot.state == WorkoutEngineState.COMPLETED -> stringResource(R.string.hud_status_finished)
+                    snapshot.state == WorkoutEngineState.ABANDONED -> stringResource(R.string.hud_status_stopped)
+                    snapshot.state == WorkoutEngineState.FAILED -> stringResource(R.string.hud_status_ended, snapshot.message ?: stringResource(R.string.hud_status_ended_default))
+                    snapshot.stepCount > 0 -> stringResource(R.string.hud_status_step, snapshot.stepIndex + 1, snapshot.stepCount, formatClock((snapshot.stepElapsedMillis / 1000).toInt()), formatClock(((snapshot.stepElapsedMillis + snapshot.stepRemainingMillis) / 1000).toInt()))
+                    else -> stringResource(R.string.hud_status_not_started)
                 },
                 fontSize = 12.sp,
                 color = Color(0xBBFFFFFF),
                 maxLines = 1,
             )
             if (preview) {
-                HudPill(text = "NO TREADMILL", tint = HudColors.amber, bg = Color(0x33F59E0B))
+                HudPill(text = stringResource(R.string.hud_pill_no_treadmill), tint = HudColors.amber, bg = Color(0x33F59E0B))
             }
         }
     }
@@ -932,20 +943,29 @@ private fun HudStatPicker(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     com.ofit.app.ui.theme.OfitDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        com.ofit.app.ui.theme.OfitMenuHeader(if (current == null) "Add a stat" else "Show in this tile")
+        com.ofit.app.ui.theme.OfitMenuHeader(
+            if (current == null) context.getString(R.string.hud_stat_picker_add)
+            else context.getString(R.string.hud_stat_picker_show_in_tile),
+        )
         HudStat.entries.forEach { stat ->
             val isCurrent = stat == current
             com.ofit.app.ui.theme.OfitMenuItem(
-                text = stat.pickerLabel,
-                detail = if (!isCurrent && stat in shown) "shown" else null,
+                text = stat.displayLabel(context),
+                detail = if (!isCurrent && stat in shown) context.getString(R.string.hud_stat_shown) else null,
                 selected = isCurrent,
                 onClick = { if (isCurrent) onDismiss() else onPick(stat) },
             )
         }
         if (canRemove) {
             com.ofit.app.ui.theme.OfitMenuDivider()
-            com.ofit.app.ui.theme.OfitMenuItem(text = "Remove this tile", onClick = onRemove, destructive = true, icon = Icons.Filled.Stop)
+            com.ofit.app.ui.theme.OfitMenuItem(
+                text = context.getString(R.string.hud_stat_remove_tile),
+                onClick = onRemove,
+                destructive = true,
+                icon = Icons.Filled.Stop,
+            )
         }
     }
 }
@@ -1055,7 +1075,7 @@ private fun HudInclineCard(
                 Spacer(Modifier.width(4.dp))
             }
             Text(
-                text = "INCLINE",
+                text = stringResource(R.string.hud_label_incline),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.5.sp,
@@ -1113,7 +1133,7 @@ private fun HudInclineCard(
             if (manualOverride) {
                 // The manual value holds across steps until this is tapped (user request 2026-11-24).
                 Text(
-                    "Rejoin program",
+                    stringResource(R.string.hud_rejoin_program),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0D0D0D),
@@ -1162,7 +1182,7 @@ private fun HudSuggestedCard(
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
         Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, color = accent)
-        Text("SUGGESTED", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, color = Color(0x99FFFFFF))
+        Text(stringResource(R.string.hud_suggested), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, color = Color(0x99FFFFFF))
         Text(
             text = value,
             fontSize = 36.sp,
@@ -1228,7 +1248,7 @@ private fun HudSpeedCard(
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                text = if (coachOn) "♥ SPEED" else "SPEED",
+                text = if (coachOn) stringResource(R.string.hud_speed_header_coach) else stringResource(R.string.hud_speed_header),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.5.sp,
@@ -1286,7 +1306,7 @@ private fun HudSpeedCard(
             if (manualOverride) {
                 // The manual value holds across steps until this is tapped (user request 2026-11-24).
                 Text(
-                    if (coachOn) "♥ Coach: rejoin" else "Rejoin program",
+                    if (coachOn) stringResource(R.string.hud_coach_rejoin) else stringResource(R.string.hud_rejoin_program),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0D0D0D),
@@ -1622,7 +1642,7 @@ internal fun SoundMenuButton(
             HudSquareButton(
                 // One button for all sound (user request): your music and the video's own sound.
                 icon = Icons.Filled.MusicNote,
-                description = "Sound: your music and the video",
+                description = stringResource(R.string.hud_a11y_sound),
                 enabled = true,
                 onClick = { musicOpen = true },
             )
@@ -1631,15 +1651,15 @@ internal fun SoundMenuButton(
                 var target by remember { mutableStateOf(OutsideMusic.lastApp(context)) }
                 val targetLabel = apps.firstOrNull { it.packageName == target }?.label
                 com.ofit.app.ui.theme.OfitMenuHeader(
-                    nowPlaying?.let { "Sound · ${it.app}" } ?: if (targetLabel != null) "Sound · $targetLabel" else "Sound",
+                    nowPlaying?.let { stringResource(R.string.hud_sound_with, it.app) } ?: if (targetLabel != null) stringResource(R.string.hud_sound_with, targetLabel) else stringResource(R.string.hud_sound),
                 )
                 if (nowPlaying != null) {
                     NowPlayingCard(nowPlaying, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(420.dp))
                 } else if (!OutsideMusic.hasAccess(context)) {
                     com.ofit.app.ui.theme.OfitMenuItem(
-                        text = "Show the song playing",
+                        text = stringResource(R.string.hud_menu_show_song),
                         icon = Icons.Filled.MusicNote,
-                        detail = "allow OpenFit music in Android's notification access",
+                        detail = stringResource(R.string.hud_menu_show_song_detail),
                         onClick = {
                             musicOpen = false
                             OutsideMusic.openAccessSettings(context)
@@ -1720,7 +1740,7 @@ internal fun SoundMenuButton(
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Music volume  ${(musicVolume * 100).toInt()} %", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.hud_music_volume, (musicVolume * 100).toInt()), color = Color.White, fontWeight = FontWeight.SemiBold)
                         androidx.compose.material3.Slider(
                             value = musicVolume,
                             onValueChange = {
@@ -1855,11 +1875,16 @@ internal fun CoachMenuButton(
     onCoachSize: (Float) -> Unit,
     onDesignCoach: () -> Unit,
     onCoachResetPlace: (() -> Unit)? = null,
-    title: String = "Run with a coach",
-    rowDetail: String = "runs ahead at your speed and cheers you on",
-    paceDetail: String = "match the coach's stride to the video",
-    noCoachDetail: String = "no coach on the video",
+    title: String? = null,
+    rowDetail: String? = null,
+    paceDetail: String? = null,
+    noCoachDetail: String? = null,
 ) {
+            // Run-variant defaults; the ride screen overrides these with its own strings.
+            val titleText = title ?: stringResource(R.string.hud_coach_title_run)
+            val rowDetailText = rowDetail ?: stringResource(R.string.hud_coach_row_detail_run)
+            val paceDetailText = paceDetail ?: stringResource(R.string.hud_coach_pace_detail_run)
+            val noCoachDetailText = noCoachDetail ?: stringResource(R.string.hud_coach_no_coach_detail_run)
             // The virtual coach: off, or a woman or a man running with you over the video.
             var coachMenu by remember { mutableStateOf(false) }
             // While a coach slider is dragged the menu turns see-through, so the coach shows clearly.
@@ -1867,7 +1892,7 @@ internal fun CoachMenuButton(
             Box {
                 HudSquareButton(
                     icon = Icons.AutoMirrored.Filled.DirectionsRun,
-                    description = if (runCoach == CoachChoice.OFF) title else "Coach is on",
+                    description = if (runCoach == CoachChoice.OFF) titleText else stringResource(R.string.hud_coach_on),
                     enabled = true,
                     onClick = { coachMenu = true },
                 )
@@ -1888,20 +1913,20 @@ internal fun CoachMenuButton(
                 ) {
                     val others = Modifier.alpha(if (adjustingCoach) 0f else 1f)
                     Column(others) {
-                    com.ofit.app.ui.theme.OfitMenuHeader(title)
+                    com.ofit.app.ui.theme.OfitMenuHeader(titleText)
                     // On/off switches (user request 2026-11-24).
-                    CoachSwitchRow("Coach voice", "changes coming up, encouragement and facts about the place, out loud", coachSpeaks, onCoachSpeaks)
-                    CoachSwitchRow("Captions", "what the coach says, written above the controls", coachCaptions, onCoachCaptions)
+                    CoachSwitchRow(stringResource(R.string.hud_coach_voice), stringResource(R.string.hud_coach_voice_detail), coachSpeaks, onCoachSpeaks)
+                    CoachSwitchRow(stringResource(R.string.hud_coach_captions), stringResource(R.string.hud_coach_captions_detail), coachCaptions, onCoachCaptions)
                     }
                     // The voice's own volume, always shown (user report 2026-11-24: it could not be
                     // found); it plays over the video and music without turning them down.
                     Column(Modifier.width(340.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text(
-                            if (coachSpeaks) "Coach voice volume  ${(coachVolume * 100).toInt()} %" else "Coach voice volume (voice is off)",
+                            if (coachSpeaks) stringResource(R.string.hud_coach_voice_volume, (coachVolume * 100).toInt()) else stringResource(R.string.hud_coach_voice_off),
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text("the voice against the video and music", color = Color(0x99FFFFFF), fontSize = 12.sp)
+                        Text(stringResource(R.string.hud_coach_voice_sub), color = Color(0x99FFFFFF), fontSize = 12.sp)
                         androidx.compose.material3.Slider(
                             value = coachVolume,
                             onValueChange = { onCoachVolume((Math.round(it * 20) / 20f).coerceIn(0f, CoachVoice.MAX_VOLUME)) },
@@ -1915,11 +1940,11 @@ internal fun CoachMenuButton(
                         // can match the coach's stride to the picture. Kept for this workout.
                         Column(Modifier.width(340.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
                             Text(
-                                "Coach pace  ${"%.2f".format(java.util.Locale.ROOT, coachPace)}x",
+                                stringResource(R.string.hud_coach_pace, coachPace),
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            Text(paceDetail, color = Color(0x99FFFFFF), fontSize = 12.sp)
+                            Text(paceDetailText, color = Color(0x99FFFFFF), fontSize = 12.sp)
                             androidx.compose.material3.Slider(
                                 value = coachPace,
                                 onValueChange = { adjustingCoach = true; onCoachPace((Math.round(it * 20) / 20f).coerceIn(0.5f, 2f)) },
@@ -1928,7 +1953,7 @@ internal fun CoachMenuButton(
                                 steps = 29,
                             )
                             Text(
-                                "Coach size  ${(coachSize * 100).toInt()} %",
+                                stringResource(R.string.hud_coach_size, (coachSize * 100).toInt()),
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -1944,24 +1969,24 @@ internal fun CoachMenuButton(
                     Column(others) {
                     if (onCoachResetPlace != null) {
                         com.ofit.app.ui.theme.OfitMenuItem(
-                            text = "Put the coach back",
+                            text = stringResource(R.string.hud_menu_coach_reset),
                             icon = Icons.AutoMirrored.Filled.DirectionsRun,
-                            detail = "back to its usual place (press and hold the coach to move it)",
+                            detail = stringResource(R.string.hud_menu_coach_reset_detail),
                             onClick = { coachMenu = false; onCoachResetPlace() },
                         )
                     }
                     com.ofit.app.ui.theme.OfitMenuItem(
-                        text = "Design your coach",
+                        text = stringResource(R.string.hud_menu_design_coach),
                         icon = Icons.AutoMirrored.Filled.DirectionsRun,
-                        detail = "make and save coaches: name, voice, outfit and looks",
+                        detail = stringResource(R.string.hud_menu_design_coach_detail),
                         onClick = { coachMenu = false; onDesignCoach() },
                     )
                     com.ofit.app.ui.theme.OfitMenuDivider()
                     // No coach, or one of the saved coaches (made in the coach designer).
                     com.ofit.app.ui.theme.OfitMenuItem(
-                        text = "No coach" + if (runCoach == CoachChoice.OFF) "  ✓" else "",
+                        text = stringResource(R.string.hud_menu_no_coach) + if (runCoach == CoachChoice.OFF) "  ✓" else "",
                         icon = Icons.Filled.Close,
-                        detail = noCoachDetail,
+                        detail = noCoachDetailText,
                         onClick = { coachMenu = false; onPickCoach(null) },
                     )
                     coaches.forEach { c ->
@@ -1969,7 +1994,7 @@ internal fun CoachMenuButton(
                         com.ofit.app.ui.theme.OfitMenuItem(
                             text = c.name + if (chosen) "  ✓" else "",
                             icon = Icons.AutoMirrored.Filled.DirectionsRun,
-                            detail = (if (c.male) "man" else "woman") + " · " + rowDetail,
+                            detail = (if (c.male) stringResource(R.string.hud_coach_man) else stringResource(R.string.hud_coach_woman)) + " · " + rowDetailText,
                             onClick = { coachMenu = false; onPickCoach(c) },
                         )
                     }
@@ -2019,8 +2044,8 @@ private fun HudBottomControls(
     onHide: () -> Unit = {},
     onSwapSides: (() -> Unit)? = null,
     coachOn: Boolean = false,
-    coachLevel: String = "Normal",
-    onCoachLevel: (String) -> Unit = {},
+    coachLevel: HeartRateCoach.Aggressiveness = HeartRateCoach.Aggressiveness.NORMAL,
+    onCoachLevel: (HeartRateCoach.Aggressiveness) -> Unit = {},
     onCoachStart: ((Int) -> Unit)? = null,
     onCoachStop: () -> Unit = {},
     onSeek: (Long) -> Unit = {},
@@ -2042,6 +2067,7 @@ private fun HudBottomControls(
     hasVideoAudio: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -2058,14 +2084,14 @@ private fun HudBottomControls(
         ) {
             HudSquareButton(
                 icon = Icons.Filled.KeyboardArrowDown,
-                description = "Hide the controls. Tap the video to bring them back.",
+                description = stringResource(R.string.hud_a11y_hide_controls),
                 enabled = true,
                 onClick = onHide,
             )
             if (onSwapSides != null && !preview) {
                 HudSquareButton(
                     icon = Icons.Filled.SwapHoriz,
-                    description = "Swap speed and incline sides",
+                    description = stringResource(R.string.hud_a11y_swap_sides),
                     enabled = true,
                     onClick = onSwapSides,
                 )
@@ -2083,20 +2109,23 @@ private fun HudBottomControls(
                 Box {
                     HudSquareButton(
                         icon = Icons.Filled.Favorite,
-                        description = if (coachOn) "Hold zone is on" else "Hold a heart-rate zone",
+                        description = if (coachOn) context.getString(R.string.hud_hold_zone_on) else context.getString(R.string.hud_hold_zone_title),
                         enabled = snapshot.isRunning || coachOn,
                         onClick = { zoneMenu = true },
                     )
                     com.ofit.app.ui.theme.OfitDropdownMenu(expanded = zoneMenu, onDismissRequest = { zoneMenu = false }) {
-                        com.ofit.app.ui.theme.OfitMenuHeader("How hard to push")
-                        com.ofit.app.ui.theme.OfitMenuSegments(listOf("Gentle", "Normal", "Strong"), coachLevel, onCoachLevel)
+                        com.ofit.app.ui.theme.OfitMenuHeader(context.getString(R.string.hud_coach_title))
+                        com.ofit.app.ui.theme.OfitMenuSegments(
+                            options = HeartRateCoach.Aggressiveness.entries.map { it.name },
+                            selected = coachLevel.name,
+                            onSelect = { name -> HeartRateCoach.Aggressiveness.fromName(name)?.let(onCoachLevel) },
+                            labelFor = { name -> HeartRateCoach.Aggressiveness.fromName(name)?.displayLabel(context) ?: name },
+                        )
                         com.ofit.app.ui.theme.OfitMenuDivider()
-                        com.ofit.app.ui.theme.OfitMenuHeader("Hold a heart-rate zone")
-                        listOf("Easy", "Fat burn", "Aerobic", "Threshold", "Max").forEachIndexed { i, name ->
-                            val zone = i + 1
+                        com.ofit.app.ui.theme.OfitMenuHeader(context.getString(R.string.hud_hold_zone_title))
+                        (1..5).forEach { zone ->
                             com.ofit.app.ui.theme.OfitMenuItem(
-                                text = "Zone $zone",
-                                detail = name,
+                                text = context.zoneName(zone),
                                 icon = Icons.Filled.Favorite,
                                 onClick = {
                                     zoneMenu = false
@@ -2107,7 +2136,7 @@ private fun HudBottomControls(
                         if (coachOn) {
                             com.ofit.app.ui.theme.OfitMenuDivider()
                             com.ofit.app.ui.theme.OfitMenuItem(
-                                text = "Turn off Hold zone",
+                                text = context.getString(R.string.hud_hold_zone_turn_off),
                                 icon = Icons.Filled.Stop,
                                 destructive = true,
                                 onClick = {
@@ -2123,7 +2152,7 @@ private fun HudBottomControls(
             if (onScenery != null) {
                 HudSquareButton(
                     icon = Icons.Filled.Landscape,
-                    description = "Scenery: landscape, time of day and weather",
+                    description = stringResource(R.string.hud_a11y_scenery),
                     enabled = true,
                     onClick = onScenery,
                 )
@@ -2134,7 +2163,7 @@ private fun HudBottomControls(
                 // Switching mode ends a running workout, so it is only offered before Start.
                 HudActionButton(
                     icon = if (preview) Icons.Filled.Check else Icons.Filled.Visibility,
-                    label = "No equipment",
+                    label = stringResource(R.string.hud_label_no_equipment),
                     background = if (preview) Color(0x33F59E0B) else Color(0x22FFFFFF),
                     tint = if (preview) HudColors.amber else Color.White,
                     enabled = !snapshot.isActive,
@@ -2152,13 +2181,13 @@ private fun HudBottomControls(
         )
         HudSquareButton(
             icon = Icons.Filled.FastRewind,
-            description = "Back 30 seconds",
+            description = stringResource(R.string.hud_a11y_back_30),
             enabled = snapshot.isActive,
             onClick = { onSeek(snapshot.totalElapsedMillis - 30_000) },
         )
         HudSquareButton(
             icon = Icons.Filled.FastForward,
-            description = "Forward 30 seconds",
+            description = stringResource(R.string.hud_a11y_forward_30),
             enabled = snapshot.isActive,
             onClick = { onSeek(snapshot.totalElapsedMillis + 30_000) },
         )
@@ -2171,23 +2200,24 @@ private fun HudBottomControls(
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (matchSpeed || playbackRate != 1f) Color(0x4438BDF8) else Color(0x22FFFFFF))
                     .border(BorderStroke(1.dp, Color(0x44FFFFFF)), RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = "Playback speed") { rateOpen = true },
+                    .clickable(onClickLabel = stringResource(R.string.hud_a11y_playback_speed)) { rateOpen = true },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(rateText(playbackRate), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                if (matchSpeed) Text("match", color = Color(0xCCFFFFFF), fontSize = 9.sp, lineHeight = 9.sp)
+                if (matchSpeed) Text(context.getString(R.string.hud_match), color = Color(0xCCFFFFFF), fontSize = 9.sp, lineHeight = 9.sp)
             }
             com.ofit.app.ui.theme.OfitDropdownMenu(expanded = rateOpen, onDismissRequest = { rateOpen = false }) {
-                com.ofit.app.ui.theme.OfitMenuHeader("Video speed")
+                com.ofit.app.ui.theme.OfitMenuHeader(context.getString(R.string.hud_video_speed))
                 com.ofit.app.ui.theme.OfitMenuSegments(
-                    listOf("0.75×", "1×", "1.25×", "1.5×", "2×"),
-                    rateText(chosenRate),
-                ) { label -> onPlaybackRate(label.removeSuffix("×").toFloat()) }
+                    options = listOf("0.75×", "1×", "1.25×", "1.5×", "2×"),
+                    selected = rateText(chosenRate),
+                    onSelect = { label -> onPlaybackRate(label.removeSuffix("×").toFloat()) },
+                )
                 com.ofit.app.ui.theme.OfitMenuDivider()
                 com.ofit.app.ui.theme.OfitMenuItem(
-                    text = if (matchSpeed) "Match my speed: on" else "Match my speed",
-                    detail = if (preview) "1× on plan; set a faster or slower speed with + and − to speed it up or down" else "1× on plan; faster or slower belt speeds it up or down",
+                    text = if (matchSpeed) context.getString(R.string.hud_match_speed_on) else context.getString(R.string.hud_match_speed),
+                    detail = if (preview) context.getString(R.string.hud_match_speed_detail_preview) else context.getString(R.string.hud_match_speed_detail),
                     icon = Icons.Filled.Speed,
                     onClick = {
                         onMatchSpeed(!matchSpeed)
@@ -2196,8 +2226,8 @@ private fun HudBottomControls(
                 )
                 if (skipIntro != null) {
                     com.ofit.app.ui.theme.OfitMenuItem(
-                        text = if (skipIntro) "Skip intro and outro: on" else "Skip intro and outro: off",
-                        detail = "start where the run starts and end where it ends",
+                        text = if (skipIntro) context.getString(R.string.hud_skip_intro_on) else context.getString(R.string.hud_skip_intro_off),
+                        detail = context.getString(R.string.hud_skip_intro_detail),
                         icon = Icons.Filled.FastForward,
                         onClick = {
                             onSkipIntro(!skipIntro)
@@ -2218,13 +2248,13 @@ private fun HudBottomControls(
                 HudActionButton(
                     icon = if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                     label = when (snapshot.state) {
-                        WorkoutEngineState.RUNNING -> "Pause"
-                        WorkoutEngineState.PAUSED -> "Resume"
-                        WorkoutEngineState.IDLE -> "Start"
+                        WorkoutEngineState.RUNNING -> stringResource(R.string.hud_btn_pause)
+                        WorkoutEngineState.PAUSED -> stringResource(R.string.resume)
+                        WorkoutEngineState.IDLE -> stringResource(R.string.start)
                         // In the cool-down the belt is winding down: no restart from here (seen on
                         // the tablet 2026-11-24, it read "Again"); End or E-STOP stop it.
-                        WorkoutEngineState.COOLING_DOWN -> "Cool-down"
-                        else -> "Again"
+                        WorkoutEngineState.COOLING_DOWN -> stringResource(R.string.hud_btn_cool_down)
+                        else -> stringResource(R.string.hud_btn_again)
                     },
                     background = if (running || snapshot.state == WorkoutEngineState.COOLING_DOWN) Color(0x33FFFFFF) else Color(0xFF2563EB),
                     enabled = snapshot.state != WorkoutEngineState.COOLING_DOWN,
@@ -2236,13 +2266,13 @@ private fun HudBottomControls(
                 )
                 HudActionButton(
                     icon = Icons.Filled.SkipNext,
-                    label = "Skip",
+                    label = stringResource(R.string.hud_label_skip),
                     enabled = snapshot.isActive,
                     onClick = onSkip,
                 )
                 HudActionButton(
                     icon = Icons.Filled.Stop,
-                    label = "End",
+                    label = stringResource(R.string.hud_label_end),
                     background = Color(0x33F87171),
                     // Always available: ends a workout, or leaves one that has not started.
                     enabled = true,
@@ -2252,7 +2282,7 @@ private fun HudBottomControls(
         if (!preview) {
             HudActionButton(
                 icon = Icons.Filled.Stop,
-                label = "E-STOP",
+                label = stringResource(R.string.hud_label_estop),
                 background = Color(0xFFDC2626),
                 enabled = true,
                 onClick = onEmergencyStop,
@@ -2347,6 +2377,7 @@ private fun HudHiddenOverlay(
     noTreadmill: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -2362,7 +2393,7 @@ private fun HudHiddenOverlay(
         // Spec 003 S6: the runner can always see that heart rate is driving the belt, and stop it.
         if (coachStatus != null) {
             Text(
-                text = "♥ Holding zone ${coachStatus.zone} (tap to turn off)",
+                text = context.holdingZoneBanner(coachStatus.zone),
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -2375,7 +2406,7 @@ private fun HudHiddenOverlay(
         }
         HudSquareButton(
             icon = Icons.Filled.KeyboardArrowUp,
-            description = "Show the controls",
+            description = stringResource(R.string.hud_a11y_show_controls),
             enabled = true,
             onClick = onShow,
             modifier = Modifier.align(Alignment.BottomStart),
@@ -2390,7 +2421,7 @@ private fun HudHiddenOverlay(
                 val running = snapshot.state == WorkoutEngineState.RUNNING
                 HudSquareButton(
                     icon = if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    description = if (running) "Pause workout" else "Resume workout",
+                    description = if (running) stringResource(R.string.hud_a11y_pause) else stringResource(R.string.hud_a11y_resume),
                     enabled = true,
                     onClick = if (running) onPause else onResume,
                 )
@@ -2398,7 +2429,7 @@ private fun HudHiddenOverlay(
             if (!noTreadmill) {
                 HudActionButton(
                     icon = Icons.Filled.Stop,
-                    label = "E-STOP",
+                    label = stringResource(R.string.hud_label_estop),
                     background = Color(0xFFDC2626),
                     enabled = true,
                     onClick = onEmergencyStop,
@@ -2489,20 +2520,20 @@ private fun HudOverrideDialog(
                     }
                 }
                 Text(
-                    text = "Range %.1f to %.1f %s".format(min, max, unit),
+                    text = stringResource(R.string.hud_range, min, max, unit),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         },
         confirmButton = {
             Button(onClick = onDismiss) {
-                Text("Done")
+                Text(stringResource(R.string.hud_done))
             }
         },
         dismissButton = {
             if (manualOverride) {
                 TextButton(onClick = onReset) {
-                    Text("Rejoin program")
+                    Text(stringResource(R.string.hud_rejoin_program))
                 }
             }
         },

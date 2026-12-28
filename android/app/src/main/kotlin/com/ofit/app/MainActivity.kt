@@ -1,8 +1,11 @@
 package com.ofit.app
 
 import android.Manifest
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,9 +14,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.ofit.app.settings.AppSettings
 import com.ofit.app.ui.OfitApp
 import com.ofit.app.ui.theme.OfitTheme
 import com.ofit.app.workout.AppScreen
+import kotlinx.coroutines.launch
 
 /**
  * The single activity.
@@ -57,6 +65,38 @@ class MainActivity : ComponentActivity() {
     /** Where the application is. */
     private var screen by mutableStateOf<AppScreen>(AppScreen.Home)
 
+    /**
+     * The display language applied to this activity instance, as a BCP-47 tag. Empty means the
+     * system locale. Set in [attachBaseContext]; when the user picks a different language the
+     * activity is recreated and the new instance applies the new tag.
+     */
+    private var appliedLanguage = ""
+
+    /**
+     * Applies the user's display language to this activity.
+     *
+     * The base context is wrapped with a configuration whose locale list is the chosen BCP-47
+     * tag, so every resource read from this activity on uses that language. An empty tag leaves
+     * the system locale untouched. Runs before [onCreate], so the Compose UI is set up with the
+     * right resources from the first frame.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        // `application` is only set after this method returns, so the controller is not reachable
+        // yet: read the language straight from the global prefs via a throwaway AppSettings.
+        val tag = AppSettings(newBase).language.value
+        appliedLanguage = tag
+        val base = if (tag.isBlank()) {
+            newBase
+        } else {
+            val config = Configuration(newBase.resources.configuration)
+            config.setLocales(LocaleList.forLanguageTags(tag))
+            newBase.createConfigurationContext(config)
+        }
+        // The only way to see the applied locale on a device with no debugger attached.
+        android.util.Log.d("ofit-lang", "language '$tag' -> ${base.resources.configuration.locales[0]}")
+        super.attachBaseContext(base)
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         applyDemoExtra(intent)
@@ -86,6 +126,21 @@ class MainActivity : ComponentActivity() {
 
         // Several people share the tablet: ask who is running first.
         if (savedInstanceState == null && controller.profiles.shouldAsk) screen = AppScreen.Profiles
+
+        // A language picked in the settings screen is applied by recreating this activity with
+        // the chosen locale. The first emission is the tag already applied in attachBaseContext,
+        // so only a real change recreates; picking "follow system" recreates with the system
+        // locale again.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                controller.settings.language.collect { tag ->
+                    if (tag != appliedLanguage) {
+                        appliedLanguage = tag
+                        recreate()
+                    }
+                }
+            }
+        }
 
         setContent {
             val profile by controller.profiles.current.collectAsState()

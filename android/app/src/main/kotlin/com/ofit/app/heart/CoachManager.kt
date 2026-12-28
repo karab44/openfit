@@ -17,7 +17,12 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /** What the HUD shows about the coach. */
-data class CoachStatus(val zone: Int, val band: IntRange, val note: String?, val level: String = "Normal")
+data class CoachStatus(
+    val zone: Int,
+    val band: IntRange,
+    val note: String?,
+    val level: HeartRateCoach.Aggressiveness = HeartRateCoach.Aggressiveness.NORMAL,
+)
 
 /**
  * Runs [HeartRateCoach] during a workout (spec 003). Off unless the runner switches it on for this
@@ -83,7 +88,7 @@ class CoachManager(
         coach = created
         lastStep = workout.value.stepIndex
         expectedKph = workout.value.speedKph
-        _status.value = CoachStatus(zone, created.band, null, level.label)
+        _status.value = CoachStatus(zone, created.band, null, level)
     }
 
     fun stop(reason: String? = null) {

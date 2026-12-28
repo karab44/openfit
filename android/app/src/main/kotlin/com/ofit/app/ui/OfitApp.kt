@@ -64,6 +64,8 @@ import com.ofit.app.TreadmillController
 import com.ofit.app.library.LibraryScreen
 import com.ofit.app.library.VideoSearchScreen
 import com.ofit.app.settings.LocalUnits
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 import com.ofit.protocol.UnitSystem
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.CompositionLocalProvider
@@ -197,6 +199,7 @@ fun OfitApp(
             AppScreen.RideTrails -> onNavigate(AppScreen.Workouts)
             AppScreen.RideVideos -> onNavigate(AppScreen.Workouts)
             AppScreen.AiKey -> onNavigate(AppScreen.Home)
+            AppScreen.Language -> onNavigate(AppScreen.Home)
             AppScreen.Profiles -> onNavigate(AppScreen.Home)
             AppScreen.Browse -> onNavigate(AppScreen.Home)
             AppScreen.CoachDesigner -> onNavigate(AppScreen.Home)
@@ -338,6 +341,11 @@ fun OfitApp(
                     onNavigate(aiKeyFrom)
                     aiKeyFrom = AppScreen.Home
                 },
+            )
+
+            AppScreen.Language -> com.ofit.app.settings.LanguageScreen(
+                settings = controller.settings,
+                onBack = { onNavigate(AppScreen.Home) },
             )
 
             AppScreen.Plans -> com.ofit.app.workout.PlansScreen(
@@ -812,10 +820,9 @@ fun OfitApp(
                 coachNotice = coachNotice,
                 onCoachStart = controller.coach::start,
                 onCoachStop = { controller.coach.stop("Hold zone is off.") },
-                coachLevel = coachLevel.label,
-                onCoachLevel = { label ->
-                    com.ofit.protocol.HeartRateCoach.Aggressiveness.entries.firstOrNull { it.label == label }
-                        ?.let(controller.heart::setCoachLevel)
+                coachLevel = coachLevel,
+                onCoachLevel = { level ->
+                    controller.heart.setCoachLevel(level)
                 },
             )
             }
@@ -864,13 +871,13 @@ private fun HomeScreen(
             Spacer(Modifier.padding(start = 8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "OpenFit",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "Hi, ${profile.name}",
+                    text = stringResource(R.string.greeting, profile.name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = androidx.compose.ui.graphics.Color(0x99FFFFFF),
                 )
@@ -1004,7 +1011,7 @@ private fun CrashCard(crash: String, onDismiss: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = "The app closed unexpectedly last time.",
+                text = stringResource(R.string.crash_recovery),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -1017,7 +1024,7 @@ private fun CrashCard(crash: String, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onDismiss) {
-                Text("Dismiss")
+                Text(stringResource(R.string.dismiss))
             }
         }
     }
@@ -1207,14 +1214,14 @@ private fun ControlScreen(
         )
 
         CeilingRow(
-            label = "Speed ceiling",
+            label = stringResource(R.string.speed_ceiling),
             value = units.speedFromKph(limits.maxSpeedKph),
             unit = units.speedUnit,
             onChange = { controller.setMaxSpeed(units.speedToKph(it)) },
         )
 
         CeilingRow(
-            label = "Incline ceiling",
+            label = stringResource(R.string.incline_ceiling),
             value = limits.maxInclinePercent,
             unit = "%",
             onChange = { controller.setMaxIncline(it) },
@@ -1340,7 +1347,7 @@ private fun CeilingRow(
             text = it
             it.toDoubleOrNull()?.let(onChange)
         },
-        label = { Text("$label ($unit)") },
+        label = { Text(stringResource(R.string.ceiling_row_label, label, unit)) },
         modifier = Modifier.fillMaxWidth().remoteTextField(),
         singleLine = true,
     )
@@ -1433,7 +1440,7 @@ private fun WorkoutSummaryScreen(
     val units = com.ofit.app.settings.LocalUnits.current
     when {
         entry != null -> com.ofit.app.history.WorkoutDetail(
-            entry, units, onClose = onDone, title = "Workout summary", onRepeat = onRepeat,
+            entry, units, onClose = onDone, title = stringResource(R.string.workout_summary), onRepeat = onRepeat,
             onRate = { stars, feel -> onRate(entry, stars, feel) },
             onDiscard = onDiscard?.let { discard -> { discard(entry) } },
         )
@@ -1740,7 +1747,7 @@ private fun startSeriesWorkout(
         onNavigate(AppScreen.Run(saved))
         return
     }
-    android.widget.Toast.makeText(context, "Finding a walk through ${place.name}…", android.widget.Toast.LENGTH_SHORT).show()
+    android.widget.Toast.makeText(context, context.getString(R.string.finding_walk, place.name), android.widget.Toast.LENGTH_SHORT).show()
     scope.launch {
         val api = com.ofit.app.library.LibraryApi.shared
         val needed = saved.program.totalDurationSeconds

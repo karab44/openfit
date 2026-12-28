@@ -68,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ofit.app.data.SavedWorkout
 import com.ofit.protocol.ConnectionState
+import com.ofit.protocol.HeartRateCoach
 import com.ofit.protocol.SafetyLimits
 import com.ofit.protocol.TreadmillState
 import com.ofit.protocol.WorkoutEngineSnapshot
@@ -141,8 +142,8 @@ fun WorkoutRunScreen(
     coachNotice: String? = null,
     onCoachStart: (Int) -> Unit = {},
     onCoachStop: () -> Unit = {},
-    coachLevel: String = "Normal",
-    onCoachLevel: (String) -> Unit = {},
+    coachLevel: HeartRateCoach.Aggressiveness = HeartRateCoach.Aggressiveness.NORMAL,
+    onCoachLevel: (HeartRateCoach.Aggressiveness) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current

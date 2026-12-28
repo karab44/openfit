@@ -35,6 +35,9 @@ sealed interface AppScreen {
     /** The user's own Gemini key for video-to-workout. */
     data object AiKey : AppScreen
 
+    /** The app's language. */
+    data object Language : AppScreen
+
     /** Pick a speed, incline and goal and go. */
     data object QuickStart : AppScreen
 

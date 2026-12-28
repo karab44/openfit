@@ -1,8 +1,11 @@
 package com.ofit.app.heart
 
+import com.ofit.app.R
 import com.ofit.app.ui.theme.focusScrollReporter
 import com.ofit.app.ui.theme.remoteTextField
 import com.ofit.app.ui.MenuButton
+import com.ofit.app.workout.displayLabel
+import com.ofit.app.workout.zoneName
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
@@ -36,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -61,6 +65,7 @@ fun zoneColor(zone: Int?): Color = when (zone) {
  */
 @Composable
 fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boolean = false) {
+    val context = LocalContext.current
     val devices by manager.devices.collectAsStateWithLifecycle()
     val scanning by manager.scanning.collectAsStateWithLifecycle()
     val savedName by manager.savedName.collectAsStateWithLifecycle()
@@ -173,7 +178,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                                     .padding(vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                Text("Zone $z", color = zoneColor(z), fontWeight = FontWeight.Bold)
+                                Text(context.zoneName(z), color = zoneColor(z), fontWeight = FontWeight.Bold)
                                 Text("${zones.lowerBound(z)}+ bpm", color = Color(0xCCFFFFFF), fontSize = 13.sp)
                             }
                         }
@@ -186,10 +191,9 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("Hold zone: how hard to push", style = MaterialTheme.typography.titleMedium)
+                Text(context.getString(R.string.hr_coach_card_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Gentle: tiny steps, 5-min warm-up, at most +0.5 km/h. Normal: +1 km/h, 3-min warm-up. " +
-                        "Strong: +1.5 km/h, 2-min warm-up. None of them ever pushes during the warm-up.",
+                    context.getString(R.string.hr_coach_card_desc),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(8.dp))
@@ -199,7 +203,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                         androidx.compose.material3.FilterChip(
                             selected = option == level,
                             onClick = { manager.setCoachLevel(option) },
-                            label = { Text(option.label) },
+                            label = { Text(option.displayLabel(context)) },
                             modifier = Modifier.focusScrollReporter(),
                         )
                     }

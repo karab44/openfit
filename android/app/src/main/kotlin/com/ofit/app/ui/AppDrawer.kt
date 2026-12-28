@@ -3,6 +3,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
@@ -69,6 +70,8 @@ import com.ofit.app.ui.theme.OfitMenuColors
 import com.ofit.app.ui.theme.OfitMenuSegments
 import com.ofit.app.workout.AppScreen
 import com.ofit.protocol.UnitSystem
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /**
  * The hamburger menu, in OpenFit's style: an accent-gradient header with who is running, grouped
@@ -113,8 +116,8 @@ fun AppDrawerContent(
                     .padding(start = 24.dp, end = 20.dp, top = 28.dp, bottom = 20.dp),
             ) {
                 Column {
-                    Text("OpenFit", color = accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Text("Open treadmill control", color = OfitMenuColors.muted, fontSize = 13.sp)
+                    Text(stringResource(R.string.app_name), color = accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.open_treadmill_control), color = OfitMenuColors.muted, fontSize = 13.sp)
                     Spacer(Modifier.height(18.dp))
                     Row(
                         Modifier
@@ -130,37 +133,38 @@ fun AppDrawerContent(
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(profile.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${profile.accent.label} theme · ${if (units == UnitSystem.METRIC) "km/h" else "mph"}", color = OfitMenuColors.muted, fontSize = 12.sp)
+                            Text(stringResource(R.string.drawer_theme_units, profile.accent.label, if (units == UnitSystem.METRIC) stringResource(R.string.kmh) else stringResource(R.string.mph)), color = OfitMenuColors.muted, fontSize = 12.sp)
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = OfitMenuColors.muted)
                     }
                 }
             }
 
-            Section("Train")
-            Item("Home", Icons.Filled.Home, current == AppScreen.Home) { onGo(AppScreen.Home) }
-            Item("Quick start", Icons.Filled.Bolt, current == AppScreen.QuickStart) { onGo(AppScreen.QuickStart) }
-            Item("Workouts", Icons.AutoMirrored.Filled.List, current == AppScreen.Workouts || current == AppScreen.Rides || current is AppScreen.Ride || current == AppScreen.RideVideos || current == AppScreen.BikeSimulator) { onGo(AppScreen.Workouts) }
-            Item("Series", Icons.Filled.VideoLibrary, current == AppScreen.Series) { onGo(AppScreen.Series) }
-            Item("Virtual routes", Icons.Filled.Terrain, current is AppScreen.Trails || current == AppScreen.RideTrails) { onGo(AppScreen.Trails()) }
-            Item("Manual control", Icons.Filled.Tune, current == AppScreen.ManualControl) { onGo(AppScreen.ManualControl) }
+            Section(stringResource(R.string.section_train))
+            Item(stringResource(R.string.home), Icons.Filled.Home, current == AppScreen.Home) { onGo(AppScreen.Home) }
+            Item(stringResource(R.string.quick_start), Icons.Filled.Bolt, current == AppScreen.QuickStart) { onGo(AppScreen.QuickStart) }
+            Item(stringResource(R.string.workouts), Icons.AutoMirrored.Filled.List, current == AppScreen.Workouts || current == AppScreen.Rides || current is AppScreen.Ride || current == AppScreen.RideVideos || current == AppScreen.BikeSimulator) { onGo(AppScreen.Workouts) }
+            Item(stringResource(R.string.series), Icons.Filled.VideoLibrary, current == AppScreen.Series) { onGo(AppScreen.Series) }
+            Item(stringResource(R.string.virtual_routes), Icons.Filled.Terrain, current is AppScreen.Trails || current == AppScreen.RideTrails) { onGo(AppScreen.Trails()) }
+            Item(stringResource(R.string.manual_control), Icons.Filled.Tune, current == AppScreen.ManualControl) { onGo(AppScreen.ManualControl) }
 
-            Section("Discover")
-            Item("Browse", Icons.Filled.Movie, current == AppScreen.Browse) { onGo(AppScreen.Browse) }
-            Item("Find a video", Icons.Filled.Search, current == AppScreen.VideoSearch) { onGo(AppScreen.VideoSearch) }
-            Item("Community library", Icons.Filled.Groups, current == AppScreen.Library) { onGo(AppScreen.Library) }
+            Section(stringResource(R.string.section_discover))
+            Item(stringResource(R.string.browse), Icons.Filled.Movie, current == AppScreen.Browse) { onGo(AppScreen.Browse) }
+            Item(stringResource(R.string.find_a_video), Icons.Filled.Search, current == AppScreen.VideoSearch) { onGo(AppScreen.VideoSearch) }
+            Item(stringResource(R.string.community_library), Icons.Filled.Groups, current == AppScreen.Library) { onGo(AppScreen.Library) }
 
-            Section("You")
-            Item("Training plans", Icons.Filled.CalendarMonth, current == AppScreen.Plans) { onGo(AppScreen.Plans) }
-            Item("History", Icons.Filled.History, current == AppScreen.History) { onGo(AppScreen.History) }
-            Item("Devices", Icons.Filled.Bluetooth, current == AppScreen.HeartRate) { onGo(AppScreen.HeartRate) }
-            Item("Profiles", Icons.Filled.People, current == AppScreen.Profiles) { onGo(AppScreen.Profiles) }
-            Item("Coach designer", Icons.AutoMirrored.Filled.DirectionsRun, current == AppScreen.CoachDesigner) { onGo(AppScreen.CoachDesigner) }
+            Section(stringResource(R.string.section_you))
+            Item(stringResource(R.string.training_plans), Icons.Filled.CalendarMonth, current == AppScreen.Plans) { onGo(AppScreen.Plans) }
+            Item(stringResource(R.string.history), Icons.Filled.History, current == AppScreen.History) { onGo(AppScreen.History) }
+            Item(stringResource(R.string.devices), Icons.Filled.Bluetooth, current == AppScreen.HeartRate) { onGo(AppScreen.HeartRate) }
+            Item(stringResource(R.string.profiles), Icons.Filled.People, current == AppScreen.Profiles) { onGo(AppScreen.Profiles) }
+            Item(stringResource(R.string.coach_designer), Icons.AutoMirrored.Filled.DirectionsRun, current == AppScreen.CoachDesigner) { onGo(AppScreen.CoachDesigner) }
 
-            Item("Keys & services", Icons.Filled.Key, current == AppScreen.AiKey) { onGo(AppScreen.AiKey) }
-            Item("About & legal", Icons.Filled.Info, current == AppScreen.Legal) { onGo(AppScreen.Legal) }
+            Item(stringResource(R.string.keys_and_services), Icons.Filled.Key, current == AppScreen.AiKey) { onGo(AppScreen.AiKey) }
+            Item(stringResource(R.string.language_title), Icons.Outlined.Language, current == AppScreen.Language) { onGo(AppScreen.Language) }
+            Item(stringResource(R.string.about_and_legal), Icons.Filled.Info, current == AppScreen.Legal) { onGo(AppScreen.Legal) }
 
-            Section("Settings")
+            Section(stringResource(R.string.section_settings))
             BackupItems()
             HealthConnectItem()
             // Units (km/h or mph) are part of each profile now: Profiles, then edit (user request, 2026-11-24).
@@ -169,8 +173,8 @@ fun AppDrawerContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Fullscreen", color = OfitMenuColors.text, fontSize = 15.sp)
-                    Text("Hide the status bar and taskbar", color = OfitMenuColors.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.fullscreen), color = OfitMenuColors.text, fontSize = 15.sp)
+                    Text(stringResource(R.string.fullscreen_description), color = OfitMenuColors.muted, fontSize = 12.sp)
                 }
                 Switch(
                     checked = fullscreen,
@@ -212,8 +216,8 @@ private fun BackupItems() {
                 }
             }
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                result.onSuccess { toast("Backup saved ($it files). Saved keys are not included: add them again after a restore.") }
-                    .onFailure { toast("The backup could not be saved: ${it.message}") }
+                result.onSuccess { toast(context.getString(R.string.backup_saved, it)) }
+                    .onFailure { toast(context.getString(R.string.backup_save_failed, it.message)) }
             }
         }
     }
@@ -221,19 +225,18 @@ private fun BackupItems() {
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) pendingRestore = uri }
 
-    Item("Save a backup", Icons.Filled.CloudUpload, false) { save.launch(com.ofit.app.settings.BackupFiles.suggestedName()) }
-    Item("Restore a backup", Icons.Filled.CloudDownload, false) {
-        if (com.ofit.app.settings.BackupFiles.workoutRunning(context)) toast("Finish the workout first: restoring restarts OpenFit.")
+    Item(stringResource(R.string.save_a_backup), Icons.Filled.CloudUpload, false) { save.launch(com.ofit.app.settings.BackupFiles.suggestedName()) }
+    Item(stringResource(R.string.restore_a_backup), Icons.Filled.CloudDownload, false) {
+        if (com.ofit.app.settings.BackupFiles.workoutRunning(context)) toast(context.getString(R.string.finish_workout_first))
         else open.launch(arrayOf(com.ofit.app.settings.BackupFiles.MIME, "application/octet-stream"))
     }
     pendingRestore?.let { uri ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingRestore = null },
-            title = { Text("Restore this backup?") },
+            title = { Text(stringResource(R.string.restore_this_backup)) },
             text = {
                 Text(
-                    "Profiles, settings, workouts, history and the coach on this tablet are replaced by the backup's, " +
-                        "then OpenFit restarts. Saved keys stay as they are.",
+                    stringResource(R.string.restore_backup_body),
                 )
             },
             confirmButton = {
@@ -247,14 +250,14 @@ private fun BackupItems() {
                         }
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                             result.onSuccess {
-                                toast("Restored $it files. OpenFit is restarting.")
+                                toast(context.getString(R.string.restored_files, it))
                                 com.ofit.app.settings.BackupFiles.restartApp(context)
-                            }.onFailure { toast("Nothing was changed: ${it.message}") }
+                            }.onFailure { toast(context.getString(R.string.nothing_was_changed, it.message)) }
                         }
                     }
-                }) { Text("Restore") }
+                }) { Text(stringResource(R.string.restore)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingRestore = null }) { Text("Cancel") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -315,12 +318,12 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .size(48.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
             .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClickLabel = "Back", onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.back), onClick = onClick),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         Icon(
             androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.back),
             modifier = Modifier.size(24.dp),
         )
     }
@@ -331,7 +334,7 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 fun MenuButton() {
     val open = LocalOpenMenu.current ?: return
     androidx.compose.material3.IconButton(onClick = open, modifier = Modifier.size(56.dp)) {
-        Icon(androidx.compose.material.icons.Icons.Filled.Menu, contentDescription = "Menu", modifier = Modifier.size(30.dp))
+        Icon(androidx.compose.material.icons.Icons.Filled.Menu, contentDescription = stringResource(R.string.menu), modifier = Modifier.size(30.dp))
     }
 }
 
@@ -354,19 +357,19 @@ private fun HealthConnectItem() {
         granted = got.containsAll(health.permissions)
         health.setEnabled(granted)
     }
-    Item("Health Connect", Icons.Filled.FavoriteBorder, false) { open = true }
+    Item(stringResource(R.string.health_connect), Icons.Filled.FavoriteBorder, false) { open = true }
     if (open) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("Health Connect") },
+            title = { Text(stringResource(R.string.health_connect)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!health.available) {
-                        Text("Health Connect is not available on this device.")
+                        Text(stringResource(R.string.health_connect_unavailable))
                     } else {
-                        Text("Send each finished workout to Health Connect: walking or running, distance, calories, climb, heart rate and speed. Apps such as Fitbit and Google Fit can then show it. OpenFit only writes, it reads nothing.")
+                        Text(stringResource(R.string.health_connect_description))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Send workouts", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.send_workouts), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                             androidx.compose.material3.Switch(checked = enabled && granted, onCheckedChange = { on ->
                                 if (on && !granted) ask.launch(health.permissions) else health.setEnabled(on)
                             })
@@ -374,13 +377,13 @@ private fun HealthConnectItem() {
                         if (enabled && granted) {
                             androidx.compose.material3.OutlinedButton(onClick = {
                                 scope.launch { health.send(history.entries.value) }
-                            }) { Text("Send all past workouts too") }
+                            }) { Text(stringResource(R.string.send_all_past_workouts)) }
                         }
                         status?.let { Text(it, color = Color(0xB3FFFFFF)) }
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text("Done") } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } },
         )
     }
 }

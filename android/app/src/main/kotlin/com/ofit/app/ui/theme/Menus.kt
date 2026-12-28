@@ -150,9 +150,19 @@ fun OfitMenuItem(
     }
 }
 
-/** A row of choices shown as segments, for picking one of a few (e.g. Gentle / Normal / Strong). */
+/**
+ * A row of choices shown as segments, for picking one of a few (e.g. Gentle / Normal / Strong).
+ *
+ * [options] are the stable keys emitted by [onSelect]; [labelFor] maps a key to its display text,
+ * so callers can pass enum names and render localized labels without coupling the two.
+ */
 @Composable
-fun OfitMenuSegments(options: List<String>, selected: String, onSelect: (String) -> Unit) {
+fun OfitMenuSegments(
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    labelFor: (String) -> String = { it },
+) {
     val accent = MaterialTheme.colorScheme.primary
     Row(
         Modifier
@@ -165,7 +175,7 @@ fun OfitMenuSegments(options: List<String>, selected: String, onSelect: (String)
         options.forEach { option ->
             val on = option == selected
             Text(
-                option,
+                labelFor(option),
                 color = if (on) Color(0xFF111111) else OfitMenuColors.text,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 14.sp,

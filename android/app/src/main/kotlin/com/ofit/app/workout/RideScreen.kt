@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ofit.app.R
 import com.ofit.app.settings.LocalUnits
 import com.ofit.protocol.BikeReading
 import com.ofit.protocol.CyclingCoachTalk
@@ -401,11 +402,11 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                         coachPace = coachPace, onCoachPace = { coachPace = it; videoPrefs.edit().putFloat("coach_pace:ride", it).apply() },
                         coachSize = coachSize, onCoachSize = { coachSize = it; videoPrefs.edit().putFloat("coach_size", it).apply() },
                         onDesignCoach = { designingCoach = true },
-                        title = "Ride with a coach", rowDetail = "rides ahead at your speed and cheers you on", paceDetail = "match the coach's pedalling to the bike", noCoachDetail = "no coach on the ride",
+                        title = context.getString(R.string.hud_coach_title_ride), rowDetail = context.getString(R.string.hud_coach_row_detail_ride), paceDetail = context.getString(R.string.hud_coach_pace_detail_ride), noCoachDetail = context.getString(R.string.hud_coach_no_coach_detail_ride),
                     )
-                    if (youtubeId == null) HudSquareButton(Icons.Filled.Landscape, "Scenery: landscape, time of day and weather", true, { sceneryOpen = !sceneryOpen })
+                    if (youtubeId == null) HudSquareButton(Icons.Filled.Landscape, context.getString(R.string.hud_a11y_scenery), true, { sceneryOpen = !sceneryOpen })
                     if (powerOffset != 0 || cadenceOffset != 0 || resistanceTrim != 0 || gradeTrim != 0.0) {
-                        HudActionButton(Icons.Filled.Refresh, "Rejoin", true, { powerOffset = 0; cadenceOffset = 0; resistanceTrim = 0; gradeTrim = 0.0 }, background = Color(0x33F59E0B))
+                        HudActionButton(Icons.Filled.Refresh, context.getString(R.string.hud_label_rejoin), true, { powerOffset = 0; cadenceOffset = 0; resistanceTrim = 0; gradeTrim = 0.0 }, background = Color(0x33F59E0B))
                     }
                 }
                 Text(

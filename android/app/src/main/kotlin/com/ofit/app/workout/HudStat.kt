@@ -1,20 +1,26 @@
 package com.ofit.app.workout
 
+import com.ofit.app.R
+
 /**
  * What a top-bar tile can show (spec 002, R3). Only metrics this treadmill really reports, or that
  * ofit works out itself; no RPM / target RPM (bike and rower metrics).
+ *
+ * [name] is the stable identifier persisted in [WorkoutPrefs.hudStat] and used by
+ * [WorkoutPrefs.hudStat] to round-trip the selection. [labelRes] is the localized
+ * display label resolved at render time via [HudLabels.HudStat.displayLabel].
  */
-enum class HudStat(val pickerLabel: String) {
-    INCLINE("Incline"),
-    DISTANCE("Distance"),
-    AVG_PACE("Avg. pace"),
-    REMAINING("Time remaining"),
-    ELAPSED("Time elapsed"),
-    CALORIES("Cal (est)"),
-    VERT_GAIN("Vertical gain"),
-    SPEED("Speed"),
-    HEART_RATE("Heart rate (BPM)"),
-    AVG_HEART_RATE("Avg. heart rate"),
+enum class HudStat(val labelRes: Int) {
+    INCLINE(R.string.hud_stat_incline),
+    DISTANCE(R.string.hud_stat_distance),
+    AVG_PACE(R.string.hud_stat_avg_pace),
+    REMAINING(R.string.hud_stat_remaining),
+    ELAPSED(R.string.hud_stat_elapsed),
+    CALORIES(R.string.hud_stat_calories),
+    VERT_GAIN(R.string.hud_stat_vert_gain),
+    SPEED(R.string.hud_stat_speed),
+    HEART_RATE(R.string.hud_stat_heart_rate),
+    AVG_HEART_RATE(R.string.hud_stat_avg_heart_rate),
     ;
 
     companion object {
