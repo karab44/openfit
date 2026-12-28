@@ -58,19 +58,37 @@ class Scanner(private val context: Context) {
         val isFtms: Boolean = false,
     )
 
-    /** Whether the device has the Bluetooth permissions it needs. */
+    /**
+     * Whether the device has the Bluetooth permission the scan actually needs, which is a
+     * different permission by Android version. Android 12 and newer (API 31) needs
+     * BLUETOOTH_SCAN; Android 11 and older (API 30 and below) need ACCESS_FINE_LOCATION.
+     * Checking only BLUETOOTH_SCAN (the previous behaviour) wrongly blocked the scan on
+     * Android 11, where that permission never exists and is never granted, so the app could
+     * not find a console even though it had been granted location. It now matches MainActivity.
+     */
     fun hasPermission(): Boolean {
-        val granted = context.packageManager.checkPermission(
-            android.Manifest.permission.BLUETOOTH_SCAN,
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            android.Manifest.permission.BLUETOOTH_SCAN
+        } else {
+            android.Manifest.permission.ACCESS_FINE_LOCATION
+        }
+        return context.packageManager.checkPermission(
+            permission,
             context.packageName,
         ) == PackageManager.PERMISSION_GRANTED
-        return granted
     }
 
     /** Whether Bluetooth is switched on and available. */
     fun isBluetoothAvailable(): Boolean {
-        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        return manager?.adapter?.isEnabled == true
+        val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)
+            ?.adapter
+        // isEnabled throws SecurityException on Android 11 and below when the legacy
+        // BLUETOOTH permission is missing; report "unavailable" instead of crashing.
+        return try {
+            adapter?.isEnabled == true
+        } catch (error: SecurityException) {
+            false
+        }
     }
 
     /**

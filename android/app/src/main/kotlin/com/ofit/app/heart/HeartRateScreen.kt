@@ -1,5 +1,6 @@
 package com.ofit.app.heart
 
+import com.ofit.app.ui.theme.focusScrollReporter
 import com.ofit.app.ui.theme.remoteTextField
 import com.ofit.app.ui.MenuButton
 import androidx.compose.material.icons.filled.Favorite
@@ -73,7 +74,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
     var maxText by remember(maxHr) { mutableStateOf(maxHr?.toString() ?: "") }
 
     // Embedded in Devices: no header of its own, just the strap side.
-    Column(if (embedded) Modifier.fillMaxSize() else Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
+    Column(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
         if (!embedded) {
             com.ofit.app.ui.ScreenHeader("Heart-rate monitor", "Your monitor, zones and Hold zone", onBack = { manager.stopScan(); onBack() })
             Spacer(Modifier.height(12.dp))
@@ -144,7 +145,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                     )
                     Text("bpm", color = Color(0x99FFFFFF))
                     Spacer(Modifier.height(6.dp))
-                    OutlinedButton(onClick = manager::forget) { Text("Forget") }
+                    OutlinedButton(onClick = manager::forget, modifier = Modifier.focusScrollReporter()) { Text("Forget") }
                 }
             }
         }
@@ -199,6 +200,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                             selected = option == level,
                             onClick = { manager.setCoachLevel(option) },
                             label = { Text(option.label) },
+                            modifier = Modifier.focusScrollReporter(),
                         )
                     }
                 }
@@ -206,7 +208,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
         }
 
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { picking = true; manager.startScan() }) { Text("Find a monitor") }
+        Button(onClick = { picking = true; manager.startScan() }, modifier = Modifier.focusScrollReporter()) { Text("Find a monitor") }
         if (picking) {
             // The found monitors in a popup, so the list is easy to see (user 2026-11-27).
             androidx.compose.material3.AlertDialog(

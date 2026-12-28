@@ -1,5 +1,7 @@
 package com.ofit.app.ui
 
+import com.ofit.app.ui.theme.FocusScrollColumn
+import com.ofit.app.ui.theme.focusScrollReporter
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.material3.Icon
 
@@ -1034,7 +1036,7 @@ private fun ConnectScreen(
 ) {
     var picking by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = { picking = true; if (!scanning) onScan() }) {
+        Button(onClick = { picking = true; if (!scanning) onScan() }, modifier = Modifier.focusScrollReporter()) {
             Text("Look for equipment")
         }
 
@@ -1488,8 +1490,12 @@ private fun DevicesScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader("Devices", "Your treadmill and heart-rate strap", onBack = onBack)
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            FocusScrollColumn(
+                scroll = rememberScrollState(),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text("TREADMILL", style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
                 // The treadmill as a hero card, in Home's style (Lane 1b "exciting screen" pass).
                 val accent = MaterialTheme.colorScheme.primary
@@ -1530,6 +1536,7 @@ private fun DevicesScreen(
                             if (saved != null && !connected && !noTreadmill && !demo) {
                                 Button(
                                     onClick = controller::connectToSaved,
+                                    modifier = Modifier.focusScrollReporter(),
                                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                         containerColor = androidx.compose.ui.graphics.Color.White,
                                         contentColor = androidx.compose.ui.graphics.Color.Black,
@@ -1545,7 +1552,11 @@ private fun DevicesScreen(
                                     Text("Demo treadmill", style = MaterialTheme.typography.titleMedium)
                                     Text("Simulated; nothing real moves. Turn off to use a real treadmill.", style = MaterialTheme.typography.bodySmall)
                                 }
-                                androidx.compose.material3.Switch(checked = true, onCheckedChange = { controller.setDemoTreadmill(false) })
+                                androidx.compose.material3.Switch(
+                                    checked = true,
+                                    onCheckedChange = { controller.setDemoTreadmill(false) },
+                                    modifier = Modifier.focusScrollReporter(),
+                                )
                             }
                         }
                 }
@@ -1560,7 +1571,12 @@ private fun DevicesScreen(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                        androidx.compose.material3.Switch(checked = noTreadmill, enabled = !demo, onCheckedChange = { controller.setNoTreadmill(it) })
+                        androidx.compose.material3.Switch(
+                            checked = noTreadmill,
+                            enabled = !demo,
+                            onCheckedChange = { controller.setNoTreadmill(it) },
+                            modifier = Modifier.focusScrollReporter(),
+                        )
                 }
                 val shareFtms by controller.shareFtms.collectAsStateWithLifecycle()
                 val ftmsStatus by controller.ftms.status.collectAsStateWithLifecycle()
@@ -1593,7 +1609,7 @@ private fun DevicesScreen(
                             androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.BLUETOOTH_ADVERTISE) !=
                             android.content.pm.PackageManager.PERMISSION_GRANTED
                         if (needs) askAdvertise.launch(android.Manifest.permission.BLUETOOTH_ADVERTISE) else controller.setShareFtms(on)
-                    })
+                    }, modifier = Modifier.focusScrollReporter())
                 }
                 Text("Another treadmill", style = MaterialTheme.typography.titleMedium)
                 ConnectScreen(
@@ -1604,7 +1620,7 @@ private fun DevicesScreen(
                     onOpenWorkouts = {},
                 )
             }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
+            FocusScrollColumn(scroll = rememberScrollState(), modifier = Modifier.weight(1f).fillMaxHeight()) {
                 com.ofit.app.heart.HeartRateScreen(manager = controller.heart, onBack = onBack, embedded = true)
             }
         }

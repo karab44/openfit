@@ -514,7 +514,11 @@ class TreadmillController(context: Context) {
         stopScan()
         heart.stopScan()
         connectedAddress = device.address
-        if (device.isFtms) {
+        // A device that advertises FTMS, or that is not a known iFit console, goes over the
+        // standard FTMS protocol. Many treadmills (Hertz, Domyos, …) expose FTMS only via GATT
+        // service discovery, not in the advertisement packet, so isFtms is false for them; the
+        // vendor console path would fail because they do not carry the iFit service.
+        if (device.isFtms || !Gatt.looksLikeConsole(device.name)) {
             connectFtms(device)
             return
         }

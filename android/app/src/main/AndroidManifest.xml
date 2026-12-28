@@ -32,6 +32,14 @@
     <!-- Lets Zwift and other fitness apps find this tablet as a (read-only) treadmill. -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <!--
+      Android 11 and below: scanning needs the legacy Bluetooth permissions. These are normal
+      (install-time) permissions, so they are granted with the app and never asked for at
+      runtime. Android 12 and above use the two permissions above and ignore these, so they are
+      capped at API 30.
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!--
       The location permission is only needed for Bluetooth scanning on Android 11 and below. On
       Android 12 and above the Bluetooth permissions are enough, and asking for location there
       would be a permission the user has no reason to grant. Android 12 also requires the coarse
