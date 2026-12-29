@@ -6,6 +6,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.material.icons.filled.Replay
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.aspectRatio
 
 import com.ofit.app.ui.MenuButton
@@ -126,12 +128,15 @@ fun HistoryScreen(
                     )
                 }
                 if (entries.isNotEmpty()) {
-                    // A FlowRow, not a Row: the search box, five "show" chips and four sort chips
-                    // together are far wider than a phone or a TV viewport, and in a single Row the
-                    // sort chips were pushed off the right-hand edge and could not be reached.
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    // Search, filters and sort: one row that scrolls sideways rather than wrapping, the
+                    // way the Treningi and Biblioteka screens do. Together they are far wider than a
+                    // phone or a TV viewport, so a FlowRow pushed the sort pills onto lines of their
+                    // own. A scrollable Row keeps every pill composed and brings the focused one into
+                    // view, so a TV remote still reaches them all.
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         androidx.compose.material3.OutlinedTextField(
                             value = query,
@@ -218,7 +223,10 @@ private fun BestsCard(bests: com.ofit.protocol.PersonalBests, units: UnitSystem,
 
 @Composable
 private fun Best(value: String, label: String, onClick: () -> Unit) {
-    Column(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(4.dp)) {
+    // 8 dp of padding inside the clickable: the focus ring is drawn in the outermost 6 dp of the
+    // focusable node, so 4 dp let the ring land on the value and the label. Same convention as
+    // PosterCard in HomeDashboard.
+    Column(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(8.dp)) {
         Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Text(label, style = MaterialTheme.typography.bodySmall)
     }
