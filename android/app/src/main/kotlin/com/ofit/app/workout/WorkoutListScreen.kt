@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.ofit.app.ui.MenuButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -117,11 +119,7 @@ fun WorkoutListScreen(
             onDismissRequest = { pendingRoute = null },
             title = { Text(stringResource(R.string.workout_list_one_way_or_back)) },
             text = {
-                Text(
-                    "This route ends %.1f km from where it starts. There and back walks it out, turns round and comes home: the hills you climbed on the way out are the ones you come down.".format(
-                        java.util.Locale.ROOT, com.ofit.protocol.GpxRoute.endGapMeters(route) / 1000,
-                    ),
-                )
+                Text(stringResource(R.string.workout_list_one_way_body, com.ofit.protocol.GpxRoute.endGapMeters(route) / 1000))
             },
             confirmButton = {
                 TextButton(onClick = { pendingRoute = null; openRoute(com.ofit.protocol.GpxRoute.outAndBack(route)) }) { Text(stringResource(R.string.workout_list_there_and_back)) }
@@ -213,13 +211,7 @@ fun WorkoutListScreen(
         AlertDialog(
             onDismissRequest = { confirmShare = null },
             title = { Text(stringResource(R.string.workout_list_share)) },
-            text = {
-                Text(
-                    "\"${saved.program.name}\" will be visible to everyone using the app, and anyone " +
-                        "can save a copy. Only the steps and the YouTube link are shared, not your " +
-                        "name or anything else about you. It cannot be taken back from here.",
-                )
-            },
+            text = { Text(stringResource(R.string.workout_list_share_body, saved.program.name)) },
             confirmButton = { Button(onClick = { confirmShare = null; onShare(saved) }) { Text(stringResource(R.string.action_share)) } },
             dismissButton = { TextButton(onClick = { confirmShare = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
@@ -230,13 +222,21 @@ fun WorkoutListScreen(
             title = { Text(stringResource(R.string.ride_routes_and_rides)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOfNotNull(
-                        onVirtualRoutes?.let { Triple("Virtual routes", "3D landscapes to run or ride through", it) },
-                        onVideoRides?.let { Triple("Video rides", "Ride along with a cycling video, power targets over it", it) },
-                        onSimulator?.let { Triple("Bike simulator", "A made-up bike to try the screens", it) },
-                    ).forEach { (t, d, go) ->
-                        Card(Modifier.fillMaxWidth().clickable { ridesMenu = false; go() }, shape = RoundedCornerShape(12.dp)) {
-                            Column(Modifier.padding(12.dp)) { Text(t, fontWeight = FontWeight.Bold); Text(d, style = MaterialTheme.typography.bodySmall, color = Muted) }
+                    // Titles and blurbs are resources, not literals: this dialog is opened from the
+                    // Treningi screen, whose whole point is that Polish reads Polish.
+                    onVirtualRoutes?.let { go ->
+                        RoutesMenuRow(stringResource(R.string.label_virtual_routes), stringResource(R.string.ride_routes_virtual_desc)) {
+                            ridesMenu = false; go()
+                        }
+                    }
+                    onVideoRides?.let { go ->
+                        RoutesMenuRow(stringResource(R.string.label_video_rides), stringResource(R.string.ride_routes_video_rides_desc)) {
+                            ridesMenu = false; go()
+                        }
+                    }
+                    onSimulator?.let { go ->
+                        RoutesMenuRow(stringResource(R.string.screen_bike_simulator), stringResource(R.string.ride_routes_simulator_desc)) {
+                            ridesMenu = false; go()
                         }
                     }
                 }
@@ -336,9 +336,9 @@ fun WorkoutListScreen(
             }
         }
 
-        // Search and sort. A FlowRow, not a Row: the search box, five filter chips and four sort
-        // pills together are wider than a phone or a TV viewport, and in a single Row the sort
-        // pills were pushed off the right-hand edge and could not be reached with a remote.
+        // Search and filters. A FlowRow, not a Row: the search box and five filter chips together
+        // are wider than a phone or a TV viewport, and in a single Row the chips were pushed off
+        // the right-hand edge and could not be reached with a remote.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = query,
@@ -358,6 +358,16 @@ fun WorkoutListScreen(
             ).forEach { (option, labelRes) ->
                 androidx.compose.material3.FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(labelRes)) })
             }
+        }
+        // Sort: one row that scrolls sideways rather than wrapping, so Recent, Name, Shortest and
+        // Longest stay together in every language. Polish "Najkrótsze" and "Najdłuższe" are wider
+        // than the English, and in a FlowRow they fell onto a line of their own. A scrollable
+        // container still brings the focused pill into view, so a TV remote reaches all four.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             listOf(
                 "Recent" to R.string.sort_recent,
                 "Name" to R.string.sort_name,
@@ -560,6 +570,17 @@ private fun CardIcon(icon: ImageVector, description: String, danger: Boolean = f
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = description, tint = tint ?: if (danger) Danger else Color.White)
+    }
+}
+
+/** One row in the Routes and rides dialog: a bold title with a blurb under it. */
+@Composable
+private fun RoutesMenuRow(title: String, detail: String, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(12.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Text(title, fontWeight = FontWeight.Bold)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = Muted)
+        }
     }
 }
 

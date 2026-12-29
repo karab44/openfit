@@ -526,6 +526,7 @@
     <string name="workout_list_from_gpx">From a GPX route file</string>
     <string name="workout_list_gpx_description">A walk or run you recorded or downloaded: its hills become the incline, at a pace you set.</string>
     <string name="workout_list_one_way_or_back">One way, or there and back?</string>
+    <string name="workout_list_one_way_body">This route ends %1$.1f km from where it starts. There and back walks it out, turns round and comes home: the hills you climbed on the way out are the ones you come down.</string>
     <string name="workout_list_there_and_back">There and back</string>
     <string name="workout_list_one_way">One way</string>
     <string name="workout_list_delete_workout">Delete this workout?</string>
@@ -536,6 +537,7 @@
     <string name="workout_list_newest">Newest</string>
     <string name="workout_list_top_rated">Top rated</string>
     <string name="workout_list_share">Share this workout?</string>
+    <string name="workout_list_share_body">\"%1$s\" will be visible to everyone using the app, and anyone can save a copy. Only the steps and the YouTube link are shared, not your name or anything else about you. It cannot be taken back from here.</string>
     <string name="workout_list_share_community">Also share it with the community library</string>
     <string name="workout_list_duplicate">Duplicate</string>
     <string name="workout_list_edit">Edit</string>
@@ -699,6 +701,9 @@
     <string name="ride_complete">Ride complete</string>
     <string name="ride_routes">Routes</string>
     <string name="ride_routes_and_rides">Routes and rides</string>
+    <string name="ride_routes_virtual_desc">3D landscapes to run or ride through</string>
+    <string name="ride_routes_video_rides_desc">Ride along with a cycling video, power targets over it</string>
+    <string name="ride_routes_simulator_desc">A made-up bike to try the screens</string>
     <string name="ride_search">Search rides</string>
     <string name="ride_video_rides">Video rides</string>
     <string name="ride_link_virtual">Link to a virtual ride</string>
