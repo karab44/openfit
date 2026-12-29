@@ -1624,7 +1624,7 @@ private fun HudProfileRibbon(
 }
 
 /** Height of the buttons in the bottom bar: tall enough to press without looking. */
-private val HudButtonHeight = 54.dp
+private val HudButtonHeight = 46.dp
 
 /**
  * Bottom Floating Action & Control Bar.
@@ -2092,21 +2092,23 @@ private fun HudBottomControls(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    // One row where it fits. Where it does not (a phone held upright), the right-hand group, which has
-    // Start, End and E-STOP, moves to a row of its own instead of off the edge of the screen.
+    // Sized to stay on one row on a TV (960 dp wide) even with E-STOP, the heart-rate zone and the
+    // swap button all showing: 46 dp square buttons and 6 dp gaps buy the room for that. Below that
+    // (a phone held upright) the right-hand group, which has Start, End and E-STOP, moves to a row of
+    // its own instead of off the edge of the screen.
     androidx.compose.foundation.layout.FlowRow(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(HudColors.glassPanel)
             .border(BorderStroke(1.dp, HudColors.glassBorder), RoundedCornerShape(16.dp))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         // Left side: hide the overlay (R9a), then video and preview.
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HudSquareButton(
@@ -2200,7 +2202,7 @@ private fun HudBottomControls(
         }
 
         // Right side: music, rewind, fast forward, playback speed and volume; then Emergency Stop.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         SoundMenuButton(
             volume = volume, onVolume = onVolume, videoMutedForMusic = videoMutedForMusic, onMusicStarts = onMusicStarts,
             onVideoSoundInstead = onVideoSoundInstead, hasVideoAudio = hasVideoAudio,
@@ -2279,11 +2281,11 @@ private fun HudBottomControls(
                 }
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
             // Start / Pause, Skip and End, right before E-STOP: anchored to the right edge so they never
             // move when the song chip or other buttons come and go (user request, 2026-11-24).
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val running = snapshot.state == WorkoutEngineState.RUNNING
