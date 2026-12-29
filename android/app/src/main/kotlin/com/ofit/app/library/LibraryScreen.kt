@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ofit.app.browse.WorkoutArt
 import com.ofit.app.workout.HeaderBar
+import com.ofit.app.workout.TILE_PICTURE_HEIGHT
+import com.ofit.app.workout.TILE_TEXT_HEIGHT
 import com.ofit.app.workout.formatClock
 import com.ofit.app.workout.matches
 import java.util.Locale
@@ -257,11 +261,26 @@ private fun CommunityGridCard(
     }
     val isSaved = saved || tapped
     val accent = MaterialTheme.colorScheme.primary
-    Card(shape = RoundedCornerShape(18.dp)) {
+    // A TV remote, the same wiring the run tile uses (WorkoutListScreen): OK on the card drops focus
+    // onto Save instead of saving, so the pill and the five stars are one RIGHT away and LEFT comes
+    // back to the card. The card was not focusable at all before, so there was nothing to jump from.
+    val cardFocus = remember { FocusRequester() }
+    val saveFocus = remember { FocusRequester() }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(cardFocus)
+            .focusProperties { right = saveFocus }
+            .clickable(onClick = { saveFocus.requestFocus() }),
+        shape = RoundedCornerShape(18.dp),
+    ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                // Fixed height, not aspectRatio(16/9): at the grid's 340dp minimum a 16:9 picture is
+                // 191dp tall and the whole tile came to ~317dp against a ~289dp viewport, which pushed
+                // the description and the Save row off the bottom. See TILE_PICTURE_HEIGHT.
+                .height(TILE_PICTURE_HEIGHT)
                 .border(BorderStroke(1.dp, Brush.verticalGradient(listOf(Color(0x47FFFFFF), Color(0x05FFFFFF)))), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
         ) {
             WorkoutArt(entry.videoId, emptyList(), accent, Modifier.fillMaxSize())
@@ -296,20 +315,27 @@ private fun CommunityGridCard(
                 }
             }
         }
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The same fixed block as the run tile, so both grids keep even rows and the tile stays under
+        // the ~289dp the header and the two filter rows leave.
+        Column(Modifier.padding(10.dp).height(TILE_TEXT_HEIGHT), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // One line, like the name above it: a long description used to wrap and push the Save row
+            // off the bottom of the tile.
             Text(
                 "${entry.steps} steps" + (if (entry.origin == "analysis") " · made from a video" else ""),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xB3FFFFFF),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Save: a wide pill, then the stars to rate it.
                 // Saved already: Play starts it from My workouts (user request 2026-11-24).
                 Row(
                     Modifier
                         .height(44.dp)
+                        .focusRequester(saveFocus)
+                        .focusProperties { left = cardFocus }
                         .clip(RoundedCornerShape(22.dp))
                         .background(accent)
                         .clickable { if (isSaved) onPlay() else { tapped = true; onSave() } }
