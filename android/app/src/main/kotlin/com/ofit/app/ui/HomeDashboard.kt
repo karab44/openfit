@@ -438,11 +438,19 @@ private fun Shelf(title: String, onSeeAll: (() -> Unit)?, content: androidx.comp
                 }
             }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(end = 16.dp), content = content)
+        // 0 dp between tiles: PosterCard carries 10 dp of padding inside its clickable (for the focus
+        // ring), so the pictures still sit 20 dp apart, close to the 14 dp they had before.
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(0.dp), contentPadding = PaddingValues(end = 16.dp), content = content)
     }
 }
 
-/** A landscape poster: the picture with a subtle lit edge, then the title and a line under it. */
+/**
+ * A landscape poster: the picture with a subtle lit edge, then the title and a line under it.
+ *
+ * The padding sits inside the clickable on purpose: the focus ring (FocusRing) is drawn in the
+ * outermost 6 dp of the focusable node, so without it the ring lands on the detail text below the
+ * picture. Same clickable-then-padding order as Pill and the shelf's "See all".
+ */
 @Composable
 private fun PosterCard(
     title: String,
@@ -455,10 +463,12 @@ private fun PosterCard(
     val posterFocus = remember { FocusRequester() }
     val cornerFocus = remember { FocusRequester() }
     Column(
-        Modifier.width(300.dp)
+        // 320 dp so the 16 dp of padding leaves the picture the same 300 dp it had before.
+        Modifier.width(320.dp)
             .focusRequester(posterFocus)
             .focusProperties { if (corner != null) right = cornerFocus }
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .padding(10.dp),
     ) {
         Box(
             Modifier

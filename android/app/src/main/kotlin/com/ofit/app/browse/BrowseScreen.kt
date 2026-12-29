@@ -228,7 +228,9 @@ fun BrowseScreen(
         // Virtual trails: 3D landscapes, no video needed (user request 2026-11-25).
         item {
             Shelf(stringResource(R.string.shelf_virtual_trails), com.ofit.protocol.TrailProgram.TRAILS) { t ->
-                com.ofit.app.workout.TrailCard(t, selected = false, onClick = { onTrail(t.key) }, modifier = Modifier.width(240.dp))
+                // 260 dp with 10 dp of side padding keeps the picture 240 dp wide and the gap level
+                // with the workout and community cards now that the row itself has no spacing.
+                com.ofit.app.workout.TrailCard(t, selected = false, onClick = { onTrail(t.key) }, modifier = Modifier.width(260.dp).padding(horizontal = 10.dp))
             }
         }
         item {
@@ -237,7 +239,13 @@ fun BrowseScreen(
                     stringResource(R.string.shelf_community_favourites),
                     community.filter { it.effort.matches(levelFilter, kindFilter) }.sortedByDescending { it.score },
                 ) { entry ->
-                    CommunityCard(entry, saved = entry.name in savedNames, accent = accent) { onSaveCommunity(entry) }
+                    CommunityCard(
+                        entry,
+                        saved = entry.name in savedNames,
+                        accent = accent,
+                        onSave = { onSaveCommunity(entry) },
+                        onOpen = { workouts.firstOrNull { it.program.name == entry.name }?.let(onRun) },
+                    )
                 }
                 communityLoading -> RowTitleOnly(stringResource(R.string.shelf_community_favourites), stringResource(R.string.community_loading))
                 else -> RowTitleOnly(stringResource(R.string.shelf_community_favourites), stringResource(R.string.community_load_error))
@@ -318,7 +326,9 @@ private fun <T> Shelf(title: String, items: List<T>, card: @Composable (T) -> Un
     Column {
         Text(title, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 24.dp))
         Spacer(Modifier.height(10.dp))
-        LazyRow(contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // 14 dp plus the cards' own 10 dp puts the first picture level with the 24 dp title, and 0 dp
+        // between cards keeps the 20 dp gap the padding itself provides.
+        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
             items(items) { card(it) }
         }
     }
@@ -332,12 +342,13 @@ private fun RowTitleOnly(title: String, note: String) {
     }
 }
 
-private const val CARD_WIDTH = 300
+// 320 dp so the 10 dp of padding inside each card leaves the 16:9 picture the 300 dp it had before.
+private const val CARD_WIDTH = 320
 
 
 @Composable
 private fun WorkoutCard(saved: SavedWorkout, videoId: String?, accent: Color, onClick: () -> Unit) {
-    Column(Modifier.width(CARD_WIDTH.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)) {
+    Column(Modifier.width(CARD_WIDTH.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(10.dp)) {
         Box {
             WorkoutArt(
                 videoId,
@@ -358,14 +369,18 @@ private fun WorkoutCard(saved: SavedWorkout, videoId: String?, accent: Color, on
 }
 
 @Composable
-private fun CommunityCard(entry: LibraryEntry, saved: Boolean, accent: Color, onSave: () -> Unit) {
+private fun CommunityCard(entry: LibraryEntry, saved: Boolean, accent: Color, onSave: () -> Unit, onOpen: () -> Unit = {}) {
     var tapped by remember { mutableStateOf(false) }
     val isSaved = saved || tapped
     Column(
         Modifier
             .width(CARD_WIDTH.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = !isSaved) { tapped = true; onSave() },
+            // Always clickable: a disabled clickable is also skipped by the D-pad, so a saved card
+            // used to be unreachable on TV. Once saved, activating it opens the workout instead of
+            // saving again, because saveWithVideo always inserts and would duplicate the row.
+            .clickable { if (isSaved) onOpen() else { tapped = true; onSave() } }
+            .padding(10.dp),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp))) {
             WorkoutArt(entry.videoId, emptyList(), accent, Modifier.fillMaxSize())
