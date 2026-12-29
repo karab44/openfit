@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -202,7 +203,7 @@ private val LEVEL_CHOICES: List<Series.Level?> = listOf(null) + Series.Level.ent
 private val SOURCE_CHOICES: List<Series.Source?> = listOf(null) + Series.Source.entries
 
 @Composable
-private fun SeriesMenu(
+private fun ColumnScope.SeriesMenu(
     builtIn: List<Series.Show>,
     kept: List<Series.Show>,
     community: List<SeriesEntry>,
@@ -246,7 +247,9 @@ private fun SeriesMenu(
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
-        modifier = Modifier.fillMaxSize(),
+        // weight, not fillMaxSize: the header, search row and filters above already took their
+        // height, and fillMaxSize would push the grid's last row off the bottom of the screen.
+        modifier = Modifier.weight(1f).fillMaxWidth(),
         contentPadding = PaddingValues(bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -308,18 +311,34 @@ private fun SeriesTile(
     val accent = MaterialTheme.colorScheme.primary
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
             WorkoutArt(videoId, steps, accent, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000)))))
             Pill(badge, accent, Color.Black, Modifier.padding(12.dp))
             if (corner != null) Pill(corner, Color(0xCC000000), Color.White, Modifier.align(Alignment.TopEnd).padding(12.dp))
-            Text(status, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
+            // Status, title and type sit on the picture: below it they made the card taller than
+            // the screen. The scrim darkens the bottom so white text stays readable.
+            Column(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line, color = accent, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(status, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(line, color = accent, fontSize = 14.sp)
-        Text(detail, color = Color(0xCCFFFFFF), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // The comment is the only thing left below the picture: small white on black.
+        if (detail.isNotBlank()) {
+            Text(
+                detail,
+                color = Color.White,
+                fontSize = 13.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().background(Color.Black).padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
     }
 }
 
