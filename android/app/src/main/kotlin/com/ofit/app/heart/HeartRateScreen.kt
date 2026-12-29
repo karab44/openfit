@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -288,7 +288,7 @@ private fun AboutYouCard(manager: HeartRateManager) {
                     label = { Text(stringResource(if (imperial) R.string.weight_lb else R.string.weight_kg)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.width(150.dp).remoteTextField(),
+                    modifier = Modifier.widthIn(min = 150.dp).remoteTextField(),
                 )
                 listOf(
                     com.ofit.protocol.Sex.FEMALE to R.string.sex_female,

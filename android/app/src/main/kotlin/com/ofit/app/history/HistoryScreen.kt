@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.aspectRatio
 
 import com.ofit.app.ui.MenuButton
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -55,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
 /** Past workouts: this week's and all-time totals, then every workout, newest first. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(
     entries: List<HistoryEntry>,
@@ -122,7 +126,13 @@ fun HistoryScreen(
                     )
                 }
                 if (entries.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // A FlowRow, not a Row: the search box, five "show" chips and four sort chips
+                    // together are far wider than a phone or a TV viewport, and in a single Row the
+                    // sort chips were pushed off the right-hand edge and could not be reached.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         androidx.compose.material3.OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
@@ -130,12 +140,11 @@ fun HistoryScreen(
                             singleLine = true,
                             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, contentDescription = null) },
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            modifier = Modifier.width(280.dp).remoteTextField(),
+                            modifier = Modifier.widthIn(min = 200.dp, max = 280.dp).remoteTextField(),
                         )
                         com.ofit.protocol.HistoryFilter.Show.entries.forEach { option ->
                             androidx.compose.material3.FilterChip(selected = show == option, onClick = { show = option }, label = { Text(stringResource(com.ofit.app.workout.historyShowFilterLabelRes(option.label))) })
                         }
-                        Spacer(Modifier.weight(1f))
                         Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
                         com.ofit.protocol.HistoryFilter.Sort.entries.forEach { option ->
                             androidx.compose.material3.FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(stringResource(com.ofit.app.workout.historySortFilterLabelRes(option.label))) })

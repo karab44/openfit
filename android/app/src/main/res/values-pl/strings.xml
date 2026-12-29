@@ -646,6 +646,10 @@
     <string name="profile_max_hr">Maks. tętno</string>
     <string name="profile_ftp">FTP kolarskie (watty)</string>
     <string name="profile_ftp_hint">Dla stref mocy kolarskiej. Puste, jeśli nie jeździsz na rowerze.</string>
+    <string name="units_imperial_label">mph, mile, funt</string>
+    <string name="units_metric_label">km/h, km, kg</string>
+    <string name="profile_zones_hint">Strefy korzystają z Twojego maksymalnego tętna albo z 220 minus wiek. Pozostaw puste, jeśli chcesz pominąć. Zostaje na tym tablecie.</string>
+    <string name="profile_health_readonly">Wiek, wagę i dane tętna edytujesz, gdy ten profil jest aktualnie używany.</string>
     <string name="profile_the_goes">Profil znika z listy.</string>
 
     <!-- Heart rate screen -->
@@ -1438,6 +1442,7 @@
     <string name="visual_editor_at_start">na 0:00</string>
     <string name="visual_editor_at_end">na końcu</string>
     <string name="visual_editor_run_hint">Przesuń głowicę odtwarzania w miejsce, w którym bieg się zaczyna lub kończy, i dotknij przycisku, aby to ustawić. Wstępy i zakończenia są pomijane podczas treningu, chyba że to wyłączysz.</string>
+    <string name="visual_editor_timeline_hint">Dotknij osi czasu, aby przesunąć głowicę odtwarzania. Przeciągnij krok w górę lub w dół, aby zmienić jego wartość. Przeciągnij uchwyt ‹ › pod wykresem w lewo lub w prawo, aby przesunąć miejsce, w którym jeden krok kończy się, a zaczyna kolejny.</string>
 
     <!-- Tętno, profile -->
     <string name="hr_stop_looking">Przestań szukać</string>

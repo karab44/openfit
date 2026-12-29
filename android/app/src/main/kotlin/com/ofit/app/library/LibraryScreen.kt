@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -99,6 +102,7 @@ fun filterCommunity(
  * My workouts, with search and filters. A workout here is only its steps and a YouTube video id;
  * saving one puts the steps on this tablet.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
     entries: List<LibraryEntry>,
@@ -132,7 +136,13 @@ fun LibraryScreen(
             onBack = onBack,
             subtitle = pluralStringResource(R.plurals.library_shared_count, entries.size, entries.size),
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // FlowRows, not Rows: the search box, five community chips, the sort label and two sort
+        // chips together are wider than a phone or a TV viewport, and in a single Row the sort
+        // chips were pushed off the right-hand edge and could not be reached with a remote.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -140,17 +150,19 @@ fun LibraryScreen(
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.width(320.dp).remoteTextField(),
+                modifier = Modifier.widthIn(min = 200.dp, max = 320.dp).remoteTextField(),
             )
             CommunityFilter.entries.forEach { option ->
                 FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(com.ofit.app.workout.communityFilterLabelRes(option.label))) })
             }
-            Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
             FilterChip(selected = !top, onClick = { top = false }, label = { Text(stringResource(R.string.workout_list_newest)) })
             FilterChip(selected = top, onClick = { top = true }, label = { Text(stringResource(R.string.workout_list_top_rated)) })
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             com.ofit.app.workout.LEVEL_FILTERS.forEach { option ->
                 FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(stringResource(com.ofit.app.workout.levelFilterLabelRes(option))) })
             }

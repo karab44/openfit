@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,6 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -321,7 +327,11 @@ fun ProfileEditDialog(
                     )
                 }
                 Text(stringResource(R.string.coach_designer_colour), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FlowRow(
+                    Modifier.selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     OfitAccent.entries.forEach { a ->
                         Box(
                             Modifier
@@ -329,7 +339,9 @@ fun ProfileEditDialog(
                                 .clip(CircleShape)
                                 .background(a.container)
                                 .border(BorderStroke(if (a == accent) 3.dp else 1.dp, if (a == accent) Color.White else a.primary), CircleShape)
-                                .clickable { accent = a },
+                                // A swatch is nothing but a colour, so name it and say which one is chosen.
+                                .selectable(selected = a == accent, role = Role.RadioButton, onClick = { accent = a })
+                                .semantics { contentDescription = a.label },
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(Modifier.size(18.dp).clip(CircleShape).background(a.primary))
@@ -337,7 +349,11 @@ fun ProfileEditDialog(
                     }
                 }
                 Text(stringResource(R.string.coach_designer_icon), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    Modifier.selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     // The initial, then the icons.
                     IconChoice(selected = icon == null, accent = accent, onClick = { icon = null }) {
                         Text(name.trim().firstOrNull()?.uppercase() ?: "A", color = accent.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -351,7 +367,10 @@ fun ProfileEditDialog(
                 if (health != null) {
                     Text(stringResource(R.string.misc_units), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(com.ofit.protocol.UnitSystem.IMPERIAL to "mph, miles, lb", com.ofit.protocol.UnitSystem.METRIC to "km/h, km, kg").forEach { (option, label) ->
+                        listOf(
+                            com.ofit.protocol.UnitSystem.IMPERIAL to stringResource(R.string.units_imperial_label),
+                            com.ofit.protocol.UnitSystem.METRIC to stringResource(R.string.units_metric_label),
+                        ).forEach { (option, label) ->
                             androidx.compose.material3.FilterChip(
                                 selected = units == option,
                                 onClick = {
@@ -372,7 +391,7 @@ fun ProfileEditDialog(
                             label = { Text(stringResource(R.string.profile_age)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            modifier = Modifier.width(100.dp).remoteTextField(),
+                            modifier = Modifier.widthIn(min = 100.dp).remoteTextField(),
                         )
                         OutlinedTextField(
                             value = weightText,
@@ -380,7 +399,7 @@ fun ProfileEditDialog(
                             label = { Text(stringResource(if (imperial) R.string.weight_lb else R.string.weight_kg)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            modifier = Modifier.width(140.dp).remoteTextField(),
+                            modifier = Modifier.widthIn(min = 140.dp).remoteTextField(),
                         )
                         OutlinedTextField(
                             value = maxText,
@@ -388,11 +407,11 @@ fun ProfileEditDialog(
                             label = { Text(stringResource(R.string.profile_max_hr)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                            modifier = Modifier.width(110.dp).remoteTextField(),
+                            modifier = Modifier.widthIn(min = 110.dp).remoteTextField(),
                         )
                     }
                     Text(
-                        "Zones use your max heart rate, or 220 minus your age. Leave anything blank to skip it. It stays on this tablet.",
+                        stringResource(R.string.profile_zones_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0x99FFFFFF),
                     )
@@ -407,13 +426,17 @@ fun ProfileEditDialog(
                         modifier = Modifier.width(260.dp).remoteTextField(),
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(com.ofit.protocol.Sex.FEMALE to "Female", com.ofit.protocol.Sex.MALE to "Male", null to "Not given").forEach { (option, label) ->
-                            androidx.compose.material3.FilterChip(selected = sex == option, onClick = { sex = option }, label = { Text(label) })
+                        listOf(
+                            com.ofit.protocol.Sex.FEMALE to R.string.sex_female,
+                            com.ofit.protocol.Sex.MALE to R.string.sex_male,
+                            null to R.string.sex_not_given,
+                        ).forEach { (option, labelRes) ->
+                            androidx.compose.material3.FilterChip(selected = sex == option, onClick = { sex = option }, label = { Text(stringResource(labelRes)) })
                         }
                     }
                 } else {
                     Text(
-                        "Age, weight and heart-rate details are edited while this profile is the one in use.",
+                        stringResource(R.string.profile_health_readonly),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0x99FFFFFF),
                     )
@@ -462,7 +485,8 @@ private fun IconChoice(selected: Boolean, accent: OfitAccent, onClick: () -> Uni
             .clip(CircleShape)
             .background(accent.container)
             .border(BorderStroke(if (selected) 3.dp else 0.dp, Color.White), CircleShape)
-            .clickable(onClick = onClick),
+            // The initial or icon inside names the choice; the role and selected state come from here.
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }

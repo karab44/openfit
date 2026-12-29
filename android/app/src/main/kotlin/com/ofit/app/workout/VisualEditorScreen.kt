@@ -255,14 +255,14 @@ fun VisualEditorScreen(
                         Text(stringResource(R.string.step_of, selected + 1, steps.size), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("${formatClock(start)} – ${formatClock(start + step.durationSeconds)}  (${formatClock(step.durationSeconds)})")
                         LevelRow(
-                            label = "Speed",
+                            label = stringResource(R.string.speed),
                             value = "%.1f %s".format(units.speedFromKph(step.speedKph), units.speedUnit),
                             color = SpeedBlue,
                             onMinus = { commit(ProgramEdit.setLevel(steps, selected, Lane.SPEED, units.speedToKph(units.speedFromKph(step.speedKph) - 0.1), limits)) },
                             onPlus = { commit(ProgramEdit.setLevel(steps, selected, Lane.SPEED, units.speedToKph(units.speedFromKph(step.speedKph) + 0.1), limits)) },
                         )
                         LevelRow(
-                            label = "Incline",
+                            label = stringResource(R.string.incline),
                             value = "%.1f %%".format(step.inclinePercent),
                             color = InclineOrange,
                             onMinus = { commit(ProgramEdit.setLevel(steps, selected, Lane.INCLINE, step.inclinePercent - 0.5, limits)) },
@@ -274,8 +274,7 @@ fun VisualEditorScreen(
                         }
                     }
                     Text(
-                        "Tap the timeline to move the playhead. Drag a step up or down to change it. Drag a grip ‹ › under the chart " +
-                            "left or right to move where one step ends and the next begins.",
+                        stringResource(R.string.visual_editor_timeline_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0x99FFFFFF),
                     )
@@ -286,8 +285,8 @@ fun VisualEditorScreen(
         // Which line dragging edits.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.workout_list_drag_edits), style = MaterialTheme.typography.labelLarge)
-            LaneChip("Speed", SpeedBlue, lane == Lane.SPEED) { lane = Lane.SPEED }
-            LaneChip("Incline", InclineOrange, lane == Lane.INCLINE) { lane = Lane.INCLINE }
+            LaneChip(stringResource(R.string.speed), SpeedBlue, lane == Lane.SPEED) { lane = Lane.SPEED }
+            LaneChip(stringResource(R.string.incline), InclineOrange, lane == Lane.INCLINE) { lane = Lane.INCLINE }
             Spacer(Modifier.weight(1f))
             // Zoom: long workouts with many short steps need a closer look. The view follows the playhead.
             Text(stringResource(R.string.label_zoom), style = MaterialTheme.typography.labelLarge)

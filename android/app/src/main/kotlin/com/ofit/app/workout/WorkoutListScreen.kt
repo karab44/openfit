@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,8 @@ import androidx.compose.foundation.background
 import com.ofit.app.ui.MenuButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,6 +77,7 @@ import com.ofit.app.data.SavedWorkout
  * A program is a list of speed and incline steps. It is stored on the device, so it is available
  * with no network and no account.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WorkoutListScreen(
     workouts: List<SavedWorkout>,
@@ -181,8 +185,8 @@ fun WorkoutListScreen(
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 Column {
-                                    Text(template.name, fontWeight = FontWeight.Bold)
-                                    Text(template.description, style = MaterialTheme.typography.bodySmall, color = Muted)
+                                    Text(stringResource(templateNameRes(template.name)), fontWeight = FontWeight.Bold)
+                                    Text(stringResource(templateDescRes(template.name)), style = MaterialTheme.typography.bodySmall, color = Muted)
                                 }
                             }
                         }
@@ -332,8 +336,10 @@ fun WorkoutListScreen(
             }
         }
 
-        // Search and sort.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Search and sort. A FlowRow, not a Row: the search box, five filter chips and four sort
+        // pills together are wider than a phone or a TV viewport, and in a single Row the sort
+        // pills were pushed off the right-hand edge and could not be reached with a remote.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -341,7 +347,7 @@ fun WorkoutListScreen(
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.width(260.dp).remoteTextField(),
+                modifier = Modifier.widthIn(min = 200.dp, max = 260.dp).remoteTextField(),
             )
             listOf(
                 "All" to R.string.filter_all,
@@ -352,7 +358,6 @@ fun WorkoutListScreen(
             ).forEach { (option, labelRes) ->
                 androidx.compose.material3.FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(labelRes)) })
             }
-            Spacer(Modifier.weight(1f))
             listOf(
                 "Recent" to R.string.sort_recent,
                 "Name" to R.string.sort_name,
@@ -375,7 +380,7 @@ fun WorkoutListScreen(
             }
         }
         // Sport, effort and type.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 "All" to R.string.filter_all,
                 "Run" to R.string.sport_run,

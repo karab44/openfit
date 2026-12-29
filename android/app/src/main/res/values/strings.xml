@@ -647,6 +647,10 @@
     <string name="profile_max_hr">Max HR</string>
     <string name="profile_ftp">Cycling FTP (watts)</string>
     <string name="profile_ftp_hint">For cycling power zones. Blank if you do not cycle.</string>
+    <string name="units_imperial_label">mph, miles, lb</string>
+    <string name="units_metric_label">km/h, km, kg</string>
+    <string name="profile_zones_hint">Zones use your max heart rate, or 220 minus your age. Leave anything blank to skip it. It stays on this tablet.</string>
+    <string name="profile_health_readonly">Age, weight and heart-rate details are edited while this profile is the one in use.</string>
     <string name="profile_the_goes">The profile goes from the list.</string>
 
     <!-- Heart rate screen -->
@@ -1437,6 +1441,7 @@
     <string name="visual_editor_at_start">at 0:00</string>
     <string name="visual_editor_at_end">at the end</string>
     <string name="visual_editor_run_hint">Move the playhead to where the run starts or ends and tap the button to set it there. Intros and outros are skipped when the workout runs, unless you turn that off.</string>
+    <string name="visual_editor_timeline_hint">Tap the timeline to move the playhead. Drag a step up or down to change it. Drag a grip ‹ › under the chart left or right to move where one step ends and the next begins.</string>
 
     <!-- Heart rate, profiles -->
     <string name="hr_stop_looking">Stop looking</string>

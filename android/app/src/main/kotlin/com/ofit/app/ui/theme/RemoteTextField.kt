@@ -24,6 +24,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
  * cursor). So until OK is pressed on it, the field is just a stop on the way: the arrows move on,
  * and OK opens the keyboard. While typing, left and right move the cursor and up and down leave.
  * Touch is unchanged.
+ *
+ * OK again while typing leaves the field and hides the keyboard, so a remote with no escape key is
+ * never stuck inside one: without it the only way out was to move the focus away, and a field that
+ * had taken the arrows could not be left at all.
  */
 fun Modifier.remoteTextField(): Modifier = composed {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -45,6 +49,8 @@ fun Modifier.remoteTextField(): Modifier = composed {
                 else -> null
             }
             val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+            // Back leaves typing as well, for remotes that have a dedicated Back key.
+            val back = e.key == Key.Back
             when {
                 direction != null -> {
                     if (e.type == KeyEventType.KeyDown) focusManager.moveFocus(direction)
@@ -52,6 +58,12 @@ fun Modifier.remoteTextField(): Modifier = composed {
                 }
                 ok && !typing -> {
                     if (e.type == KeyEventType.KeyUp) { typing = true; keyboard?.show() }
+                    true
+                }
+                // OK or Back while typing: stop typing, hide the keyboard, and let the arrows move
+                // the focus on again. The field keeps focus, so the remote is not thrown elsewhere.
+                (ok || back) && typing -> {
+                    if (e.type == KeyEventType.KeyUp) { typing = false; keyboard?.hide() }
                     true
                 }
                 else -> false

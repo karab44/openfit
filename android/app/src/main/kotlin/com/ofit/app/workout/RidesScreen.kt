@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -29,7 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +44,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -60,6 +61,7 @@ import com.ofit.protocol.RideWorkouts
  * (user 2026-11-26: "it jumps around to different menu experiences"): the same header with action buttons and the Run | Ride switch at the
  * right, then search and sort, filter chips, and a grid of cards.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Unit, onVirtual: () -> Unit = {}, onVideos: () -> Unit = {},
     /** Cross over to My workouts, and open the bike simulator. */
@@ -132,7 +134,10 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
             }
             onRun?.let { Spacer(Modifier.width(10.dp)); RunRideSwitch(true, it, {}) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // A FlowRow, not a Row: the search box, three filter chips and four sort pills together are
+        // wider than a phone or a TV viewport, and in a single Row the sort pills were pushed off
+        // the right-hand edge and could not be reached with a remote.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -140,7 +145,7 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.width(260.dp).remoteTextField(),
+                modifier = Modifier.widthIn(min = 200.dp, max = 260.dp).remoteTextField(),
             )
             listOf(
                 "all" to R.string.filter_all,
@@ -149,7 +154,6 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
             ).forEach { (key, labelRes) ->
                 FilterChip(selected = filter == key, onClick = { filter = key }, label = { Text(stringResource(labelRes)) })
             }
-            Spacer(Modifier.weight(1f))
             listOf(
                 "name" to R.string.sort_name,
                 "shortest" to R.string.sort_shortest,
@@ -171,7 +175,7 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 "any" to R.string.filter_any_effort,
                 "easy" to R.string.filter_easy,
