@@ -913,7 +913,10 @@ private fun IntensityPicker(
                 ) {
                     Text(stringResource(com.ofit.app.workout.intensityLabelRes(l.label)), color = if (on) Color.Black else Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
-                        if (l.speedFactor == 1.0) "as made" else "%+d%% pace".format(((l.speedFactor - 1) * 100).roundToInt()),
+                        // These were inline English; as_made and pace_format already exist, translated,
+                        // and were simply never wired up here.
+                        if (l.speedFactor == 1.0) stringResource(R.string.as_made)
+                        else stringResource(R.string.pace_format, ((l.speedFactor - 1) * 100).roundToInt()),
                         color = if (on) Color(0xCC000000) else Color(0x99FFFFFF),
                         fontSize = 12.sp,
                     )

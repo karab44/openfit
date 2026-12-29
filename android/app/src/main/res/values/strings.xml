@@ -761,6 +761,11 @@
     <string name="ride_not_saved">The ride so far is not saved.</string>
     <string name="weeks_sessions_format">%1$d weeks · %2$d sessions a week · %3$s</string>
     <string name="which_days_format">Which days? (%1$d a week suggested)</string>
+    <string name="plans_today">TODAY</string>
+    <string name="plans_done_today_next_up">DONE FOR TODAY · NEXT UP</string>
+    <string name="plans_next_up">NEXT UP</string>
+    <string name="plans_length_about_format">about %1$s each</string>
+    <string name="plans_length_range_format">%1$s to %2$s</string>
     <string name="week_format">Week %1$d</string>
     <string name="cannot_be_undone">This can\'t be undone.</string>
     <string name="target_cadence">target %1$d</string>

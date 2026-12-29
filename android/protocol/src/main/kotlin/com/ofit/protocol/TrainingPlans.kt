@@ -2,7 +2,6 @@ package com.ofit.protocol
 
 import java.time.DayOfWeek
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -80,8 +79,10 @@ object TrainingPlans {
             it.outcome == "COMPLETED" && it.startedAtMillis >= enrollment.startedAtMillis && plan.owns(it.name)
         }
         val done = mine.size.coerceAtMost(plan.totalSessions)
-        val today = LocalDate.ofInstant(now, zone)
-        val doneToday = mine.any { LocalDate.ofInstant(Instant.ofEpochMilli(it.startedAtMillis), zone) == today }
+        // LocalDate.ofInstant is API 34+, and minSdk is 28, so it is not merely untested here but
+        // absent at runtime on older devices. atZone/toLocalDate are API 26+ and mean the same.
+        val today = now.atZone(zone).toLocalDate()
+        val doneToday = mine.any { Instant.ofEpochMilli(it.startedAtMillis).atZone(zone).toLocalDate() == today }
         val next = if (done < plan.totalSessions) plan.session(done) else null
         return Status(
             plan = plan,

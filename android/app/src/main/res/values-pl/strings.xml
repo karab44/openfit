@@ -758,8 +758,13 @@
     <string name="next_workout_format">%1$s · %2$d min</string>
     <string name="cooling_down_status">SCHŁADZANIE · %1$s zostało · łatwa kadencja</string>
     <string name="ride_not_saved">Przebieg jazdy do tej pory nie został zapisany.</string>
-    <string name="weeks_sessions_format">%1$d tygodni · %2$d sesji tygodniennie · %3$s</string>
-    <string name="which_days_format">Które dni? (%1$d tygodniennie sugerowane)</string>
+    <string name="weeks_sessions_format">%1$d tygodni · %2$d sesji w tygodniu · %3$s</string>
+    <string name="which_days_format">Które dni? (sugerowane: %1$d razy w tygodniu)</string>
+    <string name="plans_today">DZIŚ</string>
+    <string name="plans_done_today_next_up">DZIŚ ZROBIONE · DALEJ</string>
+    <string name="plans_next_up">DALEJ</string>
+    <string name="plans_length_about_format">ok. %1$s na sesję</string>
+    <string name="plans_length_range_format">od %1$s do %2$s</string>
     <string name="week_format">Tydzień %1$d</string>
     <string name="cannot_be_undone">Nie można cofnąć.</string>
     <string name="target_cadence">cel %1$d</string>

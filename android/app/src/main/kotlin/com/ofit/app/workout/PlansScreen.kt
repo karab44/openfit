@@ -129,7 +129,13 @@ private fun PlanCard(plan: TrainingPlans.Plan, onPick: () -> Unit) {
             val longest = sessions.maxOf { it.totalDurationSeconds }
             fun mins(s: Int) = (s + 30) / 60
             fun span(s: Int) = if (mins(s) < 90) "${mins(s)} min" else "%d h %02d".format(mins(s) / 60, mins(s) % 60)
-            val length = if (mins(longest) - mins(shortest) <= 10) "about ${span(longest)} each" else "${span(shortest)} to ${span(longest)}"
+            // Built from resources: the old inline "about X each" / "X to Y" leaked English into
+            // every locale, since it was spliced into an otherwise translated format string.
+            val length = if (mins(longest) - mins(shortest) <= 10) {
+                stringResource(R.string.plans_length_about_format, span(longest))
+            } else {
+                stringResource(R.string.plans_length_range_format, span(shortest), span(longest))
+            }
             Text(stringResource(R.string.weeks_sessions_format, plan.weeks, plan.sessionsPerWeek, length), color = Color(0x99FFFFFF))
         }
         Button(onClick = onPick, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(stringResource(R.string.action_choose)) }
@@ -278,9 +284,9 @@ private fun FollowedPlan(
                 Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            status.dueToday -> "TODAY"
-                            status.doneToday -> "DONE FOR TODAY · NEXT UP"
-                            else -> "NEXT UP"
+                            status.dueToday -> stringResource(R.string.plans_today)
+                            status.doneToday -> stringResource(R.string.plans_done_today_next_up)
+                            else -> stringResource(R.string.plans_next_up)
                         },
                         style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF),
                     )
