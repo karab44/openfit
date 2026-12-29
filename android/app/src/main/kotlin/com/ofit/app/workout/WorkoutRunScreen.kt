@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -1035,21 +1036,25 @@ internal fun SceneryPicker(
         row(WorldLook.TIMES, choices.time, onPick = { onChoices(choices.copy(time = it)) }, labelResMapper = WorldLook::timeLabelRes)
         row(WorldLook.WEATHERS, choices.weather, onPick = { onChoices(choices.copy(weather = it)) }, labelResMapper = WorldLook::weatherLabelRes, downTo = okFocus.takeIf { onOk != null })
         onOk?.let { ok ->
-            // Full width on purpose. Centred, the button sits far to the right of the left-aligned
-            // chips, and the remote's focus search then skips it for the HUD's control bar below
-            // (measured on the SHIELD: DOWN from the last chip row jumped straight past OK). Spanning
-            // the panel keeps every chip's DOWN landing here.
-            //
-            // DOWN from the button points back at itself, so the remote cannot leave the overlay:
-            // Compose has no FocusDirection.Stop, and FocusProperties.down only takes a FocusRequester.
-            androidx.compose.material3.Button(
-                onClick = ok,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(okFocus)
-                    .focusProperties { down = okFocus },
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
             ) {
-                Text(stringResource(R.string.action_ok), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                // A quarter of the panel: at full width it read as a bar across the whole overlay.
+                // Narrowing it is safe for the focus trap, which comes from the WEATHERS row's
+                // `downTo` and the self-loop below, not from the button's geometry.
+                androidx.compose.material3.Button(
+                    onClick = ok,
+                    modifier = Modifier
+                        .width(200.dp)
+                        .focusRequester(okFocus)
+                        // DOWN points back at itself, so the remote cannot leave the overlay:
+                        // Compose has no FocusDirection.Stop, and FocusProperties.down only takes a
+                        // FocusRequester.
+                        .focusProperties { down = okFocus },
+                ) {
+                    Text(stringResource(R.string.action_ok), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
