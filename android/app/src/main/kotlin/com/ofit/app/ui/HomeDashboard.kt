@@ -171,8 +171,8 @@ fun HomeDashboard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.todays_session, status.plan.name.uppercase()), style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
-                    Text(next.name.substringAfter(" · "), fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.todays_session, stringResource(com.ofit.app.workout.planNameRes(status.plan.id)).uppercase()), style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
+                    Text(com.ofit.app.workout.planSessionText(next.name), fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(stringResource(R.string.sessions_done, next.totalDurationSeconds / 60, status.done, status.plan.totalSessions), style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
                 }
                 androidx.compose.material3.Button(onClick = { onPlanStart(next) }) { Text(stringResource(R.string.start)) }
@@ -232,7 +232,7 @@ fun HomeDashboard(
         // 3D landscapes to run through, no video needed.
         Shelf(stringResource(R.string.virtual_trails), onSeeAll = { onTrail(com.ofit.protocol.TrailProgram.TRAILS.first().key) }) {
             items(com.ofit.protocol.TrailProgram.TRAILS, key = { it.key }) { trail ->
-                PosterCard(title = trail.name, detail = trail.blurb, onClick = { onTrail(trail.key) }) { TrailPicture(trail.key) }
+                PosterCard(title = stringResource(com.ofit.app.workout.trailNameRes(trail.key)), detail = stringResource(com.ofit.app.workout.trailBlurbRes(trail.key)), onClick = { onTrail(trail.key) }) { TrailPicture(trail.key) }
             }
         }
         // Tap to play (3D, pick the scenery before Start); the pencil edits it instead (user 2026-11-25).
@@ -240,7 +240,8 @@ fun HomeDashboard(
             items(WorkoutTemplates.all, key = { it.name }) { template ->
                 val blank = template.name == "Blank" // nothing to play: it is for building
                 PosterCard(
-                    title = template.name, detail = template.description,
+                    title = stringResource(com.ofit.app.workout.templateNameRes(template.name)), 
+                    detail = stringResource(com.ofit.app.workout.templateDescRes(template.name)),
                     onClick = { if (blank) onTemplate(template) else onPlayTemplate(template) },
                     corner = if (blank) null else ({ focus -> EditCorner(focus) { onTemplate(template) } }),
                 ) {

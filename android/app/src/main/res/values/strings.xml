@@ -455,4 +455,760 @@
     <string name="hud_skip_intro_on">Skip intro and outro: on</string>
     <string name="hud_skip_intro_off">Skip intro and outro: off</string>
     <string name="hud_skip_intro_detail">start where the run starts and end where it ends</string>
+
+    <!-- Legal screens -->
+    <string name="legal_before_you_start">Before you start</string>
+    <string name="legal_agree_continue">Agree and continue</string>
+    <string name="legal_safety_acknowledgment">I have read this, I accept the risk, and I will use the safety key.</string>
+    <string name="legal_no_ads">No ads. Ever.</string>
+    <string name="legal_safety_and_legal">Safety and legal</string>
+    <string name="legal_support_openfit">Support OpenFit</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_choose">Choose</string>
+    <string name="action_go">Go</string>
+    <string name="action_forget">Forget</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_wallet">Open wallet</string>
+    <string name="action_view_github">View on GitHub</string>
+    <string name="action_hear_it">Hear it</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="action_pick_file">Pick a file instead</string>
+    <string name="action_export_tcx">Export TCX</string>
+    <string name="action_search">Search</string>
+    <string name="action_sort">Sort</string>
+
+    <!-- Labels -->
+    <string name="label_treadmill">TREADMILL</string>
+    <string name="label_your_treadmill">YOUR TREADMILL</string>
+    <string name="label_your_plan">YOUR PLAN</string>
+    <string name="label_your_workout">YOUR WORKOUT</string>
+    <string name="label_goal">GOAL</string>
+    <string name="label_intensity">INTENSITY</string>
+    <string name="label_heart_rate_monitor">HEART-RATE MONITOR</string>
+    <string name="label_cooling_down">COOLING DOWN</string>
+    <string name="label_emergency_stop">EMERGENCY STOP</string>
+    <string name="label_seconds">seconds</string>
+    <string name="label_minutes">minutes</string>
+    <string name="label_bpm">bpm</string>
+    <string name="label_incline_percent">incline %</string>
+    <string name="label_zones">Zones</string>
+    <string name="label_zoom">Zoom</string>
+    <string name="label_routes">Routes</string>
+    <string name="label_bike">Bike</string>
+    <string name="label_video">Video</string>
+    <string name="label_video_rides">Video rides</string>
+    <string name="label_simulator">Simulator</string>
+    <string name="label_community">Community</string>
+    <string name="label_browse">Browse</string>
+    <string name="label_history">History</string>
+    <string name="label_coach_designer">Coach designer</string>
+    <string name="label_virtual_routes">Virtual routes</string>
+    <string name="label_another_treadmill">Another treadmill</string>
+    <string name="label_serial">Serial %1$s</string>
+
+    <!-- Workout list -->
+    <string name="workout_list_new_workout">New workout</string>
+    <string name="workout_list_start_from_template">Start from one of these, then change anything in the editor.</string>
+    <string name="workout_list_from_gpx">From a GPX route file</string>
+    <string name="workout_list_gpx_description">A walk or run you recorded or downloaded: its hills become the incline, at a pace you set.</string>
+    <string name="workout_list_one_way_or_back">One way, or there and back?</string>
+    <string name="workout_list_there_and_back">There and back</string>
+    <string name="workout_list_one_way">One way</string>
+    <string name="workout_list_delete_workout">Delete this workout?</string>
+    <string name="workout_list_delete_warning">It will be removed from History, your streaks and badges, and Health Connect if it was sent there.</string>
+    <string name="workout_list_no_match">No workouts match.</string>
+    <string name="workout_list_search">Search your workouts</string>
+    <string name="workout_list_recent">Recent</string>
+    <string name="workout_list_newest">Newest</string>
+    <string name="workout_list_top_rated">Top rated</string>
+    <string name="workout_list_share">Share this workout?</string>
+    <string name="workout_list_share_community">Also share it with the community library</string>
+    <string name="workout_list_duplicate">Duplicate</string>
+    <string name="workout_list_edit">Edit</string>
+    <string name="workout_list_run">Run</string>
+    <string name="workout_list_open_workout">Open workout</string>
+    <string name="workout_list_repeat_workout">Repeat workout</string>
+    <string name="workout_list_save_workout">Save workout</string>
+    <string name="workout_list_workout_name">Workout name</string>
+    <string name="workout_list_could_not_make">Could not make a workout</string>
+    <string name="workout_list_making">Making your workout</string>
+    <string name="workout_list_from_video">From a video</string>
+    <string name="workout_list_no_video">No video: build the workout on the timeline</string>
+    <string name="workout_list_build_timeline">Build one on the timeline, make one from a video, or save one from the community.</string>
+    <string name="workout_list_add_step">Add a step</string>
+    <string name="workout_list_delete_step">Delete step</string>
+    <string name="workout_list_split_playhead">Split at playhead</string>
+    <string name="workout_list_undo">Undo</string>
+    <string name="workout_list_undo_changes">Undo changes</string>
+    <string name="workout_list_discard">Discard</string>
+    <string name="workout_list_discard_workout">Don\'t save this workout?</string>
+    <string name="workout_list_discard_warning">The ride so far is not saved.</string>
+    <string name="workout_list_keep">Keep</string>
+    <string name="workout_list_keep_it">Keep it</string>
+    <string name="workout_list_leave">Leave</string>
+    <string name="workout_list_replace">Replace it</string>
+    <string name="workout_list_preview">Preview</string>
+    <string name="workout_list_drag_edits">Drag edits:</string>
+    <string name="workout_list_could_not_read_gpx">Could not read that file as GPX.</string>
+    <string name="workout_list_imported_route">Imported route</string>
+    <string name="workout_list_route_ends">This route ends %.1f km from where it starts. There and back walks it out, turns round and comes home: the hills you climbed on the way out are the ones you come down.</string>
+
+    <!-- AI Key screen -->
+    <string name="ai_key_use_server">Use the OpenFit server</string>
+    <string name="ai_key_server_on">On: video search, video-to-workout and the coach\'s facts go through OpenFit\'s server, with or without your own key. Sharing and rating workouts need it.</string>
+    <string name="ai_key_server_off">Off: no server is used. Search, video-to-workout and the coach\'s facts run on this tablet with your own keys below; the community library is read straight from the project\'s public repository. Sharing and rating are not available.</string>
+    <string name="ai_key_server_address">Server address</string>
+    <string name="ai_key_server_address_hint">Running your own copy of OpenFit\'s server? Put its address here. HTTPS, or HTTP on your home network.</string>
+    <string name="ai_key_server_invalid">That address cannot be used.</string>
+    <string name="ai_key_use_openfit">Use OpenFit\'s</string>
+    <string name="ai_key_turn_videos">Turn videos into workouts on your own Google account</string>
+    <string name="ai_key_gemini_description">OpenFit uses Google\'s Gemini to watch a YouTube video and work out the speed and incline. Reading a new video needs your own key, on your own account: Google\'s free tier covers normal use. Workouts, facts and landmarks others have already made are free without a key.</string>
+    <string name="ai_key_privacy">Your key stays encrypted on this tablet and is sent only with requests for new AI work (a workout, or the coach\'s facts and landmarks). The server uses it for that request and never stores or logs it.</string>
+    <string name="ai_key_remove">Remove key</string>
+    <string name="ai_key_replace">Replace it</string>
+    <string name="ai_key_how_to_get">How to get a key (free, about a minute)</string>
+    <string name="ai_key_open_studio">Open Google AI Studio</string>
+    <string name="ai_key_studio_url">aistudio.google.com/app/apikey</string>
+    <string name="ai_key_sign_in">Sign in with your Google account and accept Google\'s terms if asked.</string>
+    <string name="ai_key_create_key">Tap "Create API key". If it asks for a project, pick the default one or create one.</string>
+    <string name="ai_key_copy_key">Copy the key. It starts with AQ. (newer keys) or AIza (older keys).</string>
+    <string name="ai_key_paste_key">Paste it below and tap Save key.</string>
+    <string name="ai_key_keep_private">Keep the key private, like a password. You can delete it any time in Google AI Studio, and remove it here.</string>
+    <string name="ai_key_gemini_label">Gemini API key (starts with AQ. or AIza)</string>
+    <string name="ai_key_save_key">Save key</string>
+    <string name="ai_key_checking">Checking the key with Google…</string>
+    <string name="ai_key_invalid_format">That doesn\'t look like a Gemini key: it should start with AQ. or AIza.</string>
+    <string name="ai_key_key_saved">Key saved: %1$s</string>
+    <string name="ai_key_key_unreadable">A key is saved but could not be read; add it again.</string>
+
+    <!-- YouTube key -->
+    <string name="youtube_key_title">Turn on YouTube Data API v3</string>
+    <string name="youtube_key_description">YouTube key (optional, for use without the server)</string>
+    <string name="youtube_key_label">YouTube API key (starts with AIza)</string>
+    <string name="youtube_key_save">Save YouTube key</string>
+    <string name="youtube_key_remove">Remove YouTube key</string>
+
+    <!-- Owner token -->
+    <string name="owner_token_title">Owner token (project owner only)</string>
+    <string name="owner_token_label">Owner token</string>
+    <string name="owner_token_save">Save token</string>
+    <string name="owner_token_remove">Remove token</string>
+    <string name="owner_token_saved">Owner token saved.</string>
+    <string name="owner_token_remove_now">Remove it now (owner)</string>
+
+    <!-- Video search -->
+    <string name="video_search_find_video">Find a video</string>
+    <string name="video_search_description">Find a video below and OpenFit turns it into a workout.</string>
+    <string name="video_search_search_hint">Search YouTube for a trail, city or hike; OpenFit sets the speed and incline from it.</string>
+    <string name="video_search_looking">Looking for running videos…</string>
+    <string name="video_search_only_playable">Only videos that can be played in other apps are listed.</string>
+    <string name="video_search_back_to_results">Back to results</string>
+    <string name="video_search_turn_video">Turn any running video into a workout</string>
+
+    <!-- Series screen -->
+    <string name="series_no_series">No series match. Try fewer words or another filter.</string>
+    <string name="series_search">Search series, countries and places</string>
+    <string name="series_report">Report this series</string>
+    <string name="series_report_reason">What\'s wrong with it? A video that has gone bad is hidden at once; otherwise it is hidden when a few people report it.</string>
+    <string name="series_leave_plan">Leave plan</string>
+    <string name="series_start_plan">Start the plan</string>
+    <string name="series_your_plan">YOUR PLAN</string>
+    <string name="series_week">Week %1$d</string>
+    <string name="series_tap_workout">Tap one to see that workout</string>
+    <string name="series_any_order">Or tap any workout in the list: they can be done in any order.</string>
+    <string name="series_no_saved">No saved workouts yet. Save some under Workouts, then make a series of them.</string>
+    <string name="series_make_myself">Make it myself</string>
+    <string name="series_new">New</string>
+
+    <!-- Profile screens -->
+    <string name="profile_add">Add profile</string>
+    <string name="profile_delete">Delete profile</string>
+    <string name="profile_delete_confirm">Delete %1$s?</string>
+    <string name="profile_delete_warning">Also delete its history, strap and settings (can\'t be undone)</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_age">Age</string>
+    <string name="profile_country">Country (optional)</string>
+    <string name="profile_about_calories">About you (for calories)</string>
+    <string name="profile_about_zones">About you (zones and calories)</string>
+    <string name="profile_max_hr">Max HR</string>
+    <string name="profile_ftp">Cycling FTP (watts)</string>
+    <string name="profile_ftp_hint">For cycling power zones. Blank if you do not cycle.</string>
+    <string name="profile_the_goes">The profile goes from the list.</string>
+
+    <!-- Heart rate screen -->
+    <string name="heart_rate_monitor">HEART-RATE MONITOR</string>
+    <string name="heart_rate_choose_monitor">Choose a monitor</string>
+    <string name="heart_rate_find_monitor">Find a monitor</string>
+    <string name="heart_rate_no_monitor">No monitor yet</string>
+    <string name="heart_rate_check_now">Check now</string>
+    <string name="heart_rate_zones">Zones</string>
+    <string name="heart_rate_no_zones">No zones yet</string>
+    <string name="heart_rate_time_zones">Time in each power zone</string>
+    <string name="heart_rate_personal_bests">Personal bests</string>
+    <string name="heart_rate_you_will_see">You will see your numbers so far.</string>
+
+    <!-- History screen -->
+    <string name="history_this_month_challenge">This month\'s challenge</string>
+    <string name="history_training_days">Training days</string>
+    <string name="history_remind_training">Remind me on training days</string>
+    <string name="history_streak_best">in a row · best %1$d</string>
+    <string name="history_workouts_about">%1$d workouts · about %2$d h %3$d min in all</string>
+
+    <!-- Browse screen -->
+    <string name="browse_explore_scenery">Explore by scenery</string>
+    <string name="browse_where_run">Where do you want to run? A city, a trail, a coastline…</string>
+    <string name="browse_no_community_match">No community workouts match.</string>
+    <string name="browse_search_community">Search the community</string>
+
+    <!-- Library screen -->
+    <string name="library_report">Report %1$s</string>
+    <string name="library_report_problem">Report a problem</string>
+
+    <!-- Coach designer -->
+    <string name="coach_designer_new_coach">New coach</string>
+    <string name="coach_designer_reset">Reset to the standard look</string>
+    <string name="coach_designer_colour">Colour (also the app\'s theme colour)</string>
+    <string name="coach_designer_colour_warning">Colours too close to the skin tone are greyed out, so the coach never looks bare.</string>
+    <string name="coach_designer_cyclist_frame">The cyclist coach\'s frame, with her helmet to match.</string>
+    <string name="coach_designer_icon">Icon</string>
+    <string name="coach_designer_type">Type</string>
+    <string name="coach_designer_level">Level</string>
+
+    <!-- Ride screens -->
+    <string name="ride_end">End ride</string>
+    <string name="ride_end_confirm">End the ride?</string>
+    <string name="ride_leave_confirm">Leave the ride?</string>
+    <string name="ride_complete">Ride complete</string>
+    <string name="ride_routes">Routes</string>
+    <string name="ride_routes_and_rides">Routes and rides</string>
+    <string name="ride_search">Search rides</string>
+    <string name="ride_video_rides">Video rides</string>
+    <string name="ride_link_virtual">Link to a virtual ride</string>
+    <string name="ride_use_link">Use link</string>
+    <string name="ride_video_clock">The video\'s clock runs with your ride. If the video is shorter than the ride, it ends first.</string>
+    <string name="ride_cooling_down_status">COOLING DOWN · %1$s left · easy spin</string>
+
+    <!-- Plans screen -->
+    <string name="plans_pick_plan">Pick a plan. OpenFit counts each finished session, so you always know what\'s next.</string>
+    <string name="plans_which_days">Which days? (%1$d a week suggested)</string>
+    <string name="plans_goal">GOAL</string>
+    <string name="plans_intensity">INTENSITY</string>
+    <string name="plans_ftp_up_to">Up to %1$d %% of your FTP (%2$d W) · warm-up and cool-down</string>
+    <string name="plans_hardest_ftp">hardest %1$d %% of FTP</string>
+
+    <!-- Visual editor -->
+    <string name="visual_editor_run_starts">Run starts</string>
+    <string name="visual_editor_run_ends">Run ends</string>
+    <string name="visual_editor_background_video">Background video</string>
+    <string name="visual_editor_top_bar_stats">Top bar stats (up to 6)</string>
+    <string name="visual_editor_shown_captions">Shown with the coach\'s captions</string>
+    <string name="visual_editor_step_format">%1$s – %2$s  (%3$s)</string>
+    <string name="visual_editor_steps_count">%1$d steps, %2$s</string>
+
+    <!-- Quick start -->
+    <string name="quick_start_runs_until">Runs until you end it (stops by itself after %1$d min).</string>
+    <string name="quick_start_where_today">Where to today?</string>
+
+    <!-- Workout run screen -->
+    <string name="workout_run_end_cool_down">End cool-down</string>
+
+    <!-- Misc -->
+    <string name="misc_openfit">OpenFit</string>
+    <string name="misc_version_available">OpenFit %1$s is available</string>
+    <string name="misc_update_body">Update now? OpenFit downloads it, checks it, and Android asks you to confirm the install. The app restarts afterwards.</string>
+    <string name="misc_how_was_it">How was it?</string>
+    <string name="misc_how_did_it_feel">How did it feel?</string>
+    <string name="misc_rate_it">Rate it to see how your workouts feel over time.</string>
+    <string name="misc_looking_voices">Looking for voices…</string>
+    <string name="misc_update_to">Update to %1$s</string>
+    <string name="misc_saved_on_tablet">Saved on this tablet. You can share it from its page.</string>
+    <string name="misc_share_zwift">Share with Zwift and other apps</string>
+    <string name="misc_units">Units (speed, distance and weight across the app)</string>
+    <string name="misc_updates">Updates</string>
+    <string name="misc_how_it_works">How it works</string>
+    <string name="misc_openfit_health_connect">OpenFit and Health Connect</string>
+    <string name="misc_what_it_is">What it is (optional)</string>
+    <string name="misc_leave_plan_confirm">Leave %1$s? Your workouts stay in History.</string>
+
+    <!-- Additional strings for dynamic content -->
+    <string name="steps_count_format">%1$d steps, %2$s</string>
+    <string name="badges_earned">%1$d of %2$d badges</string>
+    <string name="youtube_link">YouTube link</string>
+    <string name="try_level">try %1$s</string>
+    <string name="delete_workout_confirm">Delete \"%1$s\"?</string>
+    <string name="delete_workout_warning">It is removed from this tablet. Your history of runs is kept.</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="hardest_ftp_percent">hardest %1$d %% of FTP</string>
+    <string name="workouts_about_format">%1$d workouts · about %2$d h %3$d min in all</string>
+    <string name="minutes_format">%1$d min</string>
+    <string name="up_to_ftp_percent">Up to %1$d %% of your FTP (%2$d W) · warm-up and cool-down</string>
+    <string name="next_workout_format">%1$s · %2$d min</string>
+    <string name="cooling_down_status">COOLING DOWN · %1$s left · easy spin</string>
+    <string name="ride_not_saved">The ride so far is not saved.</string>
+    <string name="weeks_sessions_format">%1$d weeks · %2$d sessions a week · %3$s</string>
+    <string name="which_days_format">Which days? (%1$d a week suggested)</string>
+    <string name="week_format">Week %1$d</string>
+    <string name="cannot_be_undone">This can\'t be undone.</string>
+    <string name="target_cadence">target %1$d</string>
+    <string name="road_grade">road %1$s %%</string>
+    <string name="zone_format">Z%1$d</string>
+    <string name="workout_rating_format">%1$d min · %2$s</string>
+
+    <!-- Browse screen filters and shelves -->
+    <string name="filter_any_effort">Any effort</string>
+    <string name="filter_easy">Easy</string>
+    <string name="filter_medium">Medium</string>
+    <string name="filter_hard">Hard</string>
+    <string name="filter_any_type">Any type</string>
+    <string name="filter_walk">Walk</string>
+    <string name="filter_run">Run</string>
+    <string name="filter_run_walk">Run-walk</string>
+    <string name="shelf_favourites">Favourites</string>
+    <string name="shelf_jump_back_in">Jump back in</string>
+    <string name="shelf_for_you">For you</string>
+    <string name="shelf_your_workouts">Your workouts</string>
+    <string name="shelf_virtual_trails">Virtual trails</string>
+    <string name="shelf_community_favourites">Community favourites</string>
+    <string name="hero_jump_back_in">JUMP BACK IN</string>
+    <string name="hero_featured">FEATURED</string>
+    <string name="community_loading">Loading…</string>
+    <string name="community_load_error">Couldn\'t load the community library. Check the internet connection.</string>
+
+    <!-- Scenery tiles -->
+    <string name="scenery_mountains">Mountains</string>
+    <string name="scenery_lakes">Lakes</string>
+    <string name="scenery_beaches">Beaches</string>
+    <string name="scenery_forests">Forests</string>
+    <string name="scenery_cities">Cities</string>
+    <string name="scenery_national_parks">National parks</string>
+    <string name="scenery_snow">Snow</string>
+    <string name="scenery_hills">Hills</string>
+
+    <!-- Quick Start presets -->
+    <string name="preset_easy_walk">Easy walk</string>
+    <string name="preset_easy_walk_detail">Gentle and flat</string>
+    <string name="preset_brisk_walk">Brisk walk</string>
+    <string name="preset_brisk_walk_detail">Quick steps, slight rise</string>
+    <string name="preset_hill_walk">Hill walk</string>
+    <string name="preset_hill_walk_detail">Steady climb</string>
+    <string name="preset_jog">Jog</string>
+    <string name="preset_jog_detail">Comfortable running</string>
+    <string name="preset_run">Run</string>
+    <string name="preset_run_detail">Strong pace</string>
+
+    <!-- Devices screen -->
+    <string name="devices_instructions">Turn the equipment on and close any other fitness app that may be connected to it, then look for it. Every Bluetooth device nearby is listed, so choose the one named I_TL. No pairing is needed.</string>
+    <string name="devices_looking">Looking for equipment… turn it on and keep it close.</string>
+    <string name="devices_look_again_hint">Tap Look again to search once more.</string>
+    <string name="devices_ifit_console">iFit console.</string>
+    <string name="devices_signal">signal %1$d dBm</string>
+    <string name="devices_looking_short">Looking…</string>
+    <string name="devices_look_again">Look again</string>
+
+    <!-- Quick Start screen -->
+    <string name="quick_start_header">Quick start</string>
+    <string name="quick_start_subtitle">Pick a pace and go</string>
+    <string name="quick_start_warmup">3-minute warm-up</string>
+    <string name="quick_start_cooldown">3-minute cool-down</string>
+    <string name="quick_start_easy_pace">Easy pace, flat</string>
+
+    <!-- Workout list screen -->
+    <string name="workout_list_title">Workouts</string>
+    <string name="workout_list_subtitle">%1$d runs · %2$d rides</string>
+
+    <!-- Workout list filters and sort -->
+    <string name="filter_all">All</string>
+    <string name="filter_favourites">Favourites</string>
+    <string name="filter_with_video">With video</string>
+    <string name="filter_under_20_min">Under 20 min</string>
+    <string name="filter_40_min_plus">40 min +</string>
+    <string name="sort_recent">Recent</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_shortest">Shortest</string>
+    <string name="sort_longest">Longest</string>
+    <string name="sport_run">Run</string>
+    <string name="sport_ride">Ride</string>
+    <string name="no_workouts_match_filters">No workouts match these filters.</string>
+    <string name="nothing_matches_query">Nothing matches \"%1$s\".</string>
+
+    <!-- Intensity levels (workout run) -->
+    <string name="intensity_gentle">Gentle</string>
+    <string name="intensity_easy">Easy</string>
+    <string name="intensity_standard">Standard</string>
+    <string name="intensity_hard">Hard</string>
+    <string name="intensity_hardest">Hardest</string>
+    <string name="as_made">as made</string>
+    <string name="pace_format">%+d%% pace</string>
+
+    <!-- Series filters -->
+    <string name="series_all_types">All types</string>
+    <string name="series_any_level">Any level</string>
+    <string name="series_everywhere">Everywhere</string>
+    <string name="series_kind_walking">Walking</string>
+    <string name="series_kind_walk_to_run">Walk to run</string>
+    <string name="series_kind_running">Running</string>
+    <string name="series_kind_hiking">Hiking</string>
+    <string name="series_level_beginner">Beginner</string>
+    <string name="series_level_intermediate">Intermediate</string>
+    <string name="series_level_advanced">Advanced</string>
+    <string name="series_source_openfit">OpenFit</string>
+    <string name="series_source_community">Community</string>
+    <string name="series_source_mine">Mine</string>
+    <string name="new_series">New series</string>
+
+    <!-- History filter labels -->
+    <string name="filter_treadmill">Treadmill</string>
+    <string name="filter_no_treadmill">No treadmill</string>
+    <string name="filter_completed">Completed</string>
+    <string name="filter_last_30_days">Last 30 days</string>
+    <string name="filter_longest">Longest</string>
+    <string name="filter_farthest">Farthest</string>
+    <string name="filter_calories">Calories</string>
+
+    <!-- Community filter labels -->
+    <string name="filter_made_from_video">Made from a video</string>
+
+    <!-- Scenery picker labels -->
+    <string name="scenery_header">SCENERY</string>
+    <string name="scenery_surprise_me">Surprise me</string>
+
+    <!-- Trail names -->
+    <string name="trail_forest">Forest trail</string>
+    <string name="trail_pine">Pine forest</string>
+    <string name="trail_mountains">Mountain pass</string>
+    <string name="trail_autumn">Autumn woods</string>
+    <string name="trail_meadow">Meadow</string>
+    <string name="trail_fields">Farm fields</string>
+    <string name="trail_moor">Heather moor</string>
+    <string name="trail_desert">Desert</string>
+    <string name="trail_coast">Coast path</string>
+    <string name="trail_town">Old town</string>
+    <string name="trail_tuscany">Tuscan hills</string>
+    <string name="trail_tropics">Tropical jungle</string>
+
+    <!-- Trail blurbs -->
+    <string name="trail_forest_blurb">Oaks, birches and pines on a soft woodland path.</string>
+    <string name="trail_pine_blurb">Tall pines and spruces over rolling hills.</string>
+    <string name="trail_mountains_blurb">Rocky slopes, boulders and snowy peaks. Long climbs.</string>
+    <string name="trail_autumn_blurb">Golden birches and maples, leaves underfoot.</string>
+    <string name="trail_meadow_blurb">Open grass and wildflowers, almost flat.</string>
+    <string name="trail_fields_blurb">Crops, hedges and lone trees on country lanes.</string>
+    <string name="trail_moor_blurb">Wide heather, rocks and lone pines in the wind.</string>
+    <string name="trail_desert_blurb">Sand, rocks and cacti under a big sky.</string>
+    <string name="trail_coast_blurb">A sandy trail along the sea.</string>
+    <string name="trail_town_blurb">Pavements past terraced houses, lamps and street trees.</string>
+    <string name="trail_tuscany_blurb">Rows of cypresses, stone farmhouses and golden hills.</string>
+    <string name="trail_tropics_blurb">Palms, banana plants and bamboo over mossy boulders.</string>
+
+    <!-- Effort labels -->
+    <string name="effort_walk">Walk</string>
+    <string name="effort_brisk">Brisk walk</string>
+    <string name="effort_jog">Jog</string>
+    <string name="effort_run">Run</string>
+    <string name="effort_fast">Fast run</string>
+
+    <!-- Time of day -->
+    <string name="time_morning">Morning</string>
+    <string name="time_day">Day</string>
+    <string name="time_sunset">Sunset</string>
+    <string name="time_night">Night</string>
+
+    <!-- Weather -->
+    <string name="weather_clear">Clear</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+
+    <!-- Virtual trails/rides screen groups and labels -->
+    <string name="group_how_long">HOW LONG</string>
+    <string name="group_how_hard">HOW HARD</string>
+    <string name="group_time_of_day">TIME OF DAY</string>
+    <string name="group_weather">WEATHER</string>
+    <string name="min_abbrev">min</string>
+    <string name="any">any</string>
+    <string name="surprise">Surprise</string>
+    <string name="virtual_routes_subtitle_run">Run through a 3D landscape, no video needed</string>
+    <string name="virtual_routes_subtitle_ride">Ride through a 3D landscape on the simulated bike</string>
+    <string name="trail_summary_format">%1$s %2$s · hills up to %3$s %% · warm-up and easy finish</string>
+    <string name="capped_to_limits"> · capped to your treadmill\'s limits</string>
+    <string name="open_the_trail">Open the trail</string>
+    <string name="open_the_ride">Open the ride</string>
+    <string name="ride_summary_format">Hills up to %1$s %% · up to %2$d %% of your FTP (%3$d W) · warm-up and cool-down</string>
+
+    <!-- Trail effort labels (running) -->
+    <string name="trail_effort_walk">Walk</string>
+    <string name="trail_effort_brisk">Brisk walk</string>
+    <string name="trail_effort_jog">Jog</string>
+    <string name="trail_effort_run">Run</string>
+    <string name="trail_effort_fast">Fast run</string>
+
+    <!-- Ride effort labels (cycling) -->
+    <string name="ride_effort_easy">Easy</string>
+    <string name="ride_effort_steady">Steady</string>
+    <string name="ride_effort_tempo">Tempo</string>
+    <string name="ride_effort_hard">Hard</string>
+
+    <!-- Trail blurbs -->
+    <string name="trail_blurb_forest">Oaks, birches and pines on a soft woodland path.</string>
+    <string name="trail_blurb_pine">Tall pines and spruces over rolling hills.</string>
+    <string name="trail_blurb_mountains">Rocky slopes, boulders and snowy peaks. Long climbs.</string>
+    <string name="trail_blurb_autumn">Golden birches and maples, leaves underfoot.</string>
+    <string name="trail_blurb_meadow">Open grass and wildflowers, almost flat.</string>
+    <string name="trail_blurb_fields">Crops, hedges and lone trees on country lanes.</string>
+    <string name="trail_blurb_moor">Wide heather, rocks and lone pines in the wind.</string>
+    <string name="trail_blurb_desert">Sand, rocks and cacti under a big sky.</string>
+    <string name="trail_blurb_coast">A sandy trail along the sea.</string>
+    <string name="trail_blurb_town">Pavements past terraced houses, lamps and street trees.</string>
+    <string name="trail_blurb_tuscany">Rows of cypresses, stone farmhouses and golden hills.</string>
+    <string name="trail_blurb_tropics">Palms, banana plants and bamboo over mossy boulders.</string>
+
+    <!-- Training plans -->
+    <string name="plan_walk_to_run_name">Walk to run</string>
+    <string name="plan_walk_to_run_detail">8 weeks from run-walk intervals to 20 minutes of steady jogging</string>
+    <string name="plan_walking_habit_name">Walking habit</string>
+    <string name="plan_walking_habit_detail">4 weeks of brisk walks, 20 minutes growing to 35</string>
+    <string name="plan_hill_strength_name">Hill strength</string>
+    <string name="plan_hill_strength_detail">6 weeks of walking hill repeats, a little steeper each week</string>
+    <string name="plan_run_5k_name">5K</string>
+    <string name="plan_run_5k_detail">8 weeks to a strong 5 km, for anyone who can jog 20 minutes</string>
+    <string name="plan_run_10k_name">10K</string>
+    <string name="plan_run_10k_detail">10 weeks to 10 km: easy runs, intervals and a growing long run</string>
+    <string name="plan_half_marathon_name">Half marathon</string>
+    <string name="plan_half_marathon_detail">12 weeks to 21.1 km, with a two-week taper</string>
+    <string name="plan_marathon_name">Marathon</string>
+    <string name="plan_marathon_detail">16 weeks to 42.2 km: long runs up to 32 km, then a taper</string>
+    <string name="plan_all_done">All %1$d sessions done. Well done!</string>
+    <string name="plan_week_progress">Week %1$d of %2$d · %3$d of %4$d sessions done</string>
+    <string name="plan_pick_another">Pick another plan</string>
+    <string name="plan_leave_this">Leave this plan</string>
+    <string name="plan_session_name">Week %1$d, session %2$d</string>
+    <string name="tag_no_treadmill">no treadmill</string>
+    <string name="tag_ended_early_link_lost">ended early (link lost)</string>
+    <string name="tag_ended_early">ended early</string>
+    <string name="all_types">All types</string>
+    <string name="any_level">Any level</string>
+    <string name="everywhere">Everywhere</string>
+    <string name="start_with">START WITH</string>
+    <string name="up_next">UP NEXT</string>
+    <string name="tap_workouts_right">Tap workouts on the right to add them, in order.</string>
+    <string name="picked_workouts_format">%1$d workouts. Tap one again to take it out.</string>
+    <string name="sharing">Sharing…</string>
+    <string name="shared">Shared</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_report">Report</string>
+
+    <!-- Series screen -->
+    <string name="series_badge_workouts">%1$d WORKOUTS</string>
+    <string name="series_corner_community">COMMUNITY</string>
+    <string name="series_status_not_started">Not started</string>
+    <string name="series_status_all_done">All done</string>
+    <string name="series_status_done">%1$d of %2$d done</string>
+    <string name="series_time_total">%1$d h %2$d min in all</string>
+    <string name="series_all_done_well">All %1$d done. Well done!</string>
+    <string name="series_kind_and_time">%1$s · %2$d min</string>
+    <string name="series_done_suffix"> · done</string>
+    <string name="series_header">Series</string>
+    <string name="series_header_subtitle">Video workouts to do in any order</string>
+    <string name="new_series_subtitle">From your saved workouts</string>
+
+    <!-- Video search - key banner -->
+    <string name="video_key_banner_own">Making workouts uses your own Gemini key.</string>
+    <string name="video_key_banner_no_key">Making a workout from a new video needs your own free Gemini key. Videos others have made are free.</string>
+    <string name="video_key_manage">Manage key</string>
+    <string name="video_key_get_free">Get a free key</string>
+
+    <!-- Video search - how it works steps -->
+    <string name="video_step_find_title">Find a video</string>
+    <string name="video_step_find_desc">Any walking or running video on YouTube that can be played in other apps.</string>
+    <string name="video_step_ai_title">Let AI read it</string>
+    <string name="video_step_ai_desc">It watches the video and works out the pace and the hills, step by step.</string>
+    <string name="video_step_run_title">Run it</string>
+    <string name="video_step_run_desc">The treadmill follows the video, and the video can follow your speed.</string>
+
+    <!-- No treadmill notification -->
+    <string name="no_treadmill_notification">No treadmill: the workout runs on screen only, and nothing is sent to a machine.</string>
+    <string name="no_treadmill_suffix"> · no treadmill</string>
+
+    <!-- Quick start goals -->
+    <string name="goal_open">Open</string>
+
+    <!-- No equipment / FTMS sharing descriptions -->
+    <string name="no_equipment_desc">Run workouts on screen only, with suggested speeds; nothing is sent to any equipment.</string>
+    <string name="ftms_desc_off">Lets fitness apps see your speed, incline, distance, time and heart rate over Bluetooth. They can only read; nothing they send can move the belt.</string>
+    <string name="ftms_desc_unsupported">This tablet\'s Bluetooth cannot be found by other apps.</string>
+    <string name="ftms_desc_bluetooth_off">Turn Bluetooth on to share.</string>
+    <string name="ftms_desc_failed">Could not start sharing. Check the Bluetooth permission.</string>
+    <string name="ftms_desc_sharing">Sharing with %1$d app%2$s. Look for \"OpenFit Treadmill\" in the app.</string>
+    <string name="ftms_desc_waiting">Waiting for an app. In Zwift, pair \"OpenFit Treadmill\" under Run Speed. Read-only.</string>
+    <string name="ftms_permission_needed">Sharing needs the Bluetooth permission to be found by other apps.</string>
+
+    <!-- Search ideas (video search) -->
+    <string name="idea_swiss_alps">Swiss Alps</string>
+    <string name="idea_swiss_alps_desc">Lakes and mountain paths</string>
+    <string name="idea_tokyo">Tokyo</string>
+    <string name="idea_tokyo_desc">City streets and rivers</string>
+    <string name="idea_paris">Paris</string>
+    <string name="idea_paris_desc">Along the Seine</string>
+    <string name="idea_beach_run">Beach run</string>
+    <string name="idea_beach_run_desc">Sand, surf and sun</string>
+    <string name="idea_forest_trail">Forest trail</string>
+    <string name="idea_forest_trail_desc">Shade and soft ground</string>
+    <string name="idea_snowy_trail">Snowy trail</string>
+    <string name="idea_snowy_trail_desc">Winter woods</string>
+    <string name="idea_new_york">New York</string>
+    <string name="idea_new_york_desc">Parks and avenues</string>
+    <string name="idea_coastal_path">Coastal path</string>
+    <string name="idea_coastal_path_desc">Cliffs and sea views</string>
+
+    <!-- AI key check result -->
+    <string name="ai_key_check_result">Key saved. Google answered HTTP %1$d; try making a workout to see if it works.</string>
+    <string name="ai_key_check_ok">Key saved, and Google accepts it.</string>
+    <string name="ai_key_check_refused">Key saved, but Google refused it (HTTP %1$d). Some new AQ. keys are not accepted yet: if this stays, create another key in Google AI Studio, or use the OpenFit server.</string>
+    <string name="ai_key_check_limit">Key saved. Google says it is over its limit for now; it should work later.</string>
+    <string name="ai_key_check_no_connection">Key saved. It could not be checked (no connection?).</string>
+    <string name="youtube_key_details">Without the OpenFit server, searching for videos and reading a video\'s length use YouTube\'s API. Your Gemini key works for this too once "YouTube Data API v3" is turned on for its Google Cloud project; or add a separate YouTube key here.</string>
+    <string name="slider_format">%1$s: %2$.1f %3$s</string>
+    <string name="screen_manual_control">Manual control</string>
+    <string name="screen_manual_control_sub">Drive the treadmill by hand</string>
+    <string name="screen_devices">Devices</string>
+    <string name="screen_devices_sub">Your treadmill and heart-rate strap</string>
+    <string name="screen_about_legal">About &amp; legal</string>
+    <string name="screen_about_legal_sub">Version, licence and safety</string>
+    <string name="screen_keys_services">Keys &amp; services</string>
+    <string name="screen_keys_services_sub">Your own keys, and whether OpenFit\'s server is used</string>
+    <string name="screen_heart_rate_monitor">Heart-rate monitor</string>
+    <string name="screen_heart_rate_monitor_sub">Your monitor, zones and Hold zone</string>
+    <string name="screen_history">History</string>
+    <string name="screen_history_sub">Every workout you\'ve finished, and your bests</string>
+    <string name="screen_video_rides">Video rides</string>
+    <string name="screen_video_rides_sub">A real virtual ride from YouTube behind your power targets</string>
+    <string name="screen_training_plans">Training plans</string>
+    <string name="screen_training_plans_sub">A few weeks, a session at a time</string>
+    <string name="screen_bike_simulator">Bike simulator</string>
+    <string name="screen_bike_simulator_sub">Try the cyclist\'s screens and coach with a made-up bike</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Training plan reminders</string>
+    <string name="notif_channel_desc">A nudge on your training days when the session is still to do.</string>
+    <string name="notif_session_title">Time for today\'s session</string>
+    <string name="notif_session_text">%1$s · %2$d min</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_report">Report %1$s</string>
+    <string name="cd_in_your_workouts">In your workouts</string>
+    <string name="cd_rate_star">Rate %1$d of 5</string>
+    <string name="cd_edit_profile">Edit %1$s</string>
+    <string name="cd_star">star</string>
+    <string name="cd_stars">stars</string>
+    <string name="cd_start_session">Start %1$d. %2$s</string>
+    <string name="cd_open_ride">Open the ride</string>
+    <string name="cd_chosen">Chosen</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="cd_remove_step">Remove step %1$d</string>
+
+    <!-- Devices screen -->
+    <string name="no_treadmill_set_up">No treadmill set up</string>
+    <string name="simulated_description">Simulated: the workout screen behaves as with a real treadmill, and nothing moves.</string>
+    <string name="look_for_below">Look for it below; OpenFit remembers it.</string>
+    <string name="not_connected_openfit">Not connected · OpenFit connects when you start a workout</string>
+
+    <!-- Heart rate monitor -->
+    <string name="hr_any_monitor_desc">Any Bluetooth heart-rate monitor, strap, or a watch that shares heart rate, works. Tap Find a monitor below.</string>
+    <string name="hr_connected">Connected</string>
+    <string name="hr_connecting">Connecting…</string>
+    <string name="hr_out_of_range">Out of range · reconnects by itself</string>
+    <string name="hr_not_connected">Not connected</string>
+    <string name="hr_from_monitor">from the monitor</string>
+    <string name="hr_from_treadmill">from the treadmill\'s grips</string>
+    <string name="hr_no_reading">no reading yet</string>
+    <string name="hr_zone_suffix"> · zone %1$d</string>
+    <string name="hr_zones_profile_desc">Your age, max heart rate, weight and sex are in your profile (tap your avatar, then Edit profiles).</string>
+
+    <!-- Quick start program names -->
+    <string name="quick_start_name_open">Szybki start</string>
+    <string name="quick_start_name_time">Szybki start · %1$d min</string>
+    <string name="quick_start_name_distance">Szybki start · %.1f km</string>
+
+    <!-- Video search -->
+    <string name="video_search_subtitle">Any running video can become a workout</string>
+
+    <!-- Keys & services error messages -->
+    <string name="keys_gemini_needed">Add your Gemini key under Keys &amp; services, or turn on the OpenFit server.</string>
+    <string name="keys_youtube_needed">Searching needs a YouTube key under Keys &amp; services, or the OpenFit server.</string>
+    <string name="keys_server_needed">%1$s needs the OpenFit server. Turn it on under Keys &amp; services.</string>
+
+    <!-- Coach designer -->
+    <string name="coach_designer_back">Back</string>
+    <string name="coach_designer_done">Done</string>
+    <string name="coach_designer_unsaved">Unsaved changes: tap Save to keep them.</string>
+    <string name="coach_designer_pick_or_new">Pick a saved coach, or make a new one.</string>
+    <string name="coach_designer_auto_save">Changes are saved as you go.</string>
+    <string name="coach_designer_walk">Walk</string>
+    <string name="coach_designer_jog">Jog</string>
+    <string name="coach_designer_run">Run</string>
+    <string name="coach_designer_coach">Coach</string>
+    <string name="coach_designer_name">Name</string>
+    <string name="coach_designer_voice">Voice</string>
+    <string name="coach_designer_outfit">Outfit</string>
+    <string name="coach_designer_skin_tone">Skin tone</string>
+    <string name="coach_designer_hair">Hair</string>
+    <string name="coach_designer_bike_helmet">Bike and helmet</string>
+    <string name="coach_designer_woman">Woman</string>
+    <string name="coach_designer_man">Man</string>
+    <string name="coach_designer_skin_hair">Skin &amp; hair</string>
+
+    <!-- Keys & services screen descriptions -->
+    <string name="ai_key_server_on_desc">On: video search, video-to-workout and the coach\'s facts go through OpenFit\'s server, with or without your own key. Sharing and rating workouts need it.</string>
+    <string name="ai_key_server_off_desc">Off: no server is used. Search, video-to-workout and the coach\'s facts run on this tablet with your own keys below; the community library is read straight from the project\'s public repository. Sharing and rating are not available.</string>
+    <string name="ai_key_server_address_desc">Running your own copy of OpenFit\'s server? Put its address here. HTTPS, or HTTP on your home network.</string>
+    <string name="ai_key_gemini_desc">OpenFit uses Google\'s Gemini to watch a YouTube video and work out the speed and incline. Reading a new video needs your own key, on your own account: Google\'s free tier covers normal use. Workouts, facts and landmarks others have already made are free without a key.</string>
+    <string name="ai_key_gemini_privacy">Your key stays encrypted on this tablet and is sent only with requests for new AI work (a workout, or the coach\'s facts and landmarks). The server uses it for that request and never stores or logs it.</string>
+    <string name="ai_key_saved">Key saved: %1$s</string>
+    <string name="ai_key_not_readable">A key is saved but could not be read; add it again.</string>
+    <string name="ai_key_step_1">Open Google AI Studio on this tablet or any computer:</string>
+    <string name="ai_key_step_2">Sign in with your Google account and accept Google\'s terms if asked.</string>
+    <string name="ai_key_step_3">Tap "Create API key". If it asks for a project, pick the default one or create one.</string>
+    <string name="ai_key_step_4">Copy the key. It starts with AQ. (newer keys) or AIza (older keys).</string>
+    <string name="ai_key_step_5">Paste it below and tap Save key.</string>
+    <string name="youtube_key_error">That doesn\'t look like a Google API key: it should start with AIza and be 39 characters.</string>
+    <string name="owner_token_desc">With the server\'s owner token, community workouts show "Remove it now" under their report flag. Nobody else needs this.</string>
+    <string name="owner_token_error">That doesn\'t look like the owner token.</string>
+
+    <!-- Virtual trails names -->
+    <string name="trail_forest_name">Forest trail</string>
+    <string name="trail_pine_name">Pine forest</string>
+    <string name="trail_mountains_name">Mountain pass</string>
+    <string name="trail_autumn_name">Autumn woods</string>
+    <string name="trail_meadow_name">Meadow</string>
+    <string name="trail_fields_name">Farm fields</string>
+    <string name="trail_moor_name">Heather moor</string>
+    <string name="trail_desert_name">Desert</string>
+    <string name="trail_coast_name">Coast path</string>
+    <string name="trail_town_name">Old town</string>
+    <string name="trail_tuscany_name">Tuscan hills</string>
+    <string name="trail_tropics_name">Tropical jungle</string>
+
+    <!-- Workout templates -->
+    <string name="template_steady_name">Steady</string>
+    <string name="template_steady_desc">30 min: 20 min at one comfortable pace</string>
+    <string name="template_intervals_name">Intervals</string>
+    <string name="template_intervals_desc">30 min: 8 × 1 min fast, 1½ min easy</string>
+    <string name="template_hill_name">Hill climb</string>
+    <string name="template_hill_desc">30 min: walk up to 8 % and back down</string>
+    <string name="template_pyramid_name">Pyramid</string>
+    <string name="template_pyramid_desc">30 min: speed builds up, peaks, comes back down</string>
+    <string name="template_blank_name">Blank</string>
+    <string name="template_blank_desc">20 min at one speed, to build from scratch</string>
+
 </resources>

@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.background
@@ -65,7 +67,7 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
     val dummy = remember { listOf(WorkoutStep(8.0, 0.0, 60)) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        com.ofit.app.ui.ScreenHeader("Video rides", "A real virtual ride from YouTube behind your power targets", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_video_rides), stringResource(R.string.screen_video_rides_sub), onBack = onBack)
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1.6f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 RideVideos.ALL.chunked(3).forEach { row ->
@@ -103,7 +105,7 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
                         Square(e.label, "${(ftp * e.percentFtp / 100.0).toInt()} W", e == effort, 72.dp) { effortName = e.name }
                     }
                 }
-                Text("The video's clock runs with your ride. If the video is shorter than the ride, it ends first.", fontSize = 12.sp, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.ride_video_clock), fontSize = 12.sp, color = Color(0x99FFFFFF))
             }
         }
         Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF1A1A1A))) {
@@ -113,15 +115,15 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(program.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
                     Text(video.blurb, color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1)
-                    Text("Up to ${program.hardestPercent} % of your FTP ($ftp W) · warm-up and cool-down", color = Color(0xAAFFFFFF), fontSize = 13.sp, maxLines = 1)
+                    Text(stringResource(R.string.up_to_ftp_percent, program.hardestPercent, ftp), color = Color(0xAAFFFFFF), fontSize = 13.sp, maxLines = 1)
                 }
                 Box(
                     Modifier.size(80.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF5F7F8)).clickable { onGo(video.id, program) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Open the ride", tint = Color(0xFF0D0D0D), modifier = Modifier.size(34.dp))
-                        Text("Go", fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
+                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.cd_open_ride), tint = Color(0xFF0D0D0D), modifier = Modifier.size(34.dp))
+                        Text(stringResource(R.string.action_go), fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
                     }
                 }
             }
@@ -133,15 +135,15 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
         var bad by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { pasting = false },
-            title = { Text("YouTube link") },
-            text = { OutlinedTextField(value = link, onValueChange = { link = it; bad = false }, label = { Text("Link to a virtual ride") }, isError = bad, singleLine = true, modifier = Modifier.remoteTextField()) },
+            title = { Text(stringResource(R.string.youtube_link)) },
+            text = { OutlinedTextField(value = link, onValueChange = { link = it; bad = false }, label = { Text(stringResource(R.string.ride_link_virtual)) }, isError = bad, singleLine = true, modifier = Modifier.remoteTextField()) },
             confirmButton = {
                 TextButton(onClick = {
                     val id = parseYouTubeId(link)
                     if (id == null) bad = true else { custom = id; pasting = false }
-                }) { Text("Use link") }
+                }) { Text(stringResource(R.string.ride_use_link)) }
             },
-            dismissButton = { TextButton(onClick = { pasting = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pasting = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

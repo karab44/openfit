@@ -50,6 +50,8 @@ import com.ofit.protocol.UnitSystem
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /** Past workouts: this week's and all-time totals, then every workout, newest first. */
 @Composable
@@ -88,7 +90,7 @@ fun HistoryScreen(
     val allTime = HistoryTotals.of(entries)
 
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        com.ofit.app.ui.ScreenHeader("History", "Every workout you've finished, and your bests", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_history), stringResource(R.string.screen_history_sub), onBack = onBack)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TotalsCard("This week", thisWeek, units, Modifier.weight(1f))
@@ -117,26 +119,26 @@ fun HistoryScreen(
                 androidx.compose.material3.OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search your workouts") },
+                    placeholder = { Text(stringResource(R.string.workout_list_search)) },
                     singleLine = true,
                     leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, contentDescription = null) },
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                     modifier = Modifier.width(280.dp).remoteTextField(),
                 )
                 com.ofit.protocol.HistoryFilter.Show.entries.forEach { option ->
-                    androidx.compose.material3.FilterChip(selected = show == option, onClick = { show = option }, label = { Text(option.label) })
+                    androidx.compose.material3.FilterChip(selected = show == option, onClick = { show = option }, label = { Text(stringResource(com.ofit.app.workout.historyShowFilterLabelRes(option.label))) })
                 }
                 Spacer(Modifier.weight(1f))
-                Text("Sort", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
                 com.ofit.protocol.HistoryFilter.Sort.entries.forEach { option ->
-                    androidx.compose.material3.FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(option.label) })
+                    androidx.compose.material3.FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(stringResource(com.ofit.app.workout.historySortFilterLabelRes(option.label))) })
                 }
             }
             Spacer(Modifier.height(8.dp))
         }
         val shown = remember(entries, query, show, sort) { com.ofit.protocol.HistoryFilter.apply(entries, query, show, sort) }
         if (entries.isNotEmpty() && shown.isEmpty()) {
-            Text("No workouts match.", style = MaterialTheme.typography.bodyLarge, color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.workout_list_no_match), style = MaterialTheme.typography.bodyLarge, color = Color(0x99FFFFFF))
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(shown, key = { it.startedAtMillis }) { entry ->
@@ -159,12 +161,12 @@ fun HistoryScreen(
     deleting?.let { entry ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete this workout?") },
-            text = { Text("${entry.name}, ${dateText(entry.startedAtMillis)}. This can't be undone.") },
+            title = { Text(stringResource(R.string.workout_list_delete_workout)) },
+            text = { Text(stringResource(R.string.cannot_be_undone)) },
             confirmButton = {
-                TextButton(onClick = { onDelete(entry); deleting = null }) { Text("Delete", color = Color(0xFFF87171)) }
+                TextButton(onClick = { onDelete(entry); deleting = null }) { Text(stringResource(R.string.action_delete), color = Color(0xFFF87171)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.workout_list_keep)) } },
         )
     }
 }
@@ -175,8 +177,8 @@ private fun BestsCard(bests: com.ofit.protocol.PersonalBests, units: UnitSystem,
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Text("Personal bests", style = MaterialTheme.typography.titleMedium)
-                Text("Tap one to see that workout", style = MaterialTheme.typography.bodySmall, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.heart_rate_personal_bests), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.series_tap_workout), style = MaterialTheme.typography.bodySmall, color = Color(0x99FFFFFF))
             }
             bests.longest?.let { e -> Best(hoursMinutes(e.durationSeconds), "longest") { onOpen(e) } }
             bests.farthest?.let { e -> Best(units.distanceValueText(e.distanceMeters), "farthest (${units.distanceUnitLong})") { onOpen(e) } }
@@ -192,7 +194,7 @@ private fun BestsCard(bests: com.ofit.protocol.PersonalBests, units: UnitSystem,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text("in a row · best ${bests.bestWeekStreak}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.history_streak_best, bests.bestWeekStreak), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -250,13 +252,13 @@ private fun EntryCard(
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 // Name on its own line; the tags go beside the date, so a long name never squeezes them.
-                Text(entry.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                Text(com.ofit.app.workout.planSessionText(entry.name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(dateText(entry.startedAtMillis), style = MaterialTheme.typography.bodySmall)
                 // Tags on their own line, one line, never squeezed.
                 val tags = listOfNotNull(
-                    if (entry.noTreadmill) "no treadmill" else null,
-                    if (entry.outcome == "FAILED") "ended early (link lost)" else if (entry.outcome != "COMPLETED") "ended early" else null,
+                    if (entry.noTreadmill) stringResource(R.string.tag_no_treadmill) else null,
+                    if (entry.outcome == "FAILED") stringResource(R.string.tag_ended_early_link_lost) else if (entry.outcome != "COMPLETED") stringResource(R.string.tag_ended_early) else null,
                 )
                 if (tags.isNotEmpty()) {
                     Text(
@@ -281,13 +283,13 @@ private fun EntryCard(
                     androidx.compose.material3.FilledTonalButton(onClick = onRepeat, modifier = Modifier.focusRequester(buttonsFocus).focusProperties { left = cardFocus }) {
                         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Replay, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Repeat")
+                        Text(stringResource(R.string.action_repeat))
                     }
                 }
                 TextButton(
                     onClick = onDelete,
                     modifier = if (onRepeat == null) Modifier.focusRequester(buttonsFocus).focusProperties { left = cardFocus } else Modifier,
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.action_delete)) }
             }
         }
     }

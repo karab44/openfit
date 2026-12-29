@@ -48,6 +48,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,8 +66,6 @@ import com.ofit.app.TreadmillController
 import com.ofit.app.library.LibraryScreen
 import com.ofit.app.library.VideoSearchScreen
 import com.ofit.app.settings.LocalUnits
-import androidx.compose.ui.res.stringResource
-import com.ofit.app.R
 import com.ofit.protocol.UnitSystem
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.CompositionLocalProvider
@@ -160,19 +160,19 @@ fun OfitApp(
     ) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { updateAnswered = offered.version },
-            title = { Text("OpenFit ${offered.version} is available") },
-            text = { Text("Update now? OpenFit downloads it, checks it, and Android asks you to confirm the install. The app restarts afterwards.") },
+            title = { Text(stringResource(R.string.misc_version_available, offered.version)) },
+            text = { Text(stringResource(R.string.misc_update_body)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     updateAnswered = offered.version
                     controller.updater.install(offered)
-                }) { Text("Update") }
+                }) { Text(stringResource(R.string.update)) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     updateAnswered = offered.version
                     controller.updater.laterFor(offered.version)
-                }) { Text("Later") }
+                }) { Text(stringResource(R.string.later)) }
             },
         )
     }
@@ -234,7 +234,7 @@ fun OfitApp(
     if (leftRunning && state.connectionState == com.ofit.protocol.ConnectionState.CONNECTED && controller.beltMoving(state)) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
-            title = { Text("The treadmill is still running") },
+            title = { Text(stringResource(R.string.treadmill_still_running)) },
             text = {
                 Text(
                     "OpenFit closed during a workout and the belt kept going at " +
@@ -245,10 +245,10 @@ fun OfitApp(
                 androidx.compose.material3.Button(
                     onClick = { controller.stopLeftRunning() },
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFDC2626)),
-                ) { Text("Stop the belt") }
+                ) { Text(stringResource(R.string.stop_the_belt)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { controller.clearLeftRunning() }) { Text("Leave it running") }
+                androidx.compose.material3.TextButton(onClick = { controller.clearLeftRunning() }) { Text(stringResource(R.string.leave_it_running)) }
             },
         )
     }
@@ -723,7 +723,7 @@ fun OfitApp(
                                 )
                             }
                         },
-                        dismissButton = { androidx.compose.material3.TextButton(onClick = { askQuit = false }) { Text("Keep going") } },
+                        dismissButton = { androidx.compose.material3.TextButton(onClick = { askQuit = false }) { Text(stringResource(R.string.keep_going)) } },
                     )
                 }
                 // When a workout ends (finished or quit), go to its summary.
@@ -882,7 +882,7 @@ private fun HomeScreen(
                     color = androidx.compose.ui.graphics.Color(0x99FFFFFF),
                 )
             }
-            Button(onClick = onBrowse) { Text("Browse workouts") }
+            Button(onClick = onBrowse) { Text(stringResource(R.string.browse_workouts)) }
             Spacer(Modifier.padding(start = 12.dp))
             // Tap the avatar to switch who is running.
             androidx.compose.foundation.layout.Box(
@@ -1044,15 +1044,13 @@ private fun ConnectScreen(
     var picking by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Button(onClick = { picking = true; if (!scanning) onScan() }, modifier = Modifier.focusScrollReporter()) {
-            Text("Look for equipment")
+            Text(stringResource(R.string.look_for_equipment))
         }
 
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Turn the equipment on and close any other fitness app that may be connected to it, then look for " +
-                "it. Every Bluetooth device nearby is listed, so choose the one named I_TL. " +
-                "No pairing is needed.",
+            text = stringResource(R.string.devices_instructions),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -1060,15 +1058,15 @@ private fun ConnectScreen(
         // The devices found, in a popup so the list is easy to see (user 2026-11-27).
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text("Choose your equipment") },
+            title = { Text(stringResource(R.string.choose_equipment)) },
             text = {
                 Column {
                     Text(
-                        if (scanning) "Looking for equipment… turn it on and keep it close." else "Tap Look again to search once more.",
+                        if (scanning) stringResource(R.string.devices_looking) else stringResource(R.string.devices_look_again_hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Spacer(Modifier.height(10.dp))
-                    if (devices.isEmpty()) Text("Nothing found yet.", style = MaterialTheme.typography.bodyMedium)
+                    if (devices.isEmpty()) Text(stringResource(R.string.nothing_found_yet), style = MaterialTheme.typography.bodyMedium)
                     LazyColumn(Modifier.heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(devices) { device ->
                             Card(
@@ -1083,9 +1081,9 @@ private fun ConnectScreen(
                                     )
                                     Text(
                                         text = buildString {
-                                            if (device.isConsole) append("iFit console.  ")
+                                            if (device.isConsole) append(stringResource(R.string.devices_ifit_console)).append("  ")
                                             append(device.address)
-                                            append("  signal ").append(device.rssi).append(" dBm")
+                                            append("  ").append(stringResource(R.string.devices_signal, device.rssi))
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                     )
@@ -1095,8 +1093,8 @@ private fun ConnectScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = onScan, enabled = !scanning) { Text(if (scanning) "Looking…" else "Look again") } },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = onScan, enabled = !scanning) { Text(if (scanning) stringResource(R.string.devices_looking_short) else stringResource(R.string.devices_look_again)) } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }
@@ -1129,10 +1127,10 @@ private fun ControlScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(onClick = { controller.startWorkout(speed, incline) }) {
-                Text("Start")
+                Text(stringResource(R.string.start))
             }
             OutlinedButton(onClick = { controller.stopWorkout() }) {
-                Text("Stop")
+                Text(stringResource(R.string.stop))
             }
             Button(
                 onClick = { controller.stopWorkout() },
@@ -1142,7 +1140,7 @@ private fun ControlScreen(
                 ),
                 modifier = Modifier.weight(1f),
             ) {
-                Text("EMERGENCY STOP", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.label_emergency_stop), fontWeight = FontWeight.Bold)
             }
         }
 
@@ -1160,14 +1158,14 @@ private fun ControlScreen(
             OutlinedTextField(
                 value = unlockHex,
                 onValueChange = { unlockHex = it },
-                label = { Text("Unlock code (72 hex characters)") },
+                label = { Text(stringResource(R.string.unlock_code_label)) },
                 modifier = Modifier.fillMaxWidth().remoteTextField(),
             )
             Button(
                 onClick = { controller.setUnlock(unlockHex) },
                 enabled = unlockHex.isNotBlank(),
             ) {
-                Text("Save unlock")
+                Text(stringResource(R.string.save_unlock))
             }
         }
 
@@ -1228,7 +1226,7 @@ private fun ControlScreen(
         )
 
         OutlinedButton(onClick = { controller.disconnect() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Disconnect")
+            Text(stringResource(R.string.action_disconnect))
         }
     }
 }
@@ -1254,7 +1252,7 @@ private fun StatusCard(state: TreadmillState, limits: SafetyLimits) {
                 style = MaterialTheme.typography.titleMedium,
             )
             state.deviceInfo?.serialNumber?.let {
-                Text("Serial $it", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.label_serial, it), style = MaterialTheme.typography.bodySmall)
             }
             Text(
                 text = "Ceiling: ${units.speedText(limits.effectiveMaxSpeedKph)}, " +
@@ -1320,7 +1318,7 @@ private fun SliderRow(
     val latest = remember { DoubleArray(1) }
     latest[0] = value
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text("$label: %.1f %s".format(shown(value), unit), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.slider_format, label, shown(value), unit), style = MaterialTheme.typography.titleSmall)
         Slider(
             value = value.coerceIn(range.start, range.endInclusive).toFloat(),
             onValueChange = {
@@ -1383,7 +1381,7 @@ private fun ManualControlScreen(
             .statusBarsPadding()
             .padding(16.dp),
     ) {
-        ScreenHeader("Manual control", "Drive the treadmill by hand", onBack = onBack)
+        ScreenHeader(stringResource(R.string.screen_manual_control), stringResource(R.string.screen_manual_control_sub), onBack = onBack)
         Spacer(Modifier.height(12.dp))
         if (message != null) {
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -1456,15 +1454,15 @@ private fun WorkoutSummaryScreen(
         ) {
             Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text("Workout ended. It ran under a minute, so it was not saved to History.")
+            Text(stringResource(R.string.workout_not_saved_short))
             if (unsaved != null) {
                 Spacer(Modifier.height(12.dp))
-                androidx.compose.material3.OutlinedButton(onClick = onSaveAnyway) { Text("Save anyway") }
+                androidx.compose.material3.OutlinedButton(onClick = onSaveAnyway) { Text(stringResource(R.string.save_anyway)) }
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.material3.Button(onClick = onDone) { Text("Done") }
-                androidx.compose.material3.OutlinedButton(onClick = onHistory) { Text("History") }
+                androidx.compose.material3.Button(onClick = onDone) { Text(stringResource(R.string.done)) }
+                androidx.compose.material3.OutlinedButton(onClick = onHistory) { Text(stringResource(R.string.history)) }
             }
         }
         }
@@ -1496,14 +1494,14 @@ private fun DevicesScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ScreenHeader("Devices", "Your treadmill and heart-rate strap", onBack = onBack)
+        ScreenHeader(stringResource(R.string.screen_devices), stringResource(R.string.screen_devices_sub), onBack = onBack)
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             FocusScrollColumn(
                 scroll = rememberScrollState(),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("TREADMILL", style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
+                Text(stringResource(R.string.treadmill_label), style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
                 // The treadmill as a hero card, in Home's style (Lane 1b "exciting screen" pass).
                 val accent = MaterialTheme.colorScheme.primary
                 Column(
@@ -1528,14 +1526,14 @@ private fun DevicesScreen(
                             }
                             Spacer(Modifier.width(20.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(if (demo) "Demo treadmill" else saved?.name ?: "No treadmill set up", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                                Text(if (demo) stringResource(R.string.demo_treadmill) else saved?.name ?: stringResource(R.string.no_treadmill_set_up), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     when {
-                                        demo -> "Simulated: the workout screen behaves as with a real treadmill, and nothing moves."
-                                        saved == null -> "Look for it below; OpenFit remembers it."
-                                        connected -> "Connected"
-                                        state.connectionState == ConnectionState.CONNECTING -> "Connecting…"
-                                        else -> "Not connected · OpenFit connects when you start a workout"
+                                        demo -> stringResource(R.string.simulated_description)
+                                        saved == null -> stringResource(R.string.look_for_below)
+                                        connected -> stringResource(R.string.connected)
+                                        state.connectionState == ConnectionState.CONNECTING -> stringResource(R.string.connecting)
+                                        else -> stringResource(R.string.not_connected_openfit)
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
@@ -1548,7 +1546,7 @@ private fun DevicesScreen(
                                         containerColor = androidx.compose.ui.graphics.Color.White,
                                         contentColor = androidx.compose.ui.graphics.Color.Black,
                                     ),
-                                ) { Text("Connect now", fontWeight = FontWeight.Bold) }
+                                ) { Text(stringResource(R.string.connect_now), fontWeight = FontWeight.Bold) }
                             }
                         }
                         // The demo treadmill has no switch here (it is turned on from adb); while it is
@@ -1556,8 +1554,8 @@ private fun DevicesScreen(
                         if (demo) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Demo treadmill", style = MaterialTheme.typography.titleMedium)
-                                    Text("Simulated; nothing real moves. Turn off to use a real treadmill.", style = MaterialTheme.typography.bodySmall)
+                                    Text(stringResource(R.string.demo_treadmill), style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(R.string.demo_treadmill_body), style = MaterialTheme.typography.bodySmall)
                                 }
                                 androidx.compose.material3.Switch(
                                     checked = true,
@@ -1572,11 +1570,8 @@ private fun DevicesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                         Column(Modifier.weight(1f)) {
-                            Text("No equipment", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "Run workouts on screen only, with suggested speeds; nothing is sent to any equipment.",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            Text(stringResource(R.string.no_equipment), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.no_equipment_desc), style = MaterialTheme.typography.bodySmall)
                         }
                         androidx.compose.material3.Switch(
                             checked = noTreadmill,
@@ -1593,15 +1588,15 @@ private fun DevicesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Share with Zwift and other apps", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.misc_share_zwift), style = MaterialTheme.typography.titleMedium)
                         Text(
                             when {
-                                !shareFtms -> "Lets fitness apps see your speed, incline, distance, time and heart rate over Bluetooth. They can only read; nothing they send can move the belt."
-                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.UNSUPPORTED -> "This tablet's Bluetooth cannot be found by other apps."
-                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.BLUETOOTH_OFF -> "Turn Bluetooth on to share."
-                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.FAILED -> "Could not start sharing. Check the Bluetooth permission."
-                                ftmsListeners > 0 -> "Sharing with $ftmsListeners app${if (ftmsListeners == 1) "" else "s"}. Look for \"OpenFit Treadmill\" in the app."
-                                else -> "Waiting for an app. In Zwift, pair \"OpenFit Treadmill\" under Run Speed. Read-only."
+                                !shareFtms -> stringResource(R.string.ftms_desc_off)
+                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.UNSUPPORTED -> stringResource(R.string.ftms_desc_unsupported)
+                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.BLUETOOTH_OFF -> stringResource(R.string.ftms_desc_bluetooth_off)
+                                ftmsStatus == com.ofit.app.share.FtmsServer.Status.FAILED -> stringResource(R.string.ftms_desc_failed)
+                                ftmsListeners > 0 -> stringResource(R.string.ftms_desc_sharing, ftmsListeners, if (ftmsListeners == 1) "" else "y")
+                                else -> stringResource(R.string.ftms_desc_waiting)
                             },
                             style = MaterialTheme.typography.bodySmall,
                         )
@@ -1610,7 +1605,7 @@ private fun DevicesScreen(
                     // Android 12+ needs "advertise" permission before the tablet can be found.
                     val askAdvertise = androidx.activity.compose.rememberLauncherForActivityResult(
                         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-                    ) { granted -> if (granted) controller.setShareFtms(true) else controller.showMessage("Sharing needs the Bluetooth permission to be found by other apps.") }
+                    ) { granted -> if (granted) controller.setShareFtms(true) else controller.showMessage(ctx.getString(R.string.ftms_permission_needed)) }
                     androidx.compose.material3.Switch(checked = shareFtms, onCheckedChange = { on ->
                         val needs = on && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
                             androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.BLUETOOTH_ADVERTISE) !=
@@ -1618,7 +1613,7 @@ private fun DevicesScreen(
                         if (needs) askAdvertise.launch(android.Manifest.permission.BLUETOOTH_ADVERTISE) else controller.setShareFtms(on)
                     }, modifier = Modifier.focusScrollReporter())
                 }
-                Text("Another treadmill", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.label_another_treadmill), style = MaterialTheme.typography.titleMedium)
                 ConnectScreen(
                     devices = devices,
                     scanning = scanning,
@@ -1672,7 +1667,7 @@ private fun TreadmillHero(name: String, limits: SafetyLimits, onConnect: () -> U
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("YOUR TREADMILL", color = accent, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text(stringResource(R.string.your_treadmill), color = accent, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text(name, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
             Text(
                 "Up to ${units.speedText(limits.effectiveMaxSpeedKph)} · incline " +
@@ -1702,7 +1697,7 @@ private fun TreadmillHero(name: String, limits: SafetyLimits, onConnect: () -> U
                 tint = androidx.compose.ui.graphics.Color(0xFF0D0D0D),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Connect now", color = androidx.compose.ui.graphics.Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(stringResource(R.string.connect_now), color = androidx.compose.ui.graphics.Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
     }
 }

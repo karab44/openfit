@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /** The legal text, kept in step with DISCLAIMER.md in the repository. */
 object Legal {
@@ -97,8 +99,8 @@ fun DisclaimerGate(onAccept: () -> Unit) {
                 .padding(24.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Text("OpenFit", color = MaterialTheme.colorScheme.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text("Before you start", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.misc_openfit), color = MaterialTheme.colorScheme.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.legal_before_you_start), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(16.dp))
             LegalSections()
             Spacer(Modifier.height(16.dp))
@@ -110,10 +112,10 @@ fun DisclaimerGate(onAccept: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(checked = agreed, onCheckedChange = { agreed = it })
-                Text("I have read this, I accept the risk, and I will use the safety key.")
+                Text(stringResource(R.string.legal_safety_acknowledgment))
             }
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onAccept, enabled = agreed) { Text("Agree and continue") }
+            Button(onClick = onAccept, enabled = agreed) { Text(stringResource(R.string.legal_agree_continue)) }
         }
     }
     }
@@ -130,7 +132,7 @@ fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.s
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
     ) {
-        com.ofit.app.ui.ScreenHeader("About & legal", "Version, licence and safety", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_about_legal), stringResource(R.string.screen_about_legal_sub), onBack = onBack)
         Spacer(Modifier.height(12.dp))
         // Two columns on the tablet (Lane 1b "exciting screen" pass): the app and support on the
         // left, safety and legal on the right, so the whole width is used.
@@ -147,7 +149,7 @@ fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.s
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("No ads. Ever.", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color(0xFF4ADE80))
+                    Text(stringResource(R.string.legal_no_ads), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color(0xFF4ADE80))
                     Text(
                         "OpenFit never shows ads. YouTube's own player may show YouTube's ads on some videos; OpenFit can't " +
                             "remove those under YouTube's terms, but they can never change your workout: while the video is stopped " +
@@ -163,7 +165,7 @@ fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.s
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Safety and legal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.legal_safety_and_legal), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 LegalSections()
             }
         }
@@ -210,7 +212,7 @@ private fun DonateCard() {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Support OpenFit", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.legal_support_openfit), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(
             "OpenFit is free and has no ads. If it helps your training, a donation keeps it going.",
             style = MaterialTheme.typography.bodyLarge,
@@ -233,7 +235,7 @@ private fun DonateCard() {
                 androidx.compose.material3.OutlinedButton(onClick = {
                     clipboard.setText(androidx.compose.ui.text.AnnotatedString(address))
                     android.widget.Toast.makeText(context, "$coin address copied", android.widget.Toast.LENGTH_SHORT).show()
-                }) { Text("Copy") }
+                }) { Text(stringResource(R.string.action_copy)) }
                 androidx.compose.material3.OutlinedButton(onClick = {
                     val opened = runCatching {
                         context.startActivity(
@@ -242,7 +244,7 @@ private fun DonateCard() {
                         )
                     }.isSuccess
                     if (!opened) android.widget.Toast.makeText(context, "No $coin wallet app found; copy the address instead.", android.widget.Toast.LENGTH_LONG).show()
-                }) { Text("Open wallet") }
+                }) { Text(stringResource(R.string.action_open_wallet)) }
             }
         }
     }
@@ -290,7 +292,7 @@ private fun AboutCard(versionName: String) {
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("OpenFit", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.misc_openfit), fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Text(
                 "Open treadmill control: run your treadmill from your own workouts and videos. " +
                     "Version $versionName · free software under the GNU GPL v3.",
@@ -315,12 +317,12 @@ private fun AboutCard(versionName: String) {
                         tint = Color(0xFF0D0D0D),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("View on GitHub", color = Color(0xFF0D0D0D), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_view_github), color = Color(0xFF0D0D0D), fontWeight = FontWeight.Bold)
                 }
                 androidx.compose.material3.OutlinedButton(
                     onClick = { open("$GITHUB_URL/issues") },
                     modifier = Modifier.height(52.dp),
-                ) { Text("Report a problem") }
+                ) { Text(stringResource(R.string.library_report_problem)) }
             }
         }
     }
@@ -340,7 +342,7 @@ private fun UpdatesCard(updater: com.ofit.app.settings.AppUpdater) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Updates", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.misc_updates), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
             "This is version ${updater.currentVersion}. New versions come from the project's GitHub releases, " +
                 "are checked against their published checksum, and are installed only when you tap Update and confirm, " +
@@ -369,9 +371,9 @@ private fun UpdatesCard(updater: com.ofit.app.settings.AppUpdater) {
             androidx.compose.material3.OutlinedButton(
                 onClick = { scope.launch { updater.check() } },
                 enabled = state !is com.ofit.app.settings.AppUpdater.State.Checking,
-            ) { Text("Check now") }
+            ) { Text(stringResource(R.string.heart_rate_check_now)) }
             (state as? com.ofit.app.settings.AppUpdater.State.Available)?.let { a ->
-                androidx.compose.material3.Button(onClick = { updater.install(a.release) }) { Text("Update to ${a.release.version}") }
+                androidx.compose.material3.Button(onClick = { updater.install(a.release) }) { Text(stringResource(R.string.misc_update_to, a.release.version)) }
             }
         }
     }

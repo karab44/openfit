@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.ofit.app.settings.LocalUnits
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 import com.ofit.app.workout.HeaderBar
 import com.ofit.app.workout.formatClock
 import com.ofit.protocol.WorkoutProgram
@@ -93,7 +95,7 @@ fun VideoSearchScreen(
             .statusBarsPadding()
             .padding(16.dp),
     ) {
-        HeaderBar(title = "Find a running video", onBack = onBack, subtitle = "Any running video can become a workout")
+        HeaderBar(title = stringResource(R.string.find_a_running_video), onBack = onBack, subtitle = stringResource(R.string.video_search_subtitle))
         // Bring your own key: where people need it, a one-tap way to set it up.
         androidx.compose.foundation.layout.Row(
             modifier = Modifier
@@ -105,13 +107,13 @@ fun VideoSearchScreen(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             Text(
-                if (hasOwnKey) "Making workouts uses your own Gemini key."
-                else "Making a workout from a new video needs your own free Gemini key. Videos others have made are free.",
+                if (hasOwnKey) stringResource(R.string.video_key_banner_own)
+                else stringResource(R.string.video_key_banner_no_key),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
             androidx.compose.material3.TextButton(onClick = onAddKey) {
-                Text(if (hasOwnKey) "Manage key" else "Get a free key")
+                Text(if (hasOwnKey) stringResource(R.string.video_key_manage) else stringResource(R.string.video_key_get_free))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -129,10 +131,10 @@ fun VideoSearchScreen(
             is AnalysisState.Failed -> {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("Could not make a workout", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.workout_list_could_not_make), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(analysis.reason, style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = onDiscard) { Text("Back to results") }
+                        OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.video_search_back_to_results)) }
                     }
                 }
                 return@Column
@@ -153,7 +155,7 @@ fun VideoSearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Where do you want to run? A city, a trail, a coastline…") },
+                placeholder = { Text(stringResource(R.string.browse_where_run)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
@@ -169,7 +171,7 @@ fun VideoSearchScreen(
             ) {
                 Icon(Icons.Filled.Search, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Search", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_search), fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -177,7 +179,7 @@ fun VideoSearchScreen(
         if (searching) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()
-                Text("Looking for running videos…", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.video_search_looking), style = MaterialTheme.typography.bodyLarge)
             }
         }
         if (error != null) {
@@ -220,12 +222,12 @@ fun VideoSearchScreen(
                                 }
                                 // No AI: author it by hand on the timeline while the video plays.
                                 androidx.compose.material3.OutlinedButton(onClick = { onMakeManual(video) }) {
-                                    Text("Make it myself")
+                                    Text(stringResource(R.string.series_make_myself))
                                 }
                                 androidx.compose.material3.OutlinedButton(onClick = { previewing = video }) {
                                     Icon(androidx.compose.material.icons.Icons.Filled.PlayArrow, contentDescription = null)
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Preview")
+                                    Text(stringResource(R.string.workout_list_preview))
                                 }
                             }
                         }
@@ -252,7 +254,7 @@ private fun WorkingCard(video: VideoHit) {
                 }
             }
             val share = com.ofit.protocol.AnalysisProgress.estimate(elapsed, expectedMillis)
-            Text("Making your workout", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.workout_list_making), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(video.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
             androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.LinearProgressIndicator(
@@ -308,7 +310,7 @@ private fun DoneCard(done: AnalysisState.Done, onKeep: (AnalysisState.Done, Bool
                 }
             }
             Text(program.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
-            Text("${program.steps.size} steps, ${formatClock(program.totalDurationSeconds)}", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.steps_count_format, program.steps.size, formatClock(program.totalDurationSeconds)), style = MaterialTheme.typography.bodyMedium)
             Text(
                 "Speed ${units.speedFromKph(speeds.min()).fmt()} to ${units.speedText(speeds.max())}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -334,12 +336,12 @@ private fun DoneCard(done: AnalysisState.Done, onKeep: (AnalysisState.Done, Bool
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.Checkbox(checked = share, onCheckedChange = { share = it })
-                Text("Also share it with the community library", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.workout_list_share_community), style = MaterialTheme.typography.bodyMedium)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onKeep(done, share) }) { Text("Save workout") }
+                Button(onClick = { onKeep(done, share) }) { Text(stringResource(R.string.workout_list_save_workout)) }
                 OutlinedButton(onClick = { previewing = !previewing }) { Text(if (previewing) "Hide preview" else "Preview video") }
-                OutlinedButton(onClick = onDiscard) { Text("Discard") }
+                OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.workout_list_discard)) }
             }
         }
     }
@@ -388,9 +390,9 @@ private fun VideoPreviewDialog(video: VideoHit, onClose: () -> Unit, onMakeWorko
                 Button(onClick = onMakeWorkout, enabled = !tooShortOrLong) {
                     Text(if (tooShortOrLong) "Needs 2 to 60 minutes" else "Make a workout (AI)")
                 }
-                OutlinedButton(onClick = onMakeManual) { Text("Make it myself") }
+                OutlinedButton(onClick = onMakeManual) { Text(stringResource(R.string.series_make_myself)) }
                 Spacer(Modifier.weight(1f))
-                androidx.compose.material3.TextButton(onClick = onClose) { Text("Close") }
+                androidx.compose.material3.TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
             }
         }
     }
@@ -398,14 +400,14 @@ private fun VideoPreviewDialog(video: VideoHit, onClose: () -> Unit, onMakeWorko
 
 /** Places to try, as colour tiles: one tap searches. */
 private val IDEAS = listOf(
-    Triple("Swiss Alps", "Lakes and mountain paths", listOf(0xFF1E6091, 0xFF52B69A)),
-    Triple("Tokyo", "City streets and rivers", listOf(0xFF7B2CBF, 0xFFE0AAFF)),
-    Triple("Paris", "Along the Seine", listOf(0xFF3A0CA3, 0xFF4CC9F0)),
-    Triple("Beach run", "Sand, surf and sun", listOf(0xFFF77F00, 0xFFFCBF49)),
-    Triple("Forest trail", "Shade and soft ground", listOf(0xFF2D6A4F, 0xFF95D5B2)),
-    Triple("Snowy trail", "Winter woods", listOf(0xFF457B9D, 0xFFE0FBFC)),
-    Triple("New York", "Parks and avenues", listOf(0xFFD00000, 0xFFFFBA08)),
-    Triple("Coastal path", "Cliffs and sea views", listOf(0xFF006D77, 0xFF83C5BE)),
+    Triple(R.string.idea_swiss_alps, R.string.idea_swiss_alps_desc, listOf(0xFF1E6091, 0xFF52B69A)),
+    Triple(R.string.idea_tokyo, R.string.idea_tokyo_desc, listOf(0xFF7B2CBF, 0xFFE0AAFF)),
+    Triple(R.string.idea_paris, R.string.idea_paris_desc, listOf(0xFF3A0CA3, 0xFF4CC9F0)),
+    Triple(R.string.idea_beach_run, R.string.idea_beach_run_desc, listOf(0xFFF77F00, 0xFFFCBF49)),
+    Triple(R.string.idea_forest_trail, R.string.idea_forest_trail_desc, listOf(0xFF2D6A4F, 0xFF95D5B2)),
+    Triple(R.string.idea_snowy_trail, R.string.idea_snowy_trail_desc, listOf(0xFF457B9D, 0xFFE0FBFC)),
+    Triple(R.string.idea_new_york, R.string.idea_new_york_desc, listOf(0xFFD00000, 0xFFFFBA08)),
+    Triple(R.string.idea_coastal_path, R.string.idea_coastal_path_desc, listOf(0xFF006D77, 0xFF83C5BE)),
 )
 
 @Composable
@@ -414,32 +416,34 @@ private fun SearchIdeas(onPick: (String) -> Unit) {
         Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Where to today?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.quick_start_where_today), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         IDEAS.chunked(4).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                row.forEach { (place, detail, colors) ->
+                row.forEach { (placeRes, detailRes, colors) ->
+                    val placeText = stringResource(placeRes)
+                    val detailText = stringResource(detailRes)
                     Column(
                         Modifier
                             .weight(1f)
                             .height(120.dp)
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
                             .background(androidx.compose.ui.graphics.Brush.linearGradient(colors.map { androidx.compose.ui.graphics.Color(it) }))
-                            .clickable { onPick(place) }
+                            .clickable { onPick(placeText) }
                             .padding(18.dp),
                         verticalArrangement = Arrangement.Bottom,
                     ) {
-                        Text(place, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                        Text(detail, color = androidx.compose.ui.graphics.Color(0xE6FFFFFF), style = MaterialTheme.typography.bodyMedium)
+                        Text(placeText, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text(detailText, color = androidx.compose.ui.graphics.Color(0xE6FFFFFF), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
         }
-        Text("How it works", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.misc_how_it_works), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             listOf(
-                Triple("1", "Find a video", "Any walking or running video on YouTube that can be played in other apps."),
-                Triple("2", "Let AI read it", "It watches the video and works out the pace and the hills, step by step."),
-                Triple("3", "Run it", "The treadmill follows the video, and the video can follow your speed."),
+                Triple("1", stringResource(R.string.video_step_find_title), stringResource(R.string.video_step_find_desc)),
+                Triple("2", stringResource(R.string.video_step_ai_title), stringResource(R.string.video_step_ai_desc)),
+                Triple("3", stringResource(R.string.video_step_run_title), stringResource(R.string.video_step_run_desc)),
             ).forEach { (n, title, text) ->
                 Row(
                     Modifier
@@ -460,6 +464,6 @@ private fun SearchIdeas(onPick: (String) -> Unit) {
                 }
             }
         }
-        Text("Only videos that can be played in other apps are listed.", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
+        Text(stringResource(R.string.video_search_only_playable), style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
     }
 }

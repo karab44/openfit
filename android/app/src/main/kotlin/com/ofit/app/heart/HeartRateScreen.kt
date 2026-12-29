@@ -1,4 +1,5 @@
 package com.ofit.app.heart
+import androidx.compose.ui.res.stringResource
 
 import com.ofit.app.R
 import com.ofit.app.ui.theme.focusScrollReporter
@@ -81,10 +82,10 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
     // Embedded in Devices: no header of its own, just the strap side.
     Column(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
         if (!embedded) {
-            com.ofit.app.ui.ScreenHeader("Heart-rate monitor", "Your monitor, zones and Hold zone", onBack = { manager.stopScan(); onBack() })
+            com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_heart_rate_monitor), stringResource(R.string.screen_heart_rate_monitor_sub), onBack = { manager.stopScan(); onBack() })
             Spacer(Modifier.height(12.dp))
         } else {
-            Text("HEART-RATE MONITOR", style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.label_heart_rate_monitor), style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
             Spacer(Modifier.height(8.dp))
         }
 
@@ -110,17 +111,17 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (savedName == null) {
-                    Text("No monitor yet", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.heart_rate_no_monitor), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Any Bluetooth heart-rate monitor, strap, or a watch that shares heart rate, works. Tap Find a monitor below.",
+                        stringResource(R.string.hr_any_monitor_desc),
                         color = Color(0xCCFFFFFF),
                     )
                 } else {
                     val linkText = when (link) {
-                        HeartRateMonitor.LinkState.CONNECTED -> "Connected"
-                        HeartRateMonitor.LinkState.CONNECTING -> "Connecting…"
-                        HeartRateMonitor.LinkState.LOST -> "Out of range · reconnects by itself"
-                        HeartRateMonitor.LinkState.IDLE -> "Not connected"
+                        HeartRateMonitor.LinkState.CONNECTED -> stringResource(R.string.hr_connected)
+                        HeartRateMonitor.LinkState.CONNECTING -> stringResource(R.string.hr_connecting)
+                        HeartRateMonitor.LinkState.LOST -> stringResource(R.string.hr_out_of_range)
+                        HeartRateMonitor.LinkState.IDLE -> stringResource(R.string.hr_not_connected)
                     }
                     Text(savedName ?: "", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text(
@@ -133,11 +134,11 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                     val from = when (shown.source) {
-                        HeartRateSource.STRAP -> "from the monitor"
-                        HeartRateSource.CONSOLE -> "from the treadmill's grips"
-                        HeartRateSource.NONE -> "no reading yet"
+                        HeartRateSource.STRAP -> stringResource(R.string.hr_from_monitor)
+                        HeartRateSource.CONSOLE -> stringResource(R.string.hr_from_treadmill)
+                        HeartRateSource.NONE -> stringResource(R.string.hr_no_reading)
                     }
-                    Text(from + (shown.zone?.let { " · zone $it" } ?: ""), color = Color(0x99FFFFFF))
+                    Text(from + (shown.zone?.let { stringResource(R.string.hr_zone_suffix, it) } ?: ""), color = Color(0x99FFFFFF))
                 }
             }
             if (savedName != null) {
@@ -148,9 +149,9 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                         fontWeight = FontWeight.Bold,
                         color = if (shown.bpm != null) zoneColor(shown.zone) else Color(0x66FFFFFF),
                     )
-                    Text("bpm", color = Color(0x99FFFFFF))
+                    Text(stringResource(R.string.label_bpm), color = Color(0x99FFFFFF))
                     Spacer(Modifier.height(6.dp))
-                    OutlinedButton(onClick = manager::forget, modifier = Modifier.focusScrollReporter()) { Text("Forget") }
+                    OutlinedButton(onClick = manager::forget, modifier = Modifier.focusScrollReporter()) { Text(stringResource(R.string.action_forget)) }
                 }
             }
         }
@@ -158,15 +159,15 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
         Spacer(Modifier.height(12.dp))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("Zones", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.label_zones), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Your age, max heart rate, weight and sex are in your profile (tap your avatar, then Edit profiles).",
+                    stringResource(R.string.hr_zones_profile_desc),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(10.dp))
                 val zones = HeartRateZones.of(maxHr, age)
                 if (zones == null) {
-                    Text("No zones yet")
+                    Text(stringResource(R.string.heart_rate_no_zones))
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (1..5).forEach { z ->
@@ -212,12 +213,12 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
         }
 
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { picking = true; manager.startScan() }, modifier = Modifier.focusScrollReporter()) { Text("Find a monitor") }
+        Button(onClick = { picking = true; manager.startScan() }, modifier = Modifier.focusScrollReporter()) { Text(stringResource(R.string.heart_rate_find_monitor)) }
         if (picking) {
             // The found monitors in a popup, so the list is easy to see (user 2026-11-27).
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { picking = false; manager.stopScan() },
-                title = { Text("Choose a monitor") },
+                title = { Text(stringResource(R.string.heart_rate_choose_monitor)) },
                 text = {
                     Column {
                         Text(
@@ -226,7 +227,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Spacer(Modifier.height(10.dp))
-                        if (devices.isEmpty()) Text("Nothing found yet.", color = Color(0x99FFFFFF))
+                        if (devices.isEmpty()) Text(stringResource(R.string.nothing_found_yet), color = Color(0x99FFFFFF))
                         LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(devices, key = { it.address }) { device ->
                                 Card(Modifier.fillMaxWidth().clickable { manager.choose(device); manager.stopScan(); picking = false }) {
@@ -252,7 +253,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                         Text(if (scanning) "Stop looking" else "Look again")
                     }
                 },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { picking = false; manager.stopScan() }) { Text("Close") } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { picking = false; manager.stopScan() }) { Text(stringResource(R.string.close)) } },
             )
         }
     }
@@ -270,7 +271,7 @@ private fun AboutYouCard(manager: HeartRateManager) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("About you (for calories)", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.profile_about_calories), style = MaterialTheme.typography.titleMedium)
             Text(
                 "Calories are estimated from speed, incline and your weight. With a heart-rate strap, age, sex " +
                     "and weight set, your heart rate is used too, which is closer for most people. Without a weight, " +

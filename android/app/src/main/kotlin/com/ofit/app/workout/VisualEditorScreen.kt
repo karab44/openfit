@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.Canvas
@@ -155,19 +157,19 @@ fun VisualEditorScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(80) },
-                label = { Text("Workout name") },
+                label = { Text(stringResource(R.string.workout_list_workout_name)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).remoteTextField(),
             )
             OutlinedButton(onClick = { undo.removeLastOrNull()?.let { steps.clear(); steps.addAll(it) } }, enabled = undo.isNotEmpty()) {
-                Text("Undo")
+                Text(stringResource(R.string.workout_list_undo))
             }
             Button(onClick = {
                 val program = WorkoutProgram(name.trim().ifBlank { "My workout" }, steps.toList(), videoPaceKph = initialProgram?.videoPaceKph)
                     .withBounds(introEnd, outroStart)
                 onSave(program, youtube, videoFile)
             }) {
-                Text("Save", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
             }
         }
 
@@ -204,7 +206,7 @@ fun VisualEditorScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
-                        Text("No video: build the workout on the timeline", color = Color(0x99FFFFFF))
+                        Text(stringResource(R.string.workout_list_no_video), color = Color(0x99FFFFFF))
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -221,20 +223,20 @@ fun VisualEditorScreen(
                 // when the workout runs ("Skip intro and outro" in the workout's video menu).
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val here = positionMillis / 1000
-                    Text("Run starts", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.visual_editor_run_starts), style = MaterialTheme.typography.labelLarge)
                     OutlinedButton(onClick = { introEnd = here.takeIf { it > 0 } }) {
                         Text(introEnd?.let { formatClock(it) } ?: "at 0:00")
                     }
                     if (introEnd != null) {
-                        androidx.compose.material3.TextButton(onClick = { introEnd = null }) { Text("Clear") }
+                        androidx.compose.material3.TextButton(onClick = { introEnd = null }) { Text(stringResource(R.string.action_clear)) }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text("Run ends", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.visual_editor_run_ends), style = MaterialTheme.typography.labelLarge)
                     OutlinedButton(onClick = { outroStart = here.takeIf { it in 1 until total } }) {
                         Text(outroStart?.let { formatClock(it) } ?: "at the end")
                     }
                     if (outroStart != null) {
-                        androidx.compose.material3.TextButton(onClick = { outroStart = null }) { Text("Clear") }
+                        androidx.compose.material3.TextButton(onClick = { outroStart = null }) { Text(stringResource(R.string.action_clear)) }
                     }
                 }
                 Text(
@@ -251,7 +253,7 @@ fun VisualEditorScreen(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (step != null) {
                         val start = ProgramEdit.startOf(steps, selected)
-                        Text("Step ${selected + 1} of ${steps.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.step_of, selected + 1, steps.size), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("${formatClock(start)} – ${formatClock(start + step.durationSeconds)}  (${formatClock(step.durationSeconds)})")
                         LevelRow(
                             label = "Speed",
@@ -268,8 +270,8 @@ fun VisualEditorScreen(
                             onPlus = { commit(ProgramEdit.setLevel(steps, selected, Lane.INCLINE, step.inclinePercent + 0.5, limits)) },
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { commit(ProgramEdit.split(steps, positionMillis / 1000)) }) { Text("Split at playhead") }
-                            OutlinedButton(onClick = { commit(ProgramEdit.delete(steps, selected)) }, enabled = steps.size > 1) { Text("Delete step") }
+                            Button(onClick = { commit(ProgramEdit.split(steps, positionMillis / 1000)) }) { Text(stringResource(R.string.workout_list_split_playhead)) }
+                            OutlinedButton(onClick = { commit(ProgramEdit.delete(steps, selected)) }, enabled = steps.size > 1) { Text(stringResource(R.string.workout_list_delete_step)) }
                         }
                     }
                     Text(
@@ -284,12 +286,12 @@ fun VisualEditorScreen(
 
         // Which line dragging edits.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Drag edits:", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.workout_list_drag_edits), style = MaterialTheme.typography.labelLarge)
             LaneChip("Speed", SpeedBlue, lane == Lane.SPEED) { lane = Lane.SPEED }
             LaneChip("Incline", InclineOrange, lane == Lane.INCLINE) { lane = Lane.INCLINE }
             Spacer(Modifier.weight(1f))
             // Zoom: long workouts with many short steps need a closer look. The view follows the playhead.
-            Text("Zoom", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.label_zoom), style = MaterialTheme.typography.labelLarge)
             SquareButton("−") { zoom = (zoom / 2).coerceAtLeast(1) }
             Text("${zoom}×", fontWeight = FontWeight.Bold, modifier = Modifier.width(40.dp))
             SquareButton("+") { zoom = (zoom * 2).coerceAtMost(16) }

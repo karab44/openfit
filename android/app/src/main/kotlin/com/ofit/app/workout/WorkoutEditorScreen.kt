@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +81,7 @@ fun WorkoutEditorScreen(
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Name") },
+            label = { Text(stringResource(R.string.profile_name)) },
             modifier = Modifier.fillMaxWidth().remoteTextField(),
             singleLine = true,
         )
@@ -130,7 +132,7 @@ fun WorkoutEditorScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(Icons.Filled.Add, contentDescription = null)
-            Text("Add a step")
+            Text(stringResource(R.string.workout_list_add_step))
         }
 
         Spacer(Modifier.height(8.dp))
@@ -158,7 +160,7 @@ fun WorkoutEditorScreen(
             enabled = validation is ProgramValidation.Valid,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Save workout")
+            Text(stringResource(R.string.workout_list_save_workout))
         }
     }
 }
@@ -194,13 +196,13 @@ private fun StepRow(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onMoveUp, enabled = canMoveUp) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up")
+                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.cd_move_up))
                 }
                 IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.cd_move_down))
                 }
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Remove step ${index + 1}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_remove_step, index + 1))
                 }
             }
 
@@ -222,7 +224,7 @@ private fun StepRow(
                         incline = it
                         it.toDoubleOrNull()?.let { value -> onChange(step.copy(inclinePercent = value)) }
                     },
-                    label = { Text("incline %") },
+                    label = { Text(stringResource(R.string.label_incline_percent)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f).remoteTextField(),
@@ -233,7 +235,7 @@ private fun StepRow(
                         duration = it
                         it.toIntOrNull()?.let { value -> onChange(step.copy(durationSeconds = value)) }
                     },
-                    label = { Text("seconds") },
+                    label = { Text(stringResource(R.string.label_seconds)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f).remoteTextField(),

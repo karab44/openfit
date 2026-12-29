@@ -1,6 +1,7 @@
 package com.ofit.app.workout
 
 import android.content.Context
+import com.ofit.app.R
 import kotlin.random.Random
 
 /**
@@ -45,5 +46,75 @@ data class WorldLook(val land: String, val time: String, val weather: String) {
         )
 
         fun label(list: List<Pair<String, String>>, key: String) = list.firstOrNull { it.first == key }?.second ?: key
+
+        /** Map trail key to string resource ID for localized trail name. */
+        fun landLabelRes(key: String): Int = when (key) {
+            "forest" -> R.string.trail_forest
+            "pine" -> R.string.trail_pine
+            "mountains" -> R.string.trail_mountains
+            "autumn" -> R.string.trail_autumn
+            "meadow" -> R.string.trail_meadow
+            "fields" -> R.string.trail_fields
+            "moor" -> R.string.trail_moor
+            "desert" -> R.string.trail_desert
+            "coast" -> R.string.trail_coast
+            "town" -> R.string.trail_town
+            "tuscany" -> R.string.trail_tuscany
+            "tropics" -> R.string.trail_tropics
+            else -> R.string.trail_forest
+        }
+
+        /** Map time key to string resource ID for localized time label. */
+        fun timeLabelRes(key: String): Int = when (key) {
+            "morning" -> R.string.time_morning
+            "day" -> R.string.time_day
+            "sunset" -> R.string.time_sunset
+            "night" -> R.string.time_night
+            else -> R.string.time_day
+        }
+
+        /** Map weather key to string resource ID for localized weather label. */
+        fun weatherLabelRes(key: String): Int = when (key) {
+            "clear" -> R.string.weather_clear
+            "overcast" -> R.string.weather_overcast
+            "fog" -> R.string.weather_fog
+            "rain" -> R.string.weather_rain
+            "snow" -> R.string.weather_snow
+            else -> R.string.weather_clear
+        }
+
+        /** Map trail key to string resource ID for localized trail blurb. */
+        fun blurbLabelRes(key: String): Int = when (key) {
+            "forest" -> R.string.trail_blurb_forest
+            "pine" -> R.string.trail_blurb_pine
+            "mountains" -> R.string.trail_blurb_mountains
+            "autumn" -> R.string.trail_blurb_autumn
+            "meadow" -> R.string.trail_blurb_meadow
+            "fields" -> R.string.trail_blurb_fields
+            "moor" -> R.string.trail_blurb_moor
+            "desert" -> R.string.trail_blurb_desert
+            "coast" -> R.string.trail_blurb_coast
+            "town" -> R.string.trail_blurb_town
+            "tuscany" -> R.string.trail_blurb_tuscany
+            "tropics" -> R.string.trail_blurb_tropics
+            else -> R.string.trail_blurb_forest
+        }
+
+        /** Map running effort to string resource ID for localized label. */
+        fun trailEffortLabelRes(effort: com.ofit.protocol.TrailProgram.Effort): Int = when (effort) {
+            com.ofit.protocol.TrailProgram.Effort.WALK -> R.string.trail_effort_walk
+            com.ofit.protocol.TrailProgram.Effort.BRISK -> R.string.trail_effort_brisk
+            com.ofit.protocol.TrailProgram.Effort.JOG -> R.string.trail_effort_jog
+            com.ofit.protocol.TrailProgram.Effort.RUN -> R.string.trail_effort_run
+            com.ofit.protocol.TrailProgram.Effort.FAST -> R.string.trail_effort_fast
+        }
+
+        /** Map cycling effort to string resource ID for localized label. */
+        fun rideEffortLabelRes(effort: com.ofit.protocol.RideTrailProgram.Effort): Int = when (effort) {
+            com.ofit.protocol.RideTrailProgram.Effort.EASY -> R.string.ride_effort_easy
+            com.ofit.protocol.RideTrailProgram.Effort.STEADY -> R.string.ride_effort_steady
+            com.ofit.protocol.RideTrailProgram.Effort.TEMPO -> R.string.ride_effort_tempo
+            com.ofit.protocol.RideTrailProgram.Effort.HARD -> R.string.ride_effort_hard
+        }
     }
 }

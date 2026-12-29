@@ -1,4 +1,6 @@
 package com.ofit.app.library
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.BorderStroke
@@ -129,27 +131,27 @@ fun LibraryScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search the community") },
+                placeholder = { Text(stringResource(R.string.browse_search_community)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.width(320.dp).remoteTextField(),
             )
             CommunityFilter.entries.forEach { option ->
-                FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(option.label) })
+                FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(com.ofit.app.workout.communityFilterLabelRes(option.label))) })
             }
             Spacer(Modifier.weight(1f))
-            Text("Sort", style = MaterialTheme.typography.labelLarge)
-            FilterChip(selected = !top, onClick = { top = false }, label = { Text("Newest") })
-            FilterChip(selected = top, onClick = { top = true }, label = { Text("Top rated") })
+            Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
+            FilterChip(selected = !top, onClick = { top = false }, label = { Text(stringResource(R.string.workout_list_newest)) })
+            FilterChip(selected = top, onClick = { top = true }, label = { Text(stringResource(R.string.workout_list_top_rated)) })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             com.ofit.app.workout.LEVEL_FILTERS.forEach { option ->
-                FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(option) })
+                FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(stringResource(com.ofit.app.workout.levelFilterLabelRes(option))) })
             }
             Spacer(Modifier.width(14.dp))
             com.ofit.app.workout.KIND_FILTERS.forEach { option ->
-                FilterChip(selected = kindFilter == option, onClick = { kindFilter = option }, label = { Text(option) })
+                FilterChip(selected = kindFilter == option, onClick = { kindFilter = option }, label = { Text(stringResource(com.ofit.app.workout.kindFilterLabelRes(option))) })
             }
         }
 
@@ -163,7 +165,7 @@ fun LibraryScreen(
             )
         }
         if (entries.isNotEmpty() && shown.isEmpty()) {
-            Text("No community workouts match.", color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.browse_no_community_match), color = Color(0x99FFFFFF))
         }
 
         LazyVerticalGrid(
@@ -202,10 +204,10 @@ private fun CommunityGridCard(
     if (reporting) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { reporting = false },
-            title = { Text("Report ${entry.name}") },
+            title = { Text(stringResource(R.string.library_report, entry.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("What's wrong with it? A video that has gone bad is hidden at once; otherwise it is hidden when a few people report it.", color = Color(0xB3FFFFFF))
+                    Text(stringResource(R.string.series_report_reason), color = Color(0xB3FFFFFF))
                     REPORT_REASONS.forEach { (id, label) ->
                         Text(
                             label,
@@ -225,9 +227,9 @@ private fun CommunityGridCard(
                 Row {
                     // The owner: take it out at once, no reports needed.
                     if (onRemove != null) {
-                        androidx.compose.material3.TextButton(onClick = { reporting = false; onRemove() }) { Text("Remove it now (owner)") }
+                        androidx.compose.material3.TextButton(onClick = { reporting = false; onRemove() }) { Text(stringResource(R.string.owner_token_remove_now)) }
                     }
-                    androidx.compose.material3.TextButton(onClick = { reporting = false }) { Text("Cancel") }
+                    androidx.compose.material3.TextButton(onClick = { reporting = false }) { Text(stringResource(R.string.action_cancel)) }
                 }
             },
         )
@@ -246,7 +248,7 @@ private fun CommunityGridCard(
             // Report (moderation): a small flag in the corner.
             Icon(
                 Icons.Filled.Flag,
-                contentDescription = "Report ${entry.name}",
+                contentDescription = stringResource(R.string.cd_report, entry.name),
                 tint = Color.White,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -299,13 +301,13 @@ private fun CommunityGridCard(
                 }
                 if (isSaved) {
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Filled.Check, contentDescription = "In your workouts", tint = Color(0xFF4ADE80), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.cd_in_your_workouts), tint = Color(0xFF4ADE80), modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 for (star in 1..5) {
                     Icon(
                         if (star <= Math.round(entry.rating).toInt() && entry.ratings > 0) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = "Rate $star of 5",
+                        contentDescription = stringResource(R.string.cd_rate_star, star),
                         tint = Color(0xFFFFC857),
                         modifier = Modifier
                             .size(32.dp)

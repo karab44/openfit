@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import android.content.Context
@@ -148,7 +150,7 @@ fun SeriesScreen(
         val show = open
         when {
             creating -> {
-                com.ofit.app.ui.ScreenHeader("New series", "From your saved workouts", onBack = { creating = false })
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.new_series), stringResource(R.string.new_series_subtitle), onBack = { creating = false })
                 SeriesCreator(saved) { made ->
                     SeriesStore.save(context, made)
                     reload()
@@ -157,7 +159,7 @@ fun SeriesScreen(
                 }
             }
             show != null -> {
-                com.ofit.app.ui.ScreenHeader("Series", show.name, onBack = { open = null })
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.series), show.name, onBack = { open = null })
                 val isKept = kept.any { it.id == show.id }
                 SeriesDetail(show, history, onStart) {
                     SeriesActions(show, isKept, scope) { changed ->
@@ -168,7 +170,7 @@ fun SeriesScreen(
                 }
             }
             else -> {
-                com.ofit.app.ui.ScreenHeader("Series", "Video workouts to do in any order", onBack = onBack)
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.series_header), stringResource(R.string.series_header_subtitle), onBack = onBack)
                 SeriesMenu(
                     builtIn = Series.BUILT_IN,
                     kept = kept,
@@ -229,17 +231,17 @@ private fun SeriesMenu(
             modifier = Modifier.weight(1f).remoteTextField(),
             singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-            placeholder = { Text("Search series, countries and places") },
+            placeholder = { Text(stringResource(R.string.series_search)) },
             shape = RoundedCornerShape(20.dp),
         )
         SquareAction(Icons.Filled.Add, "New series", filled = true, onClick = onNew)
     }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(KIND_CHOICES) { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k?.label ?: "All types") }) }
+        items(KIND_CHOICES) { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(if (k != null) seriesKindLabelRes(k) else R.string.all_types)) }) }
         item { Spacer(Modifier.width(14.dp)) }
-        items(LEVEL_CHOICES) { l -> FilterChip(selected = level == l, onClick = { level = l }, label = { Text(l?.label ?: "Any level") }) }
+        items(LEVEL_CHOICES) { l -> FilterChip(selected = level == l, onClick = { level = l }, label = { Text(stringResource(if (l != null) seriesLevelLabelRes(l) else R.string.any_level)) }) }
         item { Spacer(Modifier.width(14.dp)) }
-        items(SOURCE_CHOICES) { s -> FilterChip(selected = source == s, onClick = { source = s }, label = { Text(s?.label ?: "Everywhere") }) }
+        items(SOURCE_CHOICES) { s -> FilterChip(selected = source == s, onClick = { source = s }, label = { Text(stringResource(if (s != null) seriesSourceLabelRes(s) else R.string.everywhere)) }) }
     }
 
     LazyVerticalGrid(
@@ -251,7 +253,7 @@ private fun SeriesMenu(
     ) {
         if (tiles.isEmpty()) {
             item(span = { GridItemSpan(3) }) {
-                Text("No series match. Try fewer words or another filter.", color = Color(0x99FFFFFF), modifier = Modifier.padding(top = 24.dp))
+                Text(stringResource(R.string.series_no_series), color = Color(0x99FFFFFF), modifier = Modifier.padding(top = 24.dp))
             }
         }
         items(tiles, key = { it.key }) { tile ->
@@ -273,11 +275,11 @@ private fun SeriesCard(show: Series.Show, done: Int, onOpen: () -> Unit) {
     SeriesTile(
         videoId = videoOf(context, cover),
         steps = cover.program.steps,
-        badge = "${show.size} WORKOUTS",
-        corner = if (show.source == Series.Source.BUILT_IN) null else show.source.label.uppercase(),
-        status = if (done == 0) "Not started" else if (done == show.size) "All done" else "$done of ${show.size} done",
+        badge = stringResource(R.string.series_badge_workouts, show.size),
+        corner = if (show.source == Series.Source.BUILT_IN) null else stringResource(seriesSourceLabelRes(show.source)).uppercase(),
+        status = if (done == 0) stringResource(R.string.series_status_not_started) else if (done == show.size) stringResource(R.string.series_status_all_done) else stringResource(R.string.series_status_done, done, show.size),
         title = show.name,
-        line = listOfNotNull(show.kind.label, show.level.label, show.country).joinToString(" · "),
+        line = listOfNotNull(stringResource(seriesKindLabelRes(show.kind)), stringResource(seriesLevelLabelRes(show.level)), show.country).joinToString(" · "),
         detail = show.detail,
         onClick = onOpen,
     )
@@ -288,11 +290,11 @@ private fun RemoteCard(entry: SeriesEntry, onOpen: () -> Unit) {
     SeriesTile(
         videoId = entry.videoId,
         steps = emptyList(),
-        badge = "${entry.workouts} WORKOUTS",
-        corner = "COMMUNITY",
-        status = "${entry.minutes / 60} h ${entry.minutes % 60} min in all",
+        badge = stringResource(R.string.series_badge_workouts, entry.workouts),
+        corner = stringResource(R.string.series_corner_community),
+        status = stringResource(R.string.series_time_total, entry.minutes / 60, entry.minutes % 60),
         title = entry.name,
-        line = listOfNotNull(entry.kind.label, entry.level.label, entry.country).joinToString(" · "),
+        line = listOfNotNull(stringResource(seriesKindLabelRes(entry.kind)), stringResource(seriesLevelLabelRes(entry.level)), entry.country).joinToString(" · "),
         detail = entry.detail,
         onClick = onOpen,
     )
@@ -407,15 +409,15 @@ private fun SeriesActions(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete \"${show.name}\"?") },
+            title = { Text(stringResource(R.string.profile_delete_confirm, show.name)) },
             text = {
                 Text(
                     "It is taken off this tablet. Your History keeps the workouts you did." +
                         if (show.communityId != null) " The shared copy stays in the community library." else "",
                 )
             },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; SeriesStore.remove(context, show); onChanged(null) }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; SeriesStore.remove(context, show); onChanged(null) }) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (reporting) {
@@ -425,7 +427,7 @@ private fun SeriesActions(
         )
         AlertDialog(
             onDismissRequest = { reporting = false },
-            title = { Text("Report this series") },
+            title = { Text(stringResource(R.string.series_report)) },
             text = {
                 Column {
                     reasons.forEach { (code, label) ->
@@ -449,7 +451,7 @@ private fun SeriesActions(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { reporting = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { reporting = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -478,13 +480,13 @@ private fun SeriesDetail(
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)), hiRes = true)
             Text(show.name, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(
-                listOfNotNull(show.kind.label, show.level.label, show.country, show.source.takeIf { it != Series.Source.BUILT_IN }?.label).joinToString(" · "),
+                listOfNotNull(stringResource(seriesKindLabelRes(show.kind)), stringResource(seriesLevelLabelRes(show.level)), show.country, show.source.takeIf { it != Series.Source.BUILT_IN }?.let { stringResource(seriesSourceLabelRes(it)) }).joinToString(" · "),
                 color = accent,
             )
             if (show.detail.isNotBlank()) Text(show.detail, color = Color(0xCCFFFFFF))
-            Text("${show.size} workouts · about ${show.totalMinutes / 60} h ${show.totalMinutes % 60} min in all", color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.workouts_about_format, show.size, show.totalMinutes / 60, show.totalMinutes % 60), color = Color(0x99FFFFFF))
             Text(
-                if (done.size == show.size) "All ${show.size} done. Well done!" else "${done.size} of ${show.size} done",
+                if (done.size == show.size) stringResource(R.string.series_all_done_well, show.size) else stringResource(R.string.series_status_done, done.size, show.size),
                 style = MaterialTheme.typography.titleMedium,
                 color = accent,
             )
@@ -502,16 +504,16 @@ private fun SeriesDetail(
                         Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(accent).clickable { onStart(next) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Start ${next.number}. ${next.title}", tint = Color.Black, modifier = Modifier.size(40.dp))
+                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.cd_start_session, next.number, next.title), tint = Color.Black, modifier = Modifier.size(40.dp))
                     }
                     Column {
-                        Text(if (done.isEmpty()) "START WITH" else "UP NEXT", fontSize = 12.sp, color = Color(0x99FFFFFF), fontWeight = FontWeight.Bold)
+                        Text(stringResource(if (done.isEmpty()) R.string.start_with else R.string.up_next), fontSize = 12.sp, color = Color(0x99FFFFFF), fontWeight = FontWeight.Bold)
                         Text("${next.number}. ${next.title}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("${next.kind} · ${next.program.totalDurationSeconds / 60} min", color = Color(0xCCFFFFFF))
+                        Text(stringResource(R.string.series_kind_and_time, next.kind, next.program.totalDurationSeconds / 60), color = Color(0xCCFFFFFF))
                     }
                 }
             }
-            Text("Or tap any workout in the list: they can be done in any order.", color = Color(0x99FFFFFF), fontSize = 14.sp)
+            Text(stringResource(R.string.series_any_order), color = Color(0x99FFFFFF), fontSize = 14.sp)
             actions()
         }
 
@@ -549,7 +551,7 @@ private fun EpisodeCard(workout: Series.Workout, videoId: String?, finished: Boo
                 Modifier.padding(10.dp).size(40.dp).clip(CircleShape).background(if (finished) accent else Color(0xCC000000)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (finished) Icon(Icons.Filled.Check, contentDescription = "Done", tint = Color.Black, modifier = Modifier.size(24.dp))
+                if (finished) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.hud_done), tint = Color.Black, modifier = Modifier.size(24.dp))
                 else Text("${workout.number}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             Text(
@@ -557,12 +559,12 @@ private fun EpisodeCard(workout: Series.Workout, videoId: String?, finished: Boo
                 color = Color.White, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
             )
-            if (isNext) Pill("UP NEXT", accent, Color.Black, Modifier.align(Alignment.TopEnd).padding(10.dp))
+            if (isNext) Pill(stringResource(R.string.up_next), accent, Color.Black, Modifier.align(Alignment.TopEnd).padding(10.dp))
         }
         Text("${workout.number}. ${workout.title}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (workout.note.isNotBlank()) Text(workout.note, color = Color(0xCCFFFFFF), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(workout.kind + if (finished) " · done" else "", color = if (finished) accent else Color(0x99FFFFFF), fontSize = 13.sp)
+        Text(stringResource(seriesKindStringRes(workout.kind)) + if (finished) stringResource(R.string.series_done_suffix) else "", color = if (finished) accent else Color(0x99FFFFFF), fontSize = 13.sp)
         Spacer(Modifier.height(2.dp))
     }
 }
@@ -588,20 +590,20 @@ private fun SeriesCreator(saved: List<SavedWorkout>, onSave: (Series.Show) -> Un
             Modifier.width(560.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            OutlinedTextField(name, { name = it.take(80) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth().remoteTextField())
-            OutlinedTextField(detail, { detail = it.take(500) }, label = { Text("What it is (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth().remoteTextField())
-            OutlinedTextField(country, { country = it.take(60) }, label = { Text("Country (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth().remoteTextField())
-            Text("Type", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.profile_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth().remoteTextField())
+            OutlinedTextField(detail, { detail = it.take(500) }, label = { Text(stringResource(R.string.misc_what_it_is)) }, minLines = 2, modifier = Modifier.fillMaxWidth().remoteTextField())
+            OutlinedTextField(country, { country = it.take(60) }, label = { Text(stringResource(R.string.profile_country)) }, singleLine = true, modifier = Modifier.fillMaxWidth().remoteTextField())
+            Text(stringResource(R.string.coach_designer_type), style = MaterialTheme.typography.titleMedium)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(Series.Kind.entries) { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) }) }
+                items(Series.Kind.entries) { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(seriesKindLabelRes(k))) }) }
             }
-            Text("Level", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.coach_designer_level), style = MaterialTheme.typography.titleMedium)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(Series.Level.entries) { l -> FilterChip(selected = level == l, onClick = { level = l }, label = { Text(l.label) }) }
+                items(Series.Level.entries) { l -> FilterChip(selected = level == l, onClick = { level = l }, label = { Text(stringResource(seriesLevelLabelRes(l))) }) }
             }
             Text(
-                if (picked.isEmpty()) "Tap workouts on the right to add them, in order."
-                else "${picked.size} workouts. Tap one again to take it out.",
+                if (picked.isEmpty()) stringResource(R.string.tap_workouts_right)
+                else stringResource(R.string.picked_workouts_format, picked.size),
                 color = Color(0xCCFFFFFF),
             )
             val ready = name.isNotBlank() && picked.isNotEmpty() && picked.size <= com.ofit.protocol.SeriesCodec.MAX_WORKOUTS
@@ -619,12 +621,12 @@ private fun SeriesCreator(saved: List<SavedWorkout>, onSave: (Series.Show) -> Un
                     }
                     onSave(Series.build(SeriesStore.newId(), name.trim(), detail.trim(), kind, level, country.trim().ifEmpty { null }, items, Series.Source.MINE))
                 }
-                Text("Saved on this tablet. You can share it from its page.", color = Color(0x99FFFFFF), fontSize = 14.sp)
+                Text(stringResource(R.string.misc_saved_on_tablet), color = Color(0x99FFFFFF), fontSize = 14.sp)
             }
         }
 
         if (saved.isEmpty()) {
-            Text("No saved workouts yet. Save some under Workouts, then make a series of them.", color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.series_no_saved), color = Color(0x99FFFFFF))
         } else {
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(saved, key = { it.id }) { w ->
@@ -644,14 +646,14 @@ private fun SeriesCreator(saved: List<SavedWorkout>, onSave: (Series.Show) -> Un
                         }
                         Column(Modifier.weight(1f)) {
                             Text(w.program.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${w.program.totalDurationSeconds / 60} min · ${WorkoutRating.of(w.program).label}", color = Color(0xCCFFFFFF), fontSize = 14.sp)
+                            Text(stringResource(R.string.workout_rating_format, w.program.totalDurationSeconds / 60, WorkoutRating.of(w.program).label), color = Color(0xCCFFFFFF), fontSize = 14.sp)
                         }
                         Box(
                             Modifier.size(40.dp).clip(CircleShape).background(if (order >= 0) accent else Color(0x33FFFFFF)),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (order >= 0) Text("${order + 1}", color = Color.Black, fontWeight = FontWeight.Bold)
-                            else Icon(Icons.Filled.Add, contentDescription = "Add", tint = Color.White)
+                            else Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.workout_list_add_step), tint = Color.White)
                         }
                     }
                 }

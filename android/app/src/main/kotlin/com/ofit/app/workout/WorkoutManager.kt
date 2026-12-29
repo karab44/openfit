@@ -1,6 +1,7 @@
 package com.ofit.app.workout
 
 import android.content.Context
+import com.ofit.app.R
 import com.ofit.app.data.SavedWorkout
 import com.ofit.app.data.WorkoutRepository
 import com.ofit.protocol.LimitCheck
@@ -290,7 +291,7 @@ class WorkoutManager(
             _preview.value = enabled
             onMessage(
                 if (enabled) {
-                    "No treadmill: the workout runs on screen only, and nothing is sent to a machine."
+                    appContext.getString(R.string.no_treadmill_notification)
                 } else {
                     null
                 },

@@ -1,4 +1,6 @@
 package com.ofit.app.settings
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import kotlinx.coroutines.launch
@@ -46,6 +48,7 @@ import com.ofit.app.ui.MenuButton
  */
 @Composable
 fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val hasKey by secrets.hasGeminiKey.collectAsStateWithLifecycle()
     val hasYouTube by secrets.hasYouTubeKey.collectAsStateWithLifecycle()
     val useServer by secrets.useServer.collectAsStateWithLifecycle()
@@ -53,7 +56,7 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
     var youtubeError by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    var checkResult by remember { mutableStateOf<String?>(null) }
+    var checkResult by remember { mutableStateOf<Pair<Int, List<Any>>?>(null) }
     val checkScope = androidx.compose.runtime.rememberCoroutineScope()
     val uri = LocalUriHandler.current
 
@@ -66,22 +69,19 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        com.ofit.app.ui.ScreenHeader("Keys & services", "Your own keys, and whether OpenFit's server is used", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_keys_services), stringResource(R.string.screen_keys_services_sub), onBack = onBack)
 
         // OpenFit needs no server: off, the tablet does everything with the keys below and reads the
         // community library straight from the project's public repository (user 2026-11-24).
         Card(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Use the OpenFit server", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ai_key_use_server), style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (useServer) {
-                            "On: video search, video-to-workout and the coach's facts go through OpenFit's server, " +
-                                "with or without your own key. Sharing and rating workouts need it."
+                            stringResource(R.string.ai_key_server_on_desc)
                         } else {
-                            "Off: no server is used. Search, video-to-workout and the coach's facts run on this tablet " +
-                                "with your own keys below; the community library is read straight from the project's " +
-                                "public repository. Sharing and rating are not available."
+                            stringResource(R.string.ai_key_server_off_desc)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xCCFFFFFF),
@@ -95,9 +95,9 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                 var draft by remember(serverUrl) { mutableStateOf(serverUrl) }
                 var bad by remember { mutableStateOf(false) }
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Server address", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ai_key_server_address), fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Running your own copy of OpenFit's server? Put its address here. HTTPS, or HTTP on your home network.",
+                        stringResource(R.string.ai_key_server_address_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xB3FFFFFF),
                     )
@@ -107,13 +107,13 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                             onValueChange = { draft = it; bad = false },
                             singleLine = true,
                             isError = bad,
-                            supportingText = if (bad) { { Text("That address cannot be used.") } } else null,
+                            supportingText = if (bad) { { Text(stringResource(R.string.ai_key_server_invalid)) } } else null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                             modifier = Modifier.weight(1f).remoteTextField(),
                         )
-                        Button(onClick = { bad = !secrets.setServerUrl(draft) }, enabled = draft.trim() != serverUrl) { Text("Save") }
+                        Button(onClick = { bad = !secrets.setServerUrl(draft) }, enabled = draft.trim() != serverUrl) { Text(stringResource(R.string.action_save)) }
                         if (serverUrl != com.ofit.protocol.ServerUrl.DEFAULT) {
-                            TextButton(onClick = { secrets.setServerUrl(null) }) { Text("Use OpenFit's") }
+                            TextButton(onClick = { secrets.setServerUrl(null) }) { Text(stringResource(R.string.ai_key_use_openfit)) }
                         }
                     }
                 }
@@ -122,16 +122,13 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
 
         Card(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Turn videos into workouts on your own Google account", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ai_key_turn_videos), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "OpenFit uses Google's Gemini to watch a YouTube video and work out the speed and incline. " +
-                        "Reading a new video needs your own key, on your own account: Google's free tier covers normal use. " +
-                        "Workouts, facts and landmarks others have already made are free without a key.",
+                    stringResource(R.string.ai_key_gemini_desc),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Your key stays encrypted on this tablet and is sent only with requests for new AI work " +
-                        "(a workout, or the coach's facts and landmarks). The server uses it for that request and never stores or logs it.",
+                    stringResource(R.string.ai_key_gemini_privacy),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xB3FFFFFF),
                 )
@@ -143,35 +140,34 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                 if (hasKey) {
                     val key = secrets.geminiKey()
                     Text(
-                        if (key != null) "Key saved: ${SecretStore.masked(key)}" else "A key is saved but could not be read; add it again.",
+                        if (key != null) stringResource(R.string.ai_key_saved, SecretStore.masked(key)) else stringResource(R.string.ai_key_not_readable),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { secrets.clearGeminiKey() }) { Text("Remove key") }
+                        OutlinedButton(onClick = { secrets.clearGeminiKey() }) { Text(stringResource(R.string.ai_key_remove)) }
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text("Replace it", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.ai_key_replace), style = MaterialTheme.typography.labelLarge)
                 }
-                Text("How to get a key (free, about a minute)", style = MaterialTheme.typography.titleMedium)
-                KeyStep("1", "Open Google AI Studio on this tablet or any computer:")
+                Text(stringResource(R.string.ai_key_how_to_get), style = MaterialTheme.typography.titleMedium)
+                KeyStep("1", stringResource(R.string.ai_key_step_1))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = { uri.openUri(AI_STUDIO_URL) }) { Text("Open Google AI Studio") }
+                    Button(onClick = { uri.openUri(AI_STUDIO_URL) }) { Text(stringResource(R.string.ai_key_open_studio)) }
                     Text("aistudio.google.com/app/apikey", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
-                KeyStep("2", "Sign in with your Google account and accept Google's terms if asked.")
-                KeyStep("3", "Tap \"Create API key\". If it asks for a project, pick the default one or create one.")
-                KeyStep("4", "Copy the key. It starts with AQ. (newer keys) or AIza (older keys).")
-                KeyStep("5", "Paste it below and tap Save key.")
+                KeyStep("2", stringResource(R.string.ai_key_step_2))
+                KeyStep("3", stringResource(R.string.ai_key_step_3))
+                KeyStep("4", stringResource(R.string.ai_key_step_4))
+                KeyStep("5", stringResource(R.string.ai_key_step_5))
                 Text(
-                    "Keep the key private, like a password. You can delete it any time in Google AI Studio, " +
-                        "and remove it here.",
+                    stringResource(R.string.ai_key_keep_private),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xB3FFFFFF),
                 )
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it.trim(); error = null },
-                    label = { Text("Gemini API key (starts with AQ. or AIza)") },
+                    label = { Text(stringResource(R.string.ai_key_gemini_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -186,38 +182,33 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                             input = ""
                             // Ask Google whether the key works, so a key Google refuses is caught now,
                             // not halfway through making a workout.
-                            checkResult = "Checking the key with Google…"
+                            checkResult = R.string.ai_key_checking to emptyList()
                             checkScope.launch { checkResult = checkGeminiKey(typed) }
                         } else {
-                            error = "That doesn't look like a Gemini key: it should start with AQ. or AIza."
+                            error = context.getString(R.string.ai_key_invalid_format)
                         }
                     },
                     enabled = input.isNotBlank(),
-                ) { Text("Save key") }
-                checkResult?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                ) { Text(stringResource(R.string.ai_key_save_key)) }
+                checkResult?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), style = MaterialTheme.typography.bodyMedium) }
             }
         }
 
         // YouTube, for search and video length without the server.
         Card(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("YouTube key (optional, for use without the server)", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Without the OpenFit server, searching for videos and reading a video's length use YouTube's API. " +
-                        "Your Gemini key works for this too once \"YouTube Data API v3\" is turned on for its Google Cloud " +
-                        "project; or add a separate YouTube key here.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Button(onClick = { uri.openUri(YOUTUBE_API_URL) }) { Text("Turn on YouTube Data API v3") }
+                Text(stringResource(R.string.youtube_key_description), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.youtube_key_details), style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { uri.openUri(YOUTUBE_API_URL) }) { Text(stringResource(R.string.youtube_key_title)) }
                 if (hasYouTube) {
                     val key = secrets.youtubeKey()
-                    Text(if (key != null) "Key saved: ${SecretStore.masked(key)}" else "A key is saved but could not be read; add it again.")
-                    OutlinedButton(onClick = { secrets.clearYouTubeKey() }) { Text("Remove YouTube key") }
+                    Text(if (key != null) stringResource(R.string.ai_key_saved, SecretStore.masked(key)) else stringResource(R.string.ai_key_not_readable))
+                    OutlinedButton(onClick = { secrets.clearYouTubeKey() }) { Text(stringResource(R.string.youtube_key_remove)) }
                 }
                 OutlinedTextField(
                     value = youtubeInput,
                     onValueChange = { youtubeInput = it.trim(); youtubeError = null },
-                    label = { Text("YouTube API key (starts with AIza)") },
+                    label = { Text(stringResource(R.string.youtube_key_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -228,10 +219,10 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                 Button(
                     onClick = {
                         if (secrets.setYouTubeKey(youtubeInput)) youtubeInput = ""
-                        else youtubeError = "That doesn't look like a Google API key: it should start with AIza and be 39 characters."
+                        else youtubeError = context.getString(R.string.youtube_key_error)
                     },
                     enabled = youtubeInput.isNotBlank(),
-                ) { Text("Save YouTube key") }
+                ) { Text(stringResource(R.string.youtube_key_save)) }
             }
         }
 
@@ -241,22 +232,21 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
         var ownerError by remember { mutableStateOf<String?>(null) }
         Card(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Owner token (project owner only)", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.owner_token_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "With the server's owner token, community workouts show \"Remove it now\" under their report flag. " +
-                        "Nobody else needs this.",
+                    stringResource(R.string.owner_token_desc),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (hasOwner) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Owner token saved.", fontWeight = FontWeight.SemiBold)
-                        OutlinedButton(onClick = { secrets.clearOwnerToken() }) { Text("Remove token") }
+                        Text(stringResource(R.string.owner_token_saved), fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(onClick = { secrets.clearOwnerToken() }) { Text(stringResource(R.string.owner_token_remove)) }
                     }
                 } else {
                     OutlinedTextField(
                         value = ownerInput,
                         onValueChange = { ownerInput = it.trim(); ownerError = null },
-                        label = { Text("Owner token") },
+                        label = { Text(stringResource(R.string.owner_token_label)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -267,10 +257,10 @@ fun AiKeyScreen(secrets: SecretStore, onBack: () -> Unit) {
                     Button(
                         onClick = {
                             if (secrets.setOwnerToken(ownerInput)) ownerInput = ""
-                            else ownerError = "That doesn't look like the owner token."
+                            else ownerError = context.getString(R.string.owner_token_error)
                         },
                         enabled = ownerInput.isNotBlank(),
-                    ) { Text("Save token") }
+                    ) { Text(stringResource(R.string.owner_token_save)) }
                 }
             }
         }
@@ -300,7 +290,7 @@ private fun KeyStep(number: String, text: String) {
  * Ask Google whether a Gemini key works (lists one model; nothing is charged). Returns a line for
  * the runner: it works, or why not.
  */
-private suspend fun checkGeminiKey(key: String): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+private suspend fun checkGeminiKey(key: String): Pair<Int, List<Any>> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
     runCatching {
         val c = java.net.URL("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1").openConnection() as java.net.HttpURLConnection
         c.setRequestProperty("x-goog-api-key", key.trim())
@@ -309,11 +299,10 @@ private suspend fun checkGeminiKey(key: String): String = kotlinx.coroutines.wit
         val code = c.responseCode
         c.disconnect()
         when (code) {
-            200 -> "Key saved, and Google accepts it."
-            400, 401, 403 -> "Key saved, but Google refused it (HTTP $code). Some new AQ. keys are not accepted yet: " +
-                "if this stays, create another key in Google AI Studio, or use the OpenFit server."
-            429 -> "Key saved. Google says it is over its limit for now; it should work later."
-            else -> "Key saved. Google answered HTTP $code; try making a workout to see if it works."
+            200 -> R.string.ai_key_check_ok to emptyList()
+            400, 401, 403 -> R.string.ai_key_check_refused to listOf(code)
+            429 -> R.string.ai_key_check_limit to emptyList()
+            else -> R.string.ai_key_check_result to listOf(code)
         }
-    }.getOrElse { "Key saved. It could not be checked (no connection?)." }
+    }.getOrElse { R.string.ai_key_check_no_connection to emptyList() }
 }

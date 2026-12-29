@@ -1,4 +1,6 @@
 package com.ofit.app.history
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,14 +59,14 @@ fun AchievementsCard(entries: List<HistoryEntry>, bestWeekStreak: Int, units: Un
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("This month's challenge", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.history_this_month_challenge), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "${units.distanceValueText(challenge.doneMeters)} of ${units.distanceValueText(challenge.goalMeters)} ${units.distanceUnitLong}" +
                         if (challenge.complete) " · done!" else " · ${challenge.daysLeft} days left",
                     color = Color(0xCCFFFFFF),
                 )
             }
-            Text("$earned of ${badges.size} badges", color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.badges_earned, earned, badges.size), color = Color(0x99FFFFFF))
         }
         LinearProgressIndicator(
             progress = { challenge.progress },

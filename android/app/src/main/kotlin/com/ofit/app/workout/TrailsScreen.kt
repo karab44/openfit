@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -80,22 +82,30 @@ fun TrailsScreen(
 
     // The option groups, shared by both layouts; [tile] is the square size.
     val options: @Composable (Dp) -> Unit = { tile ->
-        Group("HOW LONG") {
-            listOf(20, 30, 45, 60).forEach { m -> Square("$m", "min", m == minutes, tile) { minutes = m } }
+        Group(stringResource(R.string.group_how_long)) {
+            listOf(20, 30, 45, 60).forEach { m -> Square("$m", stringResource(R.string.min_abbrev), m == minutes, tile) { minutes = m } }
         }
-        Group("HOW HARD") {
+        Group(stringResource(R.string.group_how_hard)) {
             TrailProgram.Effort.entries.forEach { e ->
-                Square(e.label, "%.1f %s".format(units.speedFromKph(e.kph), units.speedUnit), e == effort, tile) { effortName = e.name }
+                Square(stringResource(WorldLook.trailEffortLabelRes(e)), "%.1f %s".format(units.speedFromKph(e.kph), units.speedUnit), e == effort, tile) { effortName = e.name }
             }
         }
-        Group("TIME OF DAY") {
-            (listOf(WorldLook.SURPRISE to "Surprise") + WorldLook.TIMES).forEach { (k, label) ->
-                Square(label, if (k == WorldLook.SURPRISE) "any" else "", look.time == k, tile) { setLook(look.copy(time = k)) }
+        Group(stringResource(R.string.group_time_of_day)) {
+            (listOf(WorldLook.SURPRISE) + WorldLook.TIMES.map { it.first }).forEach { k ->
+                Square(
+                    if (k == WorldLook.SURPRISE) stringResource(R.string.surprise) else stringResource(WorldLook.timeLabelRes(k)),
+                    if (k == WorldLook.SURPRISE) stringResource(R.string.any) else "",
+                    look.time == k, tile,
+                ) { setLook(look.copy(time = k)) }
             }
         }
-        Group("WEATHER") {
-            (listOf(WorldLook.SURPRISE to "Surprise") + WorldLook.WEATHERS).forEach { (k, label) ->
-                Square(label, if (k == WorldLook.SURPRISE) "any" else "", look.weather == k, tile) { setLook(look.copy(weather = k)) }
+        Group(stringResource(R.string.group_weather)) {
+            (listOf(WorldLook.SURPRISE) + WorldLook.WEATHERS.map { it.first }).forEach { k ->
+                Square(
+                    if (k == WorldLook.SURPRISE) stringResource(R.string.surprise) else stringResource(WorldLook.weatherLabelRes(k)),
+                    if (k == WorldLook.SURPRISE) stringResource(R.string.any) else "",
+                    look.weather == k, tile,
+                ) { setLook(look.copy(weather = k)) }
             }
         }
     }
@@ -109,7 +119,7 @@ fun TrailsScreen(
         val wide = maxWidth >= 840.dp
         if (wide) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                com.ofit.app.ui.ScreenHeader("Virtual routes", "Run through a 3D landscape, no video needed", onBack = onBack) { onRide?.let { RunRideSwitch(false, {}, it) } }
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.virtual_routes), stringResource(R.string.virtual_routes_subtitle_run), onBack = onBack) { onRide?.let { RunRideSwitch(false, {}, it) } }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     // The landscapes: four to a row, as many rows as fit.
                     Column(Modifier.weight(1.6f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -128,7 +138,7 @@ fun TrailsScreen(
             }
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                com.ofit.app.ui.ScreenHeader("Virtual routes", "Run through a 3D landscape, no video needed", onBack = onBack) { onRide?.let { RunRideSwitch(false, {}, it) } }
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.virtual_routes), stringResource(R.string.virtual_routes_subtitle_run), onBack = onBack) { onRide?.let { RunRideSwitch(false, {}, it) } }
                 TrailProgram.TRAILS.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         row.forEach { t -> TrailCard(t, selected = t.key == key, onClick = { key = t.key }, modifier = Modifier.weight(1f)) }
@@ -171,13 +181,14 @@ private fun GoBar(
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xF00D0D0D), 0.6f to Color(0x990D0D0D), 1f to Color(0x000D0D0D))))
         Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(program.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-                Text(trail.blurb, color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1)
+                Text("${stringResource(WorldLook.landLabelRes(trail.key))} · ${program.totalDurationSeconds / 60} ${stringResource(R.string.min_abbrev)}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+                Text(stringResource(WorldLook.blurbLabelRes(trail.key)), color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1)
                 Text(
-                    "%.1f %s · hills up to %s %% · warm-up and easy finish".format(
+                    stringResource(
+                        R.string.trail_summary_format,
                         units.distanceFromMeters(meters), units.distanceUnit,
                         "%.1f".format(program.steps.maxOf { it.inclinePercent }).removeSuffix(".0"),
-                    ) + if (program.steps.any { it.speedKph > limits.effectiveMaxSpeedKph || it.inclinePercent > limits.effectiveMaxInclinePercent }) " · capped to your treadmill's limits" else "",
+                    ) + if (program.steps.any { it.speedKph > limits.effectiveMaxSpeedKph || it.inclinePercent > limits.effectiveMaxInclinePercent }) stringResource(R.string.capped_to_limits) else "",
                     color = Color(0xAAFFFFFF), fontSize = 13.sp, maxLines = 1,
                 )
             }
@@ -187,8 +198,8 @@ private fun GoBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = "Open the trail", tint = Color(0xFF0D0D0D), modifier = Modifier.size(34.dp))
-                    Text("Go", fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
+                    Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.open_the_trail), tint = Color(0xFF0D0D0D), modifier = Modifier.size(34.dp))
+                    Text(stringResource(R.string.action_go), fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
                 }
             }
         }
@@ -239,8 +250,8 @@ internal fun TrailCard(trail: TrailProgram.Trail, selected: Boolean, onClick: ()
         if (picture != null) Image(picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color(0x00000000), 1f to Color(0xD9000000))))
         Column(Modifier.align(Alignment.BottomStart).padding(if (compact) 10.dp else 14.dp)) {
-            Text(trail.name, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-            if (!compact) Text(trail.blurb, fontSize = 13.sp, color = Color(0xDDFFFFFF), maxLines = 2)
+            Text(stringResource(WorldLook.landLabelRes(trail.key)), fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+            if (!compact) Text(stringResource(WorldLook.blurbLabelRes(trail.key)), fontSize = 13.sp, color = Color(0xDDFFFFFF), maxLines = 2)
         }
     }
 }

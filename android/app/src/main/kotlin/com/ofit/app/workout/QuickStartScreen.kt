@@ -50,6 +50,8 @@ import com.ofit.protocol.SafetyLimits
 import com.ofit.protocol.UnitSystem
 import com.ofit.protocol.WorkoutProgram
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /** Pick a speed, incline and goal and go (BACKLOG lane 7, P3). */
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,7 +88,7 @@ fun QuickStartScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        com.ofit.app.ui.ScreenHeader("Quick start", "Pick a pace and go", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.quick_start_header), stringResource(R.string.quick_start_subtitle), onBack = onBack)
 
         // One-tap presets: picture tiles that set speed and incline.
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,8 +137,18 @@ fun QuickStartScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("YOUR WORKOUT", style = MaterialTheme.typography.labelLarge, color = accent, letterSpacing = 2.sp)
-                    Text(program.name, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.label_your_workout), style = MaterialTheme.typography.labelLarge, color = accent, letterSpacing = 2.sp)
+                    val currentGoal = goal
+                    Text(
+                        when (currentGoal) {
+                            is QuickStart.Goal.Open -> stringResource(R.string.quick_start_name_open)
+                            is QuickStart.Goal.Time -> stringResource(R.string.quick_start_name_time, currentGoal.minutes)
+                            is QuickStart.Goal.Distance -> stringResource(R.string.quick_start_name_distance, currentGoal.meters / 1000.0)
+                        },
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         BigFigure("${total / 60}", "min")
                         BigFigure("%.1f".format(units.distanceFromMeters(estimate.meters)), units.distanceUnit)
@@ -160,7 +172,7 @@ fun QuickStartScreen(
                         modifier = Modifier.size(30.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Open workout", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
+                    Text(stringResource(R.string.workout_list_open_workout), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0D0D0D))
                 }
             }
         }
@@ -190,7 +202,7 @@ fun QuickStartScreen(
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
-                Text("GOAL", style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
+                Text(stringResource(R.string.label_goal), style = MaterialTheme.typography.labelMedium, color = Color(0x99FFFFFF))
                 Spacer(Modifier.height(8.dp))
                 val unitMeters = if (imperial) 1609.344 else 1000.0
                 val unitLabel = if (imperial) "mi" else "km"
@@ -221,15 +233,15 @@ fun QuickStartScreen(
                 }
                 if (goal == QuickStart.Goal.Open) {
                     Spacer(Modifier.height(8.dp))
-                    Text("Runs until you end it (stops by itself after ${QuickStart.OPEN_MINUTES} min).", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.quick_start_runs_until, QuickStart.OPEN_MINUTES), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                Toggle("3-minute warm-up", "Easy pace, flat", warmUp) { warmUp = it }
-                Toggle("3-minute cool-down", "Easy pace, flat", coolDown) { coolDown = it }
+                Toggle(stringResource(R.string.quick_start_warmup), stringResource(R.string.quick_start_easy_pace), warmUp) { warmUp = it }
+                Toggle(stringResource(R.string.quick_start_cooldown), stringResource(R.string.quick_start_easy_pace), coolDown) { coolDown = it }
             }
         }
 
@@ -334,7 +346,7 @@ private fun PresetTile(
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
         Column {
-            Text(preset.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(presetLocalizedName(preset.name), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Text(speedText, fontSize = 14.sp, color = Color(0xD9FFFFFF))
         }
     }
@@ -346,4 +358,14 @@ private fun BigFigure(value: String, label: String) {
         Text(value, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Text(label, fontSize = 14.sp, color = Color(0xB3FFFFFF))
     }
+}
+
+@Composable
+private fun presetLocalizedName(name: String): String = when (name) {
+    "Easy walk" -> stringResource(R.string.preset_easy_walk)
+    "Brisk walk" -> stringResource(R.string.preset_brisk_walk)
+    "Hill walk" -> stringResource(R.string.preset_hill_walk)
+    "Jog" -> stringResource(R.string.preset_jog)
+    "Run" -> stringResource(R.string.preset_run)
+    else -> name
 }

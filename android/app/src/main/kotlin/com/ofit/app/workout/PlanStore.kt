@@ -1,4 +1,5 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
 
 import android.Manifest
 import android.app.AlarmManager
@@ -92,8 +93,8 @@ object PlanReminder {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Training plan reminders", NotificationManager.IMPORTANCE_DEFAULT)
-                .apply { description = "A nudge on your training days when the session is still to do." },
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = context.getString(R.string.notif_channel_desc) },
         )
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -102,8 +103,8 @@ object PlanReminder {
         val next = status.next ?: return
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Time for today's session")
-            .setContentText("${next.name} · ${next.totalDurationSeconds / 60} min")
+            .setContentTitle(context.getString(R.string.notif_session_title))
+            .setContentText(context.getString(R.string.notif_session_text, next.name, next.totalDurationSeconds / 60))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

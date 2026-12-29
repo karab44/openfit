@@ -19,16 +19,35 @@ How the code is laid out, how to build and test it, and the rules it keeps. For 
 
 ## Build and test
 
-Android (a recent JDK and the Android SDK, compileSdk 36):
+Android (the Android SDK, compileSdk 36, and a JDK 21 that Gradle can find):
 
 ```sh
 cd android
-gradle :protocol:test :app:testDebugUnitTest :app:assembleDebug
+./gradlew :protocol:test :app:testDebugUnitTest :app:assembleDebug
 ```
 
-The APK is in `app/build/outputs/apk/debug/` (or under the system temp folder's `ofit-build/`
-when the workspace is on a network drive; see `settings.gradle.kts`). Install it with
-`adb install -r app-debug.apk`.
+The wrapper pins Gradle 9.9.4 and fetches it on first use, so every machine builds with the same
+tool. `./gradlew :app:installDebug` builds and installs onto the connected tablet in one step and
+is usually what you want; the rest of this section is for when that is not enough.
+
+**JDK 21, not merely "a recent JDK".** `android/protocol` declares `jvmToolchain(21)` while the app
+and the transport target Java 17, so without a 21 Gradle stops with *"Cannot find a Java
+installation ... matching languageVersion=21"*. It finds one by itself when the OS has registered
+it; a Homebrew `openjdk@21` has not, so register it, or point Gradle at it with
+`org.gradle.java.installations.paths` in `~/.gradle/gradle.properties`.
+
+Build output lands in the system temp folder rather than the workspace — `settings.gradle.kts`
+redirects every module's `buildDirectory` there, because the workspace can sit on a network drive
+the Kotlin compiler cannot write module metadata into. The debug APK is therefore at
+`$TMPDIR/ofit-build/ofit-app/outputs/apk/debug/app-debug.apk`, not under `app/build/`:
+
+```sh
+adb install -r "$TMPDIR/ofit-build/ofit-app/outputs/apk/debug/app-debug.apk"
+```
+
+Over USB, or wirelessly: pair once from the tablet's developer settings (`adb pair <ip>:<port>`),
+then `adb connect <ip>:5555`. Worth the trouble — the tablet lives on a treadmill, and a cable
+running out to it is a real nuisance.
 
 Backend (Node 20+):
 

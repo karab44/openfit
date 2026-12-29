@@ -91,18 +91,19 @@ class LibraryApi(
     private val useServer: () -> Boolean = { true },
     /** The user's own YouTube key; without one, their Gemini key is tried (same Google Cloud key). */
     private val youtubeKey: () -> String? = { null },
+    private val context: android.content.Context? = null,
 ) {
     private fun ownGemini(): GeminiDirect =
-        GeminiDirect(geminiKey() ?: throw LibraryException("Add your Gemini key under Keys & services, or turn on the OpenFit server."))
+        GeminiDirect(geminiKey() ?: throw LibraryException(context?.getString(com.ofit.app.R.string.keys_gemini_needed) ?: "Add your Gemini key under Keys & services, or turn on the OpenFit server."))
 
     private fun ownYouTube(): YouTubeDirect =
-        YouTubeDirect(youtubeKey() ?: geminiKey() ?: throw LibraryException("Searching needs a YouTube key under Keys & services, or the OpenFit server."))
+        YouTubeDirect(youtubeKey() ?: geminiKey() ?: throw LibraryException(context?.getString(com.ofit.app.R.string.keys_youtube_needed) ?: "Searching needs a YouTube key under Keys & services, or the OpenFit server."))
 
     /** The runner's own key for new AI work (facts, landmarks, analysis); cached results need none. */
     private fun keyHeader(): Map<String, String> = geminiKey()?.let { mapOf("x-gemini-key" to it) } ?: emptyMap()
 
     private fun noServer(what: String): Nothing =
-        throw LibraryException("$what needs the OpenFit server. Turn it on under Keys & services.")
+        throw LibraryException(context?.getString(com.ofit.app.R.string.keys_server_needed, what) ?: "$what needs the OpenFit server. Turn it on under Keys & services.")
 
     suspend fun search(query: String): List<VideoHit> {
         if (!useServer()) return ownYouTube().search(query)

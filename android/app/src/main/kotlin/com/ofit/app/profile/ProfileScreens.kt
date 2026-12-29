@@ -1,4 +1,6 @@
 package com.ofit.app.profile
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.BorderStroke
@@ -116,7 +118,7 @@ fun ProfileSelectionScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("OpenFit", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.misc_openfit), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
         Text(
             if (editMode) "Edit profiles" else "Who's running?",
@@ -212,7 +214,7 @@ private fun ProfileCard(profile: Profile, selected: Boolean, editMode: Boolean, 
                     Modifier.size(156.dp).clip(CircleShape).background(Color(0x88000000)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit ${profile.name}", tint = Color.White, modifier = Modifier.size(44.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit_profile, profile.name), tint = Color.White, modifier = Modifier.size(44.dp))
                 }
             }
         }
@@ -244,7 +246,7 @@ private fun AddProfileCard(onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        Text("Add profile", fontSize = 24.sp, color = Color(0xCCFFFFFF))
+        Text(stringResource(R.string.profile_add), fontSize = 24.sp, color = Color(0xCCFFFFFF))
     }
 }
 
@@ -309,12 +311,12 @@ fun ProfileEditDialog(
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it.take(20) },
-                        label = { Text("Name") },
+                        label = { Text(stringResource(R.string.profile_name)) },
                         singleLine = true,
                         modifier = Modifier.remoteTextField(),
                     )
                 }
-                Text("Colour (also the app's theme colour)", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.coach_designer_colour), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OfitAccent.entries.forEach { a ->
                         Box(
@@ -330,7 +332,7 @@ fun ProfileEditDialog(
                         }
                     }
                 }
-                Text("Icon", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.coach_designer_icon), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // The initial, then the icons.
                     IconChoice(selected = icon == null, accent = accent, onClick = { icon = null }) {
@@ -343,7 +345,7 @@ fun ProfileEditDialog(
                     }
                 }
                 if (health != null) {
-                    Text("Units (speed, distance and weight across the app)", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.misc_units), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(com.ofit.protocol.UnitSystem.IMPERIAL to "mph, miles, lb", com.ofit.protocol.UnitSystem.METRIC to "km/h, km, kg").forEach { (option, label) ->
                             androidx.compose.material3.FilterChip(
@@ -358,12 +360,12 @@ fun ProfileEditDialog(
                             )
                         }
                     }
-                    Text("About you (zones and calories)", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.profile_about_zones), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(
                             value = ageText,
                             onValueChange = { ageText = it.filter(Char::isDigit).take(3) },
-                            label = { Text("Age") },
+                            label = { Text(stringResource(R.string.profile_age)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             modifier = Modifier.width(100.dp).remoteTextField(),
@@ -379,7 +381,7 @@ fun ProfileEditDialog(
                         OutlinedTextField(
                             value = maxText,
                             onValueChange = { maxText = it.filter(Char::isDigit).take(3) },
-                            label = { Text("Max HR") },
+                            label = { Text(stringResource(R.string.profile_max_hr)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             modifier = Modifier.width(110.dp).remoteTextField(),
@@ -394,8 +396,8 @@ fun ProfileEditDialog(
                     OutlinedTextField(
                         value = ftpText,
                         onValueChange = { ftpText = it.filter(Char::isDigit).take(3) },
-                        label = { Text("Cycling FTP (watts)") },
-                        supportingText = { Text("For cycling power zones. Blank if you do not cycle.") },
+                        label = { Text(stringResource(R.string.profile_ftp)) },
+                        supportingText = { Text(stringResource(R.string.profile_ftp_hint)) },
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         modifier = Modifier.width(260.dp).remoteTextField(),
@@ -417,14 +419,14 @@ fun ProfileEditDialog(
         confirmButton = {
             TextButton(onClick = {
                 onSave(name, accent.container.toArgb().toLong() and 0xFFFFFFFFL, accent, icon, currentHealth())
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {
                 if (canRemove) {
-                    TextButton(onClick = { confirmRemove = true }) { Text("Delete profile", color = Color(0xFFF87171)) }
+                    TextButton(onClick = { confirmRemove = true }) { Text(stringResource(R.string.profile_delete), color = Color(0xFFF87171)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )
@@ -432,18 +434,18 @@ fun ProfileEditDialog(
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            title = { Text("Delete ${initial.name}?") },
+            title = { Text(stringResource(R.string.profile_delete_confirm, initial.name)) },
             text = {
                 Column {
-                    Text("The profile goes from the list.")
+                    Text(stringResource(R.string.profile_the_goes))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.material3.Checkbox(checked = deleteData, onCheckedChange = { deleteData = it })
-                        Text("Also delete its history, strap and settings (can't be undone)")
+                        Text(stringResource(R.string.profile_delete_warning))
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { confirmRemove = false; onRemove(deleteData) }) { Text("Delete", color = Color(0xFFF87171)) } },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Keep") } },
+            confirmButton = { TextButton(onClick = { confirmRemove = false; onRemove(deleteData) }) { Text(stringResource(R.string.action_delete), color = Color(0xFFF87171)) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.workout_list_keep)) } },
         )
     }
 }

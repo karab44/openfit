@@ -48,11 +48,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 /** The coach designer from the menu: the saved coaches, edited and saved here. */
 @Composable
 fun CoachDesignerScreen(onBack: () -> Unit) {
-    CoachRosterDesigner(onDone = onBack, doneLabel = "Back")
+    CoachRosterDesigner(onDone = onBack, doneLabel = stringResource(R.string.coach_designer_back))
 }
 
 /**
@@ -62,7 +64,7 @@ fun CoachDesignerScreen(onBack: () -> Unit) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved: (SavedCoach) -> Unit = {}) {
+fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = stringResource(R.string.coach_designer_done), onSaved: (SavedCoach) -> Unit = {}) {
     val context = LocalContext.current
     var coaches by remember { mutableStateOf(CoachRoster.list(context)) }
     var saved by remember { mutableStateOf(CoachRoster.active(context)) }
@@ -72,7 +74,7 @@ fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved:
     if (confirmDelete) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete ${saved.name}?") },
+            title = { Text(stringResource(R.string.profile_delete_confirm, saved.name)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     confirmDelete = false
@@ -80,9 +82,9 @@ fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved:
                     saved = CoachRoster.active(context)
                     draft = saved
                     onSaved(saved)
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmDelete = false }) { Text("Keep") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.workout_list_keep)) } },
         )
     }
     CoachDesigner(
@@ -94,7 +96,7 @@ fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved:
         onPersona = { draft = draft.copy(name = it.name, voice = it.voice) },
         onDone = onDone,
         doneLabel = doneLabel,
-        subtitle = if (changed) "Unsaved changes: tap Save to keep them." else "Pick a saved coach, or make a new one.",
+        subtitle = if (changed) stringResource(R.string.coach_designer_unsaved) else stringResource(R.string.coach_designer_pick_or_new),
         editorKey = draft.id,
         header = {
             // The saved coaches, to pick from.
@@ -113,7 +115,7 @@ fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved:
                     )
                 }
                 if (coaches.none { it.id == draft.id }) {
-                    FilterChip(selected = true, onClick = {}, label = { Text("New: ${draft.name}") }, shape = RoundedCornerShape(50))
+                    FilterChip(selected = true, onClick = {}, label = { Text(stringResource(R.string.series_new)) }, shape = RoundedCornerShape(50))
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -121,15 +123,15 @@ fun CoachRosterDesigner(onDone: () -> Unit, doneLabel: String = "Done", onSaved:
                     coaches = CoachRoster.upsert(context, draft)
                     saved = draft
                     onSaved(draft)
-                }, enabled = changed) { Text("Save") }
+                }, enabled = changed) { Text(stringResource(R.string.action_save)) }
                 OutlinedButton(onClick = {
                     draft = SavedCoach(CoachRoster.newId(), name = "Coach ${coaches.size + 1}", male = draft.male, look = draft.look)
-                }) { Text("New coach") }
+                }) { Text(stringResource(R.string.coach_designer_new_coach)) }
                 if (changed && coaches.any { it.id == draft.id }) {
-                    androidx.compose.material3.TextButton(onClick = { draft = saved }) { Text("Undo changes") }
+                    androidx.compose.material3.TextButton(onClick = { draft = saved }) { Text(stringResource(R.string.workout_list_undo_changes)) }
                 }
                 if (coaches.size > 1 && coaches.any { it.id == draft.id }) {
-                    androidx.compose.material3.TextButton(onClick = { confirmDelete = true }) { Text("Delete") }
+                    androidx.compose.material3.TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
                 }
             }
         },
@@ -147,9 +149,9 @@ fun CoachDesigner(
     /** The coach's name and voice (user request 2026-11-24). */
     persona: CoachPersona = CoachPersona(),
     onPersona: (CoachPersona) -> Unit = {},
-    doneLabel: String = "Done",
+    doneLabel: String = stringResource(R.string.coach_designer_done),
     modifier: Modifier = Modifier,
-    subtitle: String = "Changes are saved as you go.",
+    subtitle: String = stringResource(R.string.coach_designer_auto_save),
     /** Saved coaches and Save, above the tabs. */
     header: @Composable () -> Unit = {},
     /** Changes when another coach is opened, so typed fields start from that coach. */
@@ -179,10 +181,14 @@ fun CoachDesigner(
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("Walk" to 4.8, "Jog" to 8.0, "Run" to 12.0).forEach { (label, kph) ->
+                listOf(
+                    stringResource(R.string.coach_designer_walk) to 4.8,
+                    stringResource(R.string.coach_designer_jog) to 8.0,
+                    stringResource(R.string.coach_designer_run) to 12.0
+                ).forEach { (label, kph) ->
                     FilterChip(selected = !onBike && preview == kph, onClick = { onBike = false; preview = kph }, label = { Text(label) })
                 }
-                FilterChip(selected = onBike, onClick = { onBike = true }, label = { Text("Bike") })
+                FilterChip(selected = onBike, onClick = { onBike = true }, label = { Text(stringResource(R.string.label_bike)) })
             }
         }
         // Choices.
@@ -199,7 +205,7 @@ fun CoachDesigner(
                 // Back at the top left, as on every screen.
                 com.ofit.app.ui.BackButton(onClick = onDone)
                 Column(Modifier.weight(1f)) {
-                    Text("Coach designer", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.label_coach_designer), fontSize = 30.sp, fontWeight = FontWeight.Bold)
                     Text(subtitle, color = Color(0x99FFFFFF))
                 }
             }
@@ -212,21 +218,21 @@ fun CoachDesigner(
                     FilterChip(
                         selected = tab == t,
                         onClick = { tab = t },
-                        label = { Text(t.label, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal) },
+                        label = { Text(stringResource(t.labelRes), fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal) },
                         shape = RoundedCornerShape(50),
                     )
                 }
             }
             when (tab) {
                 DesignerTab.COACH -> {
-                    Section("Coach") {
+                    Section(stringResource(R.string.coach_designer_coach)) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(CoachChoice.FEMALE to "Woman", CoachChoice.MALE to "Man").forEach { (c, label) ->
+                            listOf(CoachChoice.FEMALE to stringResource(R.string.coach_designer_woman), CoachChoice.MALE to stringResource(R.string.coach_designer_man)).forEach { (c, label) ->
                                 FilterChip(selected = choice == c, onClick = { onChoice(c) }, label = { Text(label) })
                             }
                         }
                     }
-                    Section("Name") {
+                    Section(stringResource(R.string.coach_designer_name)) {
                         // The typed text is kept as typed; a tidied copy is saved.
                         var typed by remember(editorKey, choice) { mutableStateOf(persona.name) }
                         androidx.compose.material3.OutlinedTextField(
@@ -237,18 +243,18 @@ fun CoachDesigner(
                             },
                             singleLine = true,
                             placeholder = { Text(CoachPersona.DEFAULT_NAME) },
-                            supportingText = { Text("Shown with the coach's captions") },
+                            supportingText = { Text(stringResource(R.string.visual_editor_shown_captions)) },
                             modifier = Modifier.fillMaxWidth().remoteTextField(),
                         )
                     }
                 }
                 DesignerTab.VOICE -> {
-                    Section("Voice") {
+                    Section(stringResource(R.string.coach_designer_voice)) {
                         VoicePicker(choice = choice, persona = persona, onPersona = onPersona)
                     }
                 }
                 DesignerTab.OUTFIT -> {
-                    Section("Outfit") {
+                    Section(stringResource(R.string.coach_designer_outfit)) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             CoachLook.Style.entries.forEach { s ->
                                 FilterChip(selected = look.style == s, onClick = { onLook(look.copy(style = s)) }, label = { Text(s.label) })
@@ -276,25 +282,25 @@ fun CoachDesigner(
                             onPick = { onLook(look.copy(bottom = it)) },
                             unavailable = { CoachLook.tooCloseToSkin(it, look.skin) },
                         )
-                        Text("Colours too close to the skin tone are greyed out, so the coach never looks bare.", fontSize = 12.sp, color = Color(0x99FFFFFF))
+                        Text(stringResource(R.string.coach_designer_colour_warning), fontSize = 12.sp, color = Color(0x99FFFFFF))
                     }
                 }
                 DesignerTab.LOOK -> {
-                    Section("Skin tone") {
+                    Section(stringResource(R.string.coach_designer_skin_tone)) {
                         Swatches(colours = CoachLook.SKIN_TONES, selected = look.skin, onPick = { onLook(look.copy(skin = it)) })
                     }
-                    Section("Hair") {
+                    Section(stringResource(R.string.coach_designer_hair)) {
                         Swatches(colours = CoachLook.HAIR_COLOURS, selected = look.hair, onPick = { onLook(look.copy(hair = it)) })
                     }
-                    Section("Bike and helmet") {
+                    Section(stringResource(R.string.coach_designer_bike_helmet)) {
                         Swatches(
                             colours = CoachLook.BIKE_COLOURS,
                             selected = look.bikeColour,
                             onPick = { onLook(look.copy(bike = it)) },
                         )
-                        Text("The cyclist coach's frame, with her helmet to match.", fontSize = 12.sp, color = Color(0x99FFFFFF))
+                        Text(stringResource(R.string.coach_designer_cyclist_frame), fontSize = 12.sp, color = Color(0x99FFFFFF))
                     }
-                    OutlinedButton(onClick = { onLook(CoachLook()) }) { Text("Reset to the standard look") }
+                    OutlinedButton(onClick = { onLook(CoachLook()) }) { Text(stringResource(R.string.coach_designer_reset)) }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -389,7 +395,7 @@ private fun VoicePicker(choice: CoachChoice, persona: CoachPersona, onPersona: (
     }
     val list = options
     when {
-        list == null -> Text("Looking for voices…", color = Color(0x99FFFFFF))
+        list == null -> Text(stringResource(R.string.misc_looking_voices), color = Color(0x99FFFFFF))
         list.isEmpty() -> Text(
             "No voices found. Install or update Speech Services by Google from the Play Store for natural voices.",
             color = Color(0x99FFFFFF),
@@ -432,15 +438,15 @@ private fun VoiceRow(label: String, detail: String, selected: Boolean, onPick: (
             Text(label, fontWeight = FontWeight.SemiBold)
             Text(detail, fontSize = 12.sp, color = Color(0x99FFFFFF))
         }
-        if (selected) Icon(Icons.Filled.Check, contentDescription = "Chosen", modifier = Modifier.padding(end = 8.dp))
-        OutlinedButton(onClick = onHear, modifier = Modifier.focusRequester(hearFocus).focusProperties { left = rowFocus }) { Text("Hear it") }
+        if (selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.cd_chosen), modifier = Modifier.padding(end = 8.dp))
+        OutlinedButton(onClick = onHear, modifier = Modifier.focusRequester(hearFocus).focusProperties { left = rowFocus }) { Text(stringResource(R.string.action_hear_it)) }
     }
 }
 
 /** The coach designer's tabs. */
-private enum class DesignerTab(val label: String) {
-    COACH("Coach"),
-    VOICE("Voice"),
-    OUTFIT("Outfit"),
-    LOOK("Skin & hair"),
+private enum class DesignerTab(val labelRes: Int) {
+    COACH(R.string.coach_designer_coach),
+    VOICE(R.string.coach_designer_voice),
+    OUTFIT(R.string.coach_designer_outfit),
+    LOOK(R.string.coach_designer_skin_hair),
 }

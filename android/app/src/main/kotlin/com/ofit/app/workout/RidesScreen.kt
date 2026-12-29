@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.foundation.Canvas
@@ -105,18 +107,18 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
             Button(onClick = onVirtual) {
                 Icon(Icons.Filled.Terrain, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Virtual routes")
+                Text(stringResource(R.string.label_virtual_routes))
             }
             OutlinedButton(onClick = onVideos) {
                 Icon(Icons.Filled.Search, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Video rides")
+                Text(stringResource(R.string.label_video_rides))
             }
             onSimulator?.let {
                 OutlinedButton(onClick = it) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsBike, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Simulator")
+                    Text(stringResource(R.string.label_simulator))
                 }
             }
             onRun?.let { Spacer(Modifier.width(10.dp)); RunRideSwitch(true, it, {}) }
@@ -125,7 +127,7 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search rides") },
+                placeholder = { Text(stringResource(R.string.ride_search)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
@@ -179,7 +181,7 @@ internal fun RideCard(w: RideProgram, modifier: Modifier, onClick: () -> Unit) {
         RideShape(w, Modifier.fillMaxWidth().height(96.dp))
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(w.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
-            Text("hardest ${w.hardestPercent} % of FTP", fontSize = 12.sp, color = Color(0xAAFFFFFF))
+            Text(stringResource(R.string.hardest_ftp_percent, w.hardestPercent), fontSize = 12.sp, color = Color(0xAAFFFFFF))
             Text(w.description, fontSize = 12.sp, color = Color(0x99FFFFFF), maxLines = 3, lineHeight = 15.sp, modifier = Modifier.height(48.dp))
         }
     }

@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import androidx.compose.ui.focus.focusProperties
 import android.Manifest
@@ -79,7 +81,7 @@ fun PlansScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        com.ofit.app.ui.ScreenHeader("Training plans", "A few weeks, a session at a time", onBack = onBack)
+        com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_training_plans), stringResource(R.string.screen_training_plans_sub), onBack = onBack)
         val picked = choosing
         when {
             picked != null -> PlanSetup(picked, onCancel = { choosing = null }) { days, reminder ->
@@ -96,7 +98,7 @@ fun PlansScreen(
                 onLeave = { PlanStore.clear(context, profileKey); enrollment = null },
             )
             else -> {
-                Text("Pick a plan. OpenFit counts each finished session, so you always know what's next.", color = Color(0xCCFFFFFF))
+                Text(stringResource(R.string.plans_pick_plan), color = Color(0xCCFFFFFF))
                 TrainingPlans.ALL.forEach { plan -> PlanCard(plan) { choosing = plan } }
             }
         }
@@ -121,16 +123,16 @@ private fun PlanCard(plan: TrainingPlans.Plan, onPick: () -> Unit) {
         val sessions = remember(plan) { List(plan.totalSessions) { plan.session(it) } }
         ProfileArt(sessions.maxBy { it.steps.size }.steps, accent, Modifier.width(220.dp).height(110.dp).clip(RoundedCornerShape(16.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(plan.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(plan.detail, color = Color(0xCCFFFFFF))
+            Text(stringResource(planNameRes(plan.id)), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(planDetailRes(plan.id)), color = Color(0xCCFFFFFF))
             val shortest = sessions.minOf { it.totalDurationSeconds }
             val longest = sessions.maxOf { it.totalDurationSeconds }
             fun mins(s: Int) = (s + 30) / 60
             fun span(s: Int) = if (mins(s) < 90) "${mins(s)} min" else "%d h %02d".format(mins(s) / 60, mins(s) % 60)
             val length = if (mins(longest) - mins(shortest) <= 10) "about ${span(longest)} each" else "${span(shortest)} to ${span(longest)}"
-            Text("${plan.weeks} weeks · ${plan.sessionsPerWeek} sessions a week · $length", color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.weeks_sessions_format, plan.weeks, plan.sessionsPerWeek, length), color = Color(0x99FFFFFF))
         }
-        Button(onClick = onPick, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Choose") }
+        Button(onClick = onPick, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(stringResource(R.string.action_choose)) }
     }
 }
 
@@ -171,7 +173,7 @@ private fun ReminderRow(minute: Int?, onChange: (Int?) -> Unit) {
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text("Remind me on training days", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.history_remind_training), style = MaterialTheme.typography.titleMedium)
             Text(
                 if (minute == null) "No reminder" else "At ${clockText(minute)}, only if the session is still to do",
                 color = Color(0x99FFFFFF),
@@ -201,9 +203,9 @@ private fun PlanSetup(plan: TrainingPlans.Plan, onCancel: () -> Unit, onConfirm:
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Text(plan.name, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text(plan.detail, color = Color(0xCCFFFFFF))
-        Text("Which days? (${plan.sessionsPerWeek} a week suggested)", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(planNameRes(plan.id)), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(planDetailRes(plan.id)), color = Color(0xCCFFFFFF))
+        Text(stringResource(R.string.which_days_format, plan.sessionsPerWeek), style = MaterialTheme.typography.titleMedium)
         DayChips(days) { d -> days = if (d in days) days - d else days + d }
         ReminderRow(reminder) { reminder = it }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -211,8 +213,8 @@ private fun PlanSetup(plan: TrainingPlans.Plan, onCancel: () -> Unit, onConfirm:
                 // The reminder is on by default, so ask for notifications here (Android 13+).
                 if (reminder != null && Build.VERSION.SDK_INT >= 33) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
                 onConfirm(days, reminder)
-            }, enabled = days.isNotEmpty()) { Text("Start the plan") }
-            TextButton(onClick = onCancel) { Text("Back") }
+            }, enabled = days.isNotEmpty()) { Text(stringResource(R.string.series_start_plan)) }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.action_back)) }
         }
     }
 }
@@ -236,11 +238,11 @@ private fun FollowedPlan(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("YOUR PLAN", style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
-        Text(plan.name, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.label_your_plan), style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF))
+        Text(stringResource(planNameRes(plan.id)), fontSize = 32.sp, fontWeight = FontWeight.Bold)
         Text(
-            if (status.finished) "All ${plan.totalSessions} sessions done. Well done!"
-            else "Week ${status.week} of ${plan.weeks} · ${status.done} of ${plan.totalSessions} sessions done",
+            if (status.finished) stringResource(R.string.plan_all_done, plan.totalSessions)
+            else stringResource(R.string.plan_week_progress, status.week, plan.weeks, status.done, plan.totalSessions),
             color = Color(0xCCFFFFFF),
         )
         LinearProgressIndicator(
@@ -253,7 +255,7 @@ private fun FollowedPlan(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(plan.weeks) { w ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Week ${w + 1}", Modifier.width(72.dp), color = Color(0x99FFFFFF), fontSize = 13.sp)
+                    Text(stringResource(R.string.week_format, w + 1), Modifier.width(72.dp), color = Color(0x99FFFFFF), fontSize = 13.sp)
                     repeat(plan.sessionsPerWeek) { s ->
                         val i = w * plan.sessionsPerWeek + s
                         Box(
@@ -282,8 +284,8 @@ private fun FollowedPlan(
                         },
                         style = MaterialTheme.typography.labelMedium, color = Color(0xCCFFFFFF),
                     )
-                    Text(next.name.substringAfter(" · "), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text("${next.totalDurationSeconds / 60} min", color = Color(0xCCFFFFFF))
+                    Text(planSessionText(next.name), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.minutes_format, next.totalDurationSeconds / 60), color = Color(0xCCFFFFFF))
                 }
                 Button(
                     onClick = { onStart(next) },
@@ -291,7 +293,7 @@ private fun FollowedPlan(
                 ) {
                     Icon(Icons.Filled.PlayArrow, null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Start")
+                    Text(stringResource(R.string.start))
                 }
             }
         }
@@ -304,7 +306,7 @@ private fun FollowedPlan(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Training days", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.history_training_days), style = MaterialTheme.typography.titleMedium)
         DayChips(enrollment.days) { d ->
             val days = if (d in enrollment.days) enrollment.days - d else enrollment.days + d
             if (days.isNotEmpty()) onChange(enrollment.copy(days = days))
@@ -312,12 +314,45 @@ private fun FollowedPlan(
         ReminderRow(enrollment.reminderMinuteOfDay) { onChange(enrollment.copy(reminderMinuteOfDay = it)) }
         if (confirmLeave) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Leave ${plan.name}? Your workouts stay in History.", Modifier.weight(1f))
-                Button(onClick = onLeave) { Text("Leave plan") }
-                TextButton(onClick = { confirmLeave = false }) { Text("Keep it") }
+                Text(stringResource(R.string.misc_leave_plan_confirm, stringResource(planNameRes(plan.id))), Modifier.weight(1f))
+                Button(onClick = onLeave) { Text(stringResource(R.string.series_leave_plan)) }
+                TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.workout_list_keep_it)) }
             }
         } else {
-            TextButton(onClick = { confirmLeave = true }) { Text(if (status.finished) "Pick another plan" else "Leave this plan") }
+            TextButton(onClick = { confirmLeave = true }) { Text(if (status.finished) stringResource(R.string.plan_pick_another) else stringResource(R.string.plan_leave_this)) }
         }
     }
+}
+
+fun planNameRes(planId: String): Int = when (planId) {
+    "walk-to-run" -> R.string.plan_walk_to_run_name
+    "walking-habit" -> R.string.plan_walking_habit_name
+    "hill-strength" -> R.string.plan_hill_strength_name
+    "run-5k" -> R.string.plan_run_5k_name
+    "run-10k" -> R.string.plan_run_10k_name
+    "half-marathon" -> R.string.plan_half_marathon_name
+    "marathon" -> R.string.plan_marathon_name
+    else -> R.string.plan_walk_to_run_name
+}
+
+fun planDetailRes(planId: String): Int = when (planId) {
+    "walk-to-run" -> R.string.plan_walk_to_run_detail
+    "walking-habit" -> R.string.plan_walking_habit_detail
+    "hill-strength" -> R.string.plan_hill_strength_detail
+    "run-5k" -> R.string.plan_run_5k_detail
+    "run-10k" -> R.string.plan_run_10k_detail
+    "half-marathon" -> R.string.plan_half_marathon_detail
+    "marathon" -> R.string.plan_marathon_detail
+    else -> R.string.plan_walk_to_run_detail
+}
+
+/** Translates a plan session name like "Walk to run · Week 3, session 2" into the current locale. */
+@Composable
+fun planSessionText(sessionName: String): String {
+    val planPart = sessionName.substringBefore(" · ", sessionName)
+    val part = sessionName.substringAfter(" · ", sessionName)
+    val match = Regex("Week (\\d+), session (\\d+)").find(part)
+    val planName = com.ofit.protocol.TrainingPlans.ALL.firstOrNull { it.name == planPart }
+        ?.let { stringResource(planNameRes(it.id)) } ?: planPart
+    return if (match != null) "$planName · " + stringResource(R.string.plan_session_name, match.groupValues[1].toInt(), match.groupValues[2].toInt()) else planName
 }

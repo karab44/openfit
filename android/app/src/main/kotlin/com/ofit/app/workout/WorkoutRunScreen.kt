@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import kotlin.math.roundToInt
@@ -776,12 +778,12 @@ fun WorkoutRunScreen(
         if (choosingVideo) {
             AlertDialog(
                 onDismissRequest = { choosingVideo = false },
-                title = { Text("Background video") },
+                title = { Text(stringResource(R.string.visual_editor_background_video)) },
                 text = {
                     OutlinedTextField(
                         value = linkText,
                         onValueChange = { linkText = it; linkError = false },
-                        label = { Text("YouTube link") },
+                        label = { Text(stringResource(R.string.youtube_link)) },
                         isError = linkError,
                         singleLine = true,
                         modifier = Modifier.remoteTextField(),
@@ -798,13 +800,13 @@ fun WorkoutRunScreen(
                             videoUri = null
                             choosingVideo = false
                         }
-                    }) { Text("Use link") }
+                    }) { Text(stringResource(R.string.ride_use_link)) }
                 },
                 dismissButton = {
                     TextButton(onClick = {
                         choosingVideo = false
                         picker.launch(arrayOf("video/*"))
-                    }) { Text("Pick a file instead") }
+                    }) { Text(stringResource(R.string.action_pick_file)) }
                 },
             )
         }
@@ -841,7 +843,7 @@ private fun CoolDownBanner(
             modifier = Modifier.size(44.dp),
         )
         androidx.compose.foundation.layout.Column {
-            Text("COOLING DOWN", color = androidx.compose.ui.graphics.Color(0xFF7DD3FC), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text(stringResource(R.string.label_cooling_down), color = androidx.compose.ui.graphics.Color(0xFF7DD3FC), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text(
                 formatClock((snapshot.totalRemainingMillis / 1000).toInt()) + " left",
                 color = androidx.compose.ui.graphics.Color.White,
@@ -862,7 +864,7 @@ private fun CoolDownBanner(
                 .clickable(onClick = onEnd),
             contentAlignment = Alignment.Center,
         ) {
-            Text("End cool-down", color = androidx.compose.ui.graphics.Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(stringResource(R.string.workout_run_end_cool_down), color = androidx.compose.ui.graphics.Color(0xFF0D0D0D), fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
     }
 }
@@ -885,7 +887,7 @@ private fun IntensityPicker(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("INTENSITY", color = Color(0xCCFFFFFF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.label_intensity), color = Color(0xCCFFFFFF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             com.ofit.protocol.Intensity.Level.values().forEach { l ->
                 val on = l == level
@@ -900,7 +902,7 @@ private fun IntensityPicker(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(l.label, color = if (on) Color.Black else Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(stringResource(com.ofit.app.workout.intensityLabelRes(l.label)), color = if (on) Color.Black else Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
                         if (l.speedFactor == 1.0) "as made" else "%+d%% pace".format(((l.speedFactor - 1) * 100).roundToInt()),
                         color = if (on) Color(0xCC000000) else Color(0x99FFFFFF),
@@ -910,7 +912,7 @@ private fun IntensityPicker(
             }
         }
         suggestion?.takeIf { it.level != level }?.let {
-            Text("${it.reason}: try ${it.level.label}", color = Color(0xCCFFFFFF), fontSize = 14.sp)
+            Text(stringResource(R.string.try_level, stringResource(com.ofit.app.workout.intensityLabelRes(it.level.label))), color = Color(0xCCFFFFFF), fontSize = 14.sp)
         }
     }
 }
@@ -934,21 +936,26 @@ internal fun SceneryPicker(
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "SCENERY  ·  " + WorldLook.label(WorldLook.LANDS, showing.land) + ", " +
-                WorldLook.label(WorldLook.TIMES, showing.time).lowercase() + ", " + WorldLook.label(WorldLook.WEATHERS, showing.weather).lowercase(),
+            stringResource(R.string.scenery_header) + "  ·  " +
+                stringResource(WorldLook.landLabelRes(showing.land)) + ", " +
+                stringResource(WorldLook.timeLabelRes(showing.time)).lowercase() + ", " + stringResource(WorldLook.weatherLabelRes(showing.weather)).lowercase(),
             color = androidx.compose.ui.graphics.Color(0xCCFFFFFF),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )
         @Composable
-        fun row(list: List<Pair<String, String>>, picked: String, onPick: (String) -> Unit) {
+        fun row(list: List<Pair<String, String>>, picked: String, onPick: (String) -> Unit, labelResMapper: (String) -> Int) {
             // Each row scrolls sideways when it is wider than the space between the side cards, or wraps.
             val chips: @Composable () -> Unit = {
-                (listOf(WorldLook.SURPRISE to "Surprise me") + list).forEach { (key, label) ->
+                (listOf(WorldLook.SURPRISE to "Surprise me") + list).forEach { (key, _) ->
                     androidx.compose.material3.FilterChip(
                         selected = picked == key,
                         onClick = { onPick(key) },
-                        label = { Text(label, fontSize = 13.sp) },
+                        label = { Text(
+                            if (key == WorldLook.SURPRISE) stringResource(R.string.scenery_surprise_me)
+                            else stringResource(labelResMapper(key)),
+                            fontSize = 13.sp
+                        ) },
                         shape = RoundedCornerShape(50),
                     )
                 }
@@ -964,8 +971,8 @@ internal fun SceneryPicker(
                 ) { chips() }
             }
         }
-        row(WorldLook.LANDS, choices.land) { onChoices(choices.copy(land = it)) }
-        row(WorldLook.TIMES, choices.time) { onChoices(choices.copy(time = it)) }
-        row(WorldLook.WEATHERS, choices.weather) { onChoices(choices.copy(weather = it)) }
+        row(WorldLook.LANDS, choices.land, onPick = { onChoices(choices.copy(land = it)) }, labelResMapper = WorldLook::landLabelRes)
+        row(WorldLook.TIMES, choices.time, onPick = { onChoices(choices.copy(time = it)) }, labelResMapper = WorldLook::timeLabelRes)
+        row(WorldLook.WEATHERS, choices.weather, onPick = { onChoices(choices.copy(weather = it)) }, labelResMapper = WorldLook::weatherLabelRes)
     }
 }

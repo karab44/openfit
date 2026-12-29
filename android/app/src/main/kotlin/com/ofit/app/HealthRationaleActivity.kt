@@ -1,4 +1,6 @@
 package com.ofit.app
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,7 +28,7 @@ class HealthRationaleActivity : ComponentActivity() {
                     Modifier.fillMaxSize().background(Color(0xFF111114)).padding(48.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text("OpenFit and Health Connect", color = Color.White, fontSize = 32.sp)
+                    Text(stringResource(R.string.misc_openfit_health_connect), color = Color.White, fontSize = 32.sp)
                     Text(
                         "When you turn it on, OpenFit writes each treadmill workout you finish to Health Connect: " +
                             "when it started and ended, walking or running, distance, calories, climb, heart rate and speed. " +
@@ -35,7 +37,7 @@ class HealthRationaleActivity : ComponentActivity() {
                         color = Color(0xCCFFFFFF),
                         fontSize = 18.sp,
                     )
-                    Button(onClick = { finish() }) { Text("Close") }
+                    Button(onClick = { finish() }) { Text(stringResource(R.string.action_close)) }
                 }
             }
         }

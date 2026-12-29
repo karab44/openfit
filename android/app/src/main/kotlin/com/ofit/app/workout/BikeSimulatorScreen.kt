@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -144,7 +146,7 @@ fun BikeSimulatorScreen(ftpWatts: Int?, weightKg: Double?, onBack: () -> Unit) {
                         )
                     }
                     Reading("CADENCE", "${shown?.cadenceRpm ?: 0}", "rpm", Color(0xFF38BDF8), Modifier.weight(1f)) {
-                        Text("target ${targetCadence.toInt()}", fontSize = 13.sp, color = Color(0xCCFFFFFF))
+                        Text(stringResource(R.string.target_cadence, targetCadence.toInt()), fontSize = 13.sp, color = Color(0xCCFFFFFF))
                     }
                     Reading("SPEED", "%.1f".format(units.speedFromKph(shown?.speedKph ?: 0.0)), units.speedUnit, Color(0xFF4ADE80), Modifier.weight(1f)) {
                         Text("road ${"%+.0f".format(grade)} %", fontSize = 13.sp, color = Color(0xCCFFFFFF))
@@ -184,7 +186,7 @@ fun BikeSimulatorScreen(ftpWatts: Int?, weightKg: Double?, onBack: () -> Unit) {
                             Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(POWER_ZONE_COLOURS[z - 1].copy(alpha = if (zones.zoneOf(targetWatts.toInt()) == z) 1f else 0.35f))
                                 .clickable { targetWatts = zones.targetFor(z).toFloat(); intervals = false },
                             contentAlignment = Alignment.Center,
-                        ) { Text("Z$z", fontWeight = FontWeight.Bold, color = Color(0xFF111111), fontSize = 16.sp) }
+                        ) { Text(stringResource(R.string.zone_format, z), fontWeight = FontWeight.Bold, color = Color(0xFF111111), fontSize = 16.sp) }
                     }
                 }
                 Label("CADENCE  ${targetCadence.toInt()} rpm")
@@ -201,12 +203,12 @@ fun BikeSimulatorScreen(ftpWatts: Int?, weightKg: Double?, onBack: () -> Unit) {
         }
         if (wide) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                com.ofit.app.ui.ScreenHeader("Bike simulator", "Try the cyclist's screens and coach with a made-up bike", onBack = onBack)
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_bike_simulator), stringResource(R.string.screen_bike_simulator_sub), onBack = onBack)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) { content(Modifier.weight(1.5f), Modifier.weight(1f)) }
             }
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                com.ofit.app.ui.ScreenHeader("Bike simulator", "Try the cyclist's screens and coach with a made-up bike", onBack = onBack)
+                com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_bike_simulator), stringResource(R.string.screen_bike_simulator_sub), onBack = onBack)
                 content(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
             }
         }

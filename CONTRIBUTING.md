@@ -14,7 +14,7 @@ most projects.
 1. Keep each pull request to one change.
 2. Put logic in `android/protocol` with unit tests. Pull requests that touch the protocol, the
    workout engine or `SafetyLimits` need tests that show the new behaviour.
-3. Run `gradle :protocol:test :app:testDebugUnitTest :app:assembleDebug` (and `npm test` in
+3. Run `./gradlew :protocol:test :app:testDebugUnitTest :app:assembleDebug` (and `npm test` in
    `backend/` if you changed it) before you push.
 4. If you tested on a real treadmill, say which machine and console, and what you checked. Never
    test belt control without the safety key clipped on.

@@ -1,4 +1,5 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.filled.FastForward
@@ -467,7 +468,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                 "distance" to "Distance", "speed" to "Speed", "avgspeed" to "Average speed", "vert" to "Vertical gain", "cadence" to "Average cadence", "tss" to "Training stress", "heart" to "Heart rate", "avgheart" to "Average heart rate")
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { editTiles = false },
-                title = { Text("Top bar stats (up to 6)") },
+                title = { Text(stringResource(R.string.visual_editor_top_bar_stats)) },
                 text = {
                     @OptIn(ExperimentalLayoutApi::class)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -483,7 +484,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                         }
                     }
                 },
-                confirmButton = { androidx.compose.material3.TextButton(onClick = { editTiles = false }) { Text("Done") } },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { editTiles = false }) { Text(stringResource(R.string.done)) } },
             )
         }
         if (designingCoach) {
@@ -503,26 +504,26 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 138.dp).clip(RoundedCornerShape(50)).background(Color(0xCC0F3D2E)).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("COOLING DOWN · ${clock(snap.totalRemainingMillis)} left · easy spin", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                androidx.compose.material3.TextButton(onClick = { engine.end() }) { Text("End cool-down") }
+                Text(stringResource(R.string.cooling_down_status, clock(snap.totalRemainingMillis)), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                androidx.compose.material3.TextButton(onClick = { engine.end() }) { Text(stringResource(R.string.workout_run_end_cool_down)) }
             }
         }
         if (askEnd) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { askEnd = false },
-                title = { Text("End the ride?") },
-                text = { Text("You will see your numbers so far.") },
-                confirmButton = { androidx.compose.material3.TextButton(onClick = { askEnd = false; engine.end() }) { Text("End ride") } },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { askEnd = false }) { Text("Keep going") } },
+                title = { Text(stringResource(R.string.ride_end_confirm)) },
+                text = { Text(stringResource(R.string.heart_rate_you_will_see)) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { askEnd = false; engine.end() }) { Text(stringResource(R.string.ride_end)) } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { askEnd = false }) { Text(stringResource(R.string.keep_going)) } },
             )
         }
         if (askLeave) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { askLeave = false },
-                title = { Text("Leave the ride?") },
-                text = { Text("The ride so far is not saved.") },
-                confirmButton = { androidx.compose.material3.TextButton(onClick = { askLeave = false; onBack() }) { Text("Leave") } },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { askLeave = false }) { Text("Keep going") } },
+                title = { Text(stringResource(R.string.ride_leave_confirm)) },
+                text = { Text(stringResource(R.string.ride_not_saved)) },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { askLeave = false; onBack() }) { Text(stringResource(R.string.workout_list_leave)) } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { askLeave = false }) { Text(stringResource(R.string.keep_going)) } },
             )
         }
 
@@ -540,7 +541,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                     Modifier.width(640.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF16181D)).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text("Ride complete", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ride_complete), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text(program.name, color = Color(0xAAFFFFFF))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Stat("TIME", clock(snap.totalElapsedMillis))
@@ -555,7 +556,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                         Stat("VERT GAIN", "%.0f %s".format(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) vertGain * 3.281 else vertGain, if (units == com.ofit.protocol.UnitSystem.IMPERIAL) "ft" else "m"))
                         if (hrHist.isNotEmpty()) Stat("HEART RATE", "${hrHist.average().toInt()} avg · ${hrHist.max()} max")
                     }
-                    Text("Time in each power zone", fontSize = 12.sp, color = Color(0x99FFFFFF))
+                    Text(stringResource(R.string.heart_rate_time_zones), fontSize = 12.sp, color = Color(0x99FFFFFF))
                     Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         (1..7).forEach { z ->
                             val secs = stats.secondsInZone(z)

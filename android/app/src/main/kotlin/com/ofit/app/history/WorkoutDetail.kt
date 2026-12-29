@@ -1,4 +1,6 @@
 package com.ofit.app.history
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.Star
@@ -66,13 +68,13 @@ fun WorkoutDetail(
     if (confirmDiscard && onDiscard != null) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Don't save this workout?") },
-            text = { Text("It will be removed from History, your streaks and badges, and Health Connect if it was sent there.") },
+            title = { Text(stringResource(R.string.workout_list_discard_workout)) },
+            text = { Text(stringResource(R.string.workout_list_delete_warning)) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmDiscard = false; onDiscard() }) { Text("Don't save") }
+                androidx.compose.material3.TextButton(onClick = { confirmDiscard = false; onDiscard() }) { Text(stringResource(R.string.workout_list_discard)) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmDiscard = false }) { Text("Keep it") }
+                androidx.compose.material3.TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.workout_list_keep_it)) }
             },
         )
     }
@@ -104,7 +106,7 @@ fun WorkoutDetail(
                 com.ofit.app.ui.BackButton(onClick = onClose)
                 if (title != null) {
                     Spacer(Modifier.width(12.dp))
-                    OutlinedButton(onClick = onClose) { Text("Done") }
+                    OutlinedButton(onClick = onClose) { Text(stringResource(R.string.hud_done)) }
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
@@ -119,15 +121,15 @@ fun WorkoutDetail(
                     )
                 }
                 if (onDiscard != null) {
-                    androidx.compose.material3.TextButton(onClick = { confirmDiscard = true }) { Text("Don't save") }
+                    androidx.compose.material3.TextButton(onClick = { confirmDiscard = true }) { Text(stringResource(R.string.workout_list_discard)) }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (onRepeat != null) {
-                    androidx.compose.material3.Button(onClick = onRepeat) { Text("Repeat workout") }
+                    androidx.compose.material3.Button(onClick = onRepeat) { Text(stringResource(R.string.workout_list_repeat_workout)) }
                     Spacer(Modifier.width(12.dp))
                 }
                 androidx.compose.material3.OutlinedButton(onClick = { saver.launch(com.ofit.protocol.TcxWriter.fileName(entry)) }) {
-                    Text("Export TCX")
+                    Text(stringResource(R.string.action_export_tcx))
                 }
             }
             exported?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
@@ -178,13 +180,13 @@ private fun RatingCard(entry: HistoryEntry, onRate: ((Int?, String?) -> Unit)?) 
         horizontalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         Column {
-            Text("How was it?", style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.misc_how_was_it), style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
             Row {
                 (1..5).forEach { n ->
                     val on = (stars ?: 0) >= n
                     androidx.compose.material3.Icon(
                         if (on) androidx.compose.material.icons.Icons.Filled.Star else androidx.compose.material.icons.Icons.Outlined.StarBorder,
-                        contentDescription = "$n star" + if (n == 1) "" else "s",
+                        contentDescription = stringResource(if (n == 1) R.string.cd_star else R.string.cd_stars),
                         tint = if (on) Color(0xFFFFC857) else Color(0x66FFFFFF),
                         modifier = Modifier
                             .size(48.dp)
@@ -195,7 +197,7 @@ private fun RatingCard(entry: HistoryEntry, onRate: ((Int?, String?) -> Unit)?) 
             }
         }
         Column {
-            Text("How did it feel?", style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
+            Text(stringResource(R.string.misc_how_did_it_feel), style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(HistoryEntry.FEEL_EASY to "Too easy", HistoryEntry.FEEL_RIGHT to "Just right", HistoryEntry.FEEL_HARD to "Too hard").forEach { (key, label) ->
                     androidx.compose.material3.FilterChip(
@@ -208,7 +210,7 @@ private fun RatingCard(entry: HistoryEntry, onRate: ((Int?, String?) -> Unit)?) 
             }
         }
         if (onRate != null && stars == null && feel == null) {
-            Text("Rate it to see how your workouts feel over time.", color = Color(0x99FFFFFF), modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.misc_rate_it), color = Color(0x99FFFFFF), modifier = Modifier.weight(1f))
         }
     }
 }

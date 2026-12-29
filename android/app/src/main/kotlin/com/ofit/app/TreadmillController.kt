@@ -199,6 +199,7 @@ class TreadmillController(context: Context) {
             useServer = { secrets.useServer.value },
             baseUrl = { secrets.serverUrl.value },
             youtubeKey = { secrets.youtubeKey() },
+            context = appContext,
         ).also { com.ofit.app.library.LibraryApi.shared = it },
         workouts = workouts,
         onMessage = { message -> _message.value = message },

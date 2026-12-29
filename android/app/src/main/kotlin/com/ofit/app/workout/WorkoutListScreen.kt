@@ -1,4 +1,6 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.stringResource
+import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.ui.focus.focusProperties
@@ -108,7 +110,7 @@ fun WorkoutListScreen(
     pendingRoute?.let { route ->
         AlertDialog(
             onDismissRequest = { pendingRoute = null },
-            title = { Text("One way, or there and back?") },
+            title = { Text(stringResource(R.string.workout_list_one_way_or_back)) },
             text = {
                 Text(
                     "This route ends %.1f km from where it starts. There and back walks it out, turns round and comes home: the hills you climbed on the way out are the ones you come down.".format(
@@ -117,10 +119,10 @@ fun WorkoutListScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { pendingRoute = null; openRoute(com.ofit.protocol.GpxRoute.outAndBack(route)) }) { Text("There and back") }
+                TextButton(onClick = { pendingRoute = null; openRoute(com.ofit.protocol.GpxRoute.outAndBack(route)) }) { Text(stringResource(R.string.workout_list_there_and_back)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRoute = null; openRoute(route) }) { Text("One way") }
+                TextButton(onClick = { pendingRoute = null; openRoute(route) }) { Text(stringResource(R.string.workout_list_one_way)) }
             },
         )
     }
@@ -148,10 +150,10 @@ fun WorkoutListScreen(
     if (choosingTemplate) {
         AlertDialog(
             onDismissRequest = { choosingTemplate = false },
-            title = { Text("New workout") },
+            title = { Text(stringResource(R.string.workout_list_new_workout)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Start from one of these, then change anything in the editor.", color = Muted)
+                    Text(stringResource(R.string.workout_list_start_from_template), color = Muted)
                     Card(
                         Modifier.fillMaxWidth().clickable {
                             choosingTemplate = false
@@ -160,8 +162,8 @@ fun WorkoutListScreen(
                         shape = RoundedCornerShape(12.dp),
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Text("From a GPX route file", fontWeight = FontWeight.Bold)
-                            Text("A walk or run you recorded or downloaded: its hills become the incline, at a pace you set.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                            Text(stringResource(R.string.workout_list_from_gpx), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.workout_list_gpx_description), style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
                     }
                     com.ofit.protocol.WorkoutTemplates.all.forEach { template ->
@@ -187,7 +189,7 @@ fun WorkoutListScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { choosingTemplate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { choosingTemplate = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     var confirmDelete by remember { mutableStateOf<SavedWorkout?>(null) }
@@ -205,7 +207,7 @@ fun WorkoutListScreen(
     confirmShare?.let { saved ->
         AlertDialog(
             onDismissRequest = { confirmShare = null },
-            title = { Text("Share this workout?") },
+            title = { Text(stringResource(R.string.workout_list_share)) },
             text = {
                 Text(
                     "\"${saved.program.name}\" will be visible to everyone using the app, and anyone " +
@@ -213,14 +215,14 @@ fun WorkoutListScreen(
                         "name or anything else about you. It cannot be taken back from here.",
                 )
             },
-            confirmButton = { Button(onClick = { confirmShare = null; onShare(saved) }) { Text("Share") } },
-            dismissButton = { TextButton(onClick = { confirmShare = null }) { Text("Cancel") } },
+            confirmButton = { Button(onClick = { confirmShare = null; onShare(saved) }) { Text(stringResource(R.string.action_share)) } },
+            dismissButton = { TextButton(onClick = { confirmShare = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (ridesMenu) {
         AlertDialog(
             onDismissRequest = { ridesMenu = false },
-            title = { Text("Routes and rides") },
+            title = { Text(stringResource(R.string.ride_routes_and_rides)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOfNotNull(
@@ -235,18 +237,18 @@ fun WorkoutListScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { ridesMenu = false }) { Text("Close") } },
+            dismissButton = { TextButton(onClick = { ridesMenu = false }) { Text(stringResource(R.string.action_close)) } },
         )
     }
     confirmDelete?.let { saved ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("Delete \"${saved.program.name}\"?") },
-            text = { Text("It is removed from this tablet. Your history of runs is kept.") },
+            title = { Text(stringResource(R.string.delete_workout_confirm, saved.program.name)) },
+            text = { Text(stringResource(R.string.delete_workout_warning)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = null; onDelete(saved) }) { Text("Delete", color = Danger) }
+                TextButton(onClick = { confirmDelete = null; onDelete(saved) }) { Text(stringResource(R.string.action_delete), color = Danger) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Keep") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.workout_list_keep)) } },
         )
     }
 
@@ -293,29 +295,29 @@ fun WorkoutListScreen(
     ) {
         // Header: title, count and the main actions, kept compact.
         com.ofit.app.ui.ScreenHeader(
-            "Workouts",
-            "${workouts.size} runs · ${rides.size} rides",
+            stringResource(R.string.workout_list_title),
+            stringResource(R.string.workout_list_subtitle, workouts.size, rides.size),
             onBack = onBack,
         ) {
             Button(onClick = { choosingTemplate = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("New")
+                Text(stringResource(R.string.series_new))
             }
             OutlinedButton(onClick = onFindVideo) {
                 Icon(Icons.Filled.Search, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("From a video")
+                Text(stringResource(R.string.workout_list_from_video))
             }
             OutlinedButton(onClick = onLibrary) {
                 Icon(Icons.Filled.Public, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Community")
+                Text(stringResource(R.string.label_community))
             }
             if (onVirtualRoutes != null) OutlinedButton(onClick = { ridesMenu = true }) {
                 Icon(Icons.Filled.Terrain, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Routes")
+                Text(stringResource(R.string.label_routes))
             }
         }
 
@@ -324,20 +326,31 @@ fun WorkoutListScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search your workouts") },
+                placeholder = { Text(stringResource(R.string.workout_list_search)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.width(260.dp).remoteTextField(),
             )
-            listOf("All", "Favourites", "With video", "Under 20 min", "40 min +").forEach { option ->
-                androidx.compose.material3.FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(option) })
+            listOf(
+                "All" to R.string.filter_all,
+                "Favourites" to R.string.filter_favourites,
+                "With video" to R.string.filter_with_video,
+                "Under 20 min" to R.string.filter_under_20_min,
+                "40 min +" to R.string.filter_40_min_plus,
+            ).forEach { (option, labelRes) ->
+                androidx.compose.material3.FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(labelRes)) })
             }
             Spacer(Modifier.weight(1f))
-            listOf("Recent", "Name", "Shortest", "Longest").forEach { option ->
+            listOf(
+                "Recent" to R.string.sort_recent,
+                "Name" to R.string.sort_name,
+                "Shortest" to R.string.sort_shortest,
+                "Longest" to R.string.sort_longest,
+            ).forEach { (option, labelRes) ->
                 val on = option == sort
                 Text(
-                    option,
+                    stringResource(labelRes),
                     maxLines = 1,
                     softWrap = false,
                     color = if (on) Ink else Color.White,
@@ -352,16 +365,20 @@ fun WorkoutListScreen(
         }
         // Sport, effort and type.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf("All", "Run", "Ride").forEach { option ->
-                androidx.compose.material3.FilterChip(selected = sport == option, onClick = { sport = option; lastSport = option }, label = { Text(option) })
+            listOf(
+                "All" to R.string.filter_all,
+                "Run" to R.string.sport_run,
+                "Ride" to R.string.sport_ride,
+            ).forEach { (option, labelRes) ->
+                androidx.compose.material3.FilterChip(selected = sport == option, onClick = { sport = option; lastSport = option }, label = { Text(stringResource(labelRes)) })
             }
             Spacer(Modifier.width(14.dp))
             LEVEL_FILTERS.forEach { option ->
-                androidx.compose.material3.FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(option) })
+                androidx.compose.material3.FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(stringResource(levelFilterLabelRes(option))) })
             }
             Spacer(Modifier.width(14.dp))
             KIND_FILTERS.forEach { option ->
-                androidx.compose.material3.FilterChip(selected = kindFilter == option, onClick = { kindFilter = option }, label = { Text(option) })
+                androidx.compose.material3.FilterChip(selected = kindFilter == option, onClick = { kindFilter = option }, label = { Text(stringResource(kindFilterLabelRes(option))) })
             }
         }
 
@@ -371,17 +388,17 @@ fun WorkoutListScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("No workouts yet", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Build one on the timeline, make one from a video, or save one from the community.")
+                Text(stringResource(R.string.no_workouts_yet), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.workout_list_build_timeline))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { choosingTemplate = true }) { Text("New workout") }
-                    OutlinedButton(onClick = onFindVideo) { Text("From a video") }
+                    Button(onClick = { choosingTemplate = true }) { Text(stringResource(R.string.workout_list_new_workout)) }
+                    OutlinedButton(onClick = onFindVideo) { Text(stringResource(R.string.workout_list_from_video)) }
                 }
             }
             return@Column
         }
         if (shown.isEmpty()) {
-            Text(if (query.isBlank()) "No workouts match these filters." else "Nothing matches \"$query\".", style = MaterialTheme.typography.bodyLarge)
+            Text(if (query.isBlank()) stringResource(R.string.no_workouts_match_filters) else stringResource(R.string.nothing_matches_query, query), style = MaterialTheme.typography.bodyLarge)
             return@Column
         }
 
@@ -456,7 +473,7 @@ private fun WorkoutCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                    Text("Video", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.label_video), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -478,7 +495,7 @@ private fun WorkoutCard(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Start", maxLines = 1, softWrap = false)
+                    Text(stringResource(R.string.start), maxLines = 1, softWrap = false)
                 }
                 CardIcon(
                     if (favourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
