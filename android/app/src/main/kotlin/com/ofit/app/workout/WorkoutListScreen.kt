@@ -4,7 +4,6 @@ import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
 import com.ofit.app.ui.theme.remoteTextField
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Favorite
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -31,8 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import com.ofit.app.ui.MenuButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +65,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ofit.app.data.SavedWorkout
@@ -79,7 +78,6 @@ import com.ofit.app.data.SavedWorkout
  * A program is a list of speed and incline steps. It is stored on the device, so it is available
  * with no network and no account.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WorkoutListScreen(
     workouts: List<SavedWorkout>,
@@ -305,8 +303,11 @@ fun WorkoutListScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            // Tighter than the 16.dp/14.dp this had: every dp taken off the header and the filter
+            // rows is a dp the grid gets, and the grid has to fit a whole tile or its buttons are
+            // unreachable by remote. See TILE_PICTURE_HEIGHT.
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Header: title, count and the main actions, kept compact.
         com.ofit.app.ui.ScreenHeader(
@@ -336,10 +337,16 @@ fun WorkoutListScreen(
             }
         }
 
-        // Search and filters. A FlowRow, not a Row: the search box and five filter chips together
-        // are wider than a phone or a TV viewport, and in a single Row the chips were pushed off
-        // the right-hand edge and could not be reached with a remote.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Search, filters and sort: one row that scrolls sideways rather than wrapping, the way the
+        // Serie screen's filters do. Together they are far wider than a phone or a TV viewport, so a
+        // FlowRow pushed the sort pills onto lines of their own, and Polish "Najkrótsze" and
+        // "Najdłuższe" are wider than the English and made that worse. A scrollable Row keeps every
+        // pill composed and brings the focused one into view, so a TV remote still reaches them all.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -358,16 +365,7 @@ fun WorkoutListScreen(
             ).forEach { (option, labelRes) ->
                 androidx.compose.material3.FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(stringResource(labelRes)) })
             }
-        }
-        // Sort: one row that scrolls sideways rather than wrapping, so Recent, Name, Shortest and
-        // Longest stay together in every language. Polish "Najkrótsze" and "Najdłuższe" are wider
-        // than the English, and in a FlowRow they fell onto a line of their own. A scrollable
-        // container still brings the focused pill into view, so a TV remote reaches all four.
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+            Spacer(Modifier.width(14.dp))
             listOf(
                 "Recent" to R.string.sort_recent,
                 "Name" to R.string.sort_name,
@@ -389,8 +387,13 @@ fun WorkoutListScreen(
                 )
             }
         }
-        // Sport, effort and type.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Sport, effort and type: the same one scrollable row, so "Bieg" and "Bieg-spacer" stay
+        // beside "Spacer" instead of falling onto a line of their own.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             listOf(
                 "All" to R.string.filter_all,
                 "Run" to R.string.sport_run,
@@ -432,7 +435,7 @@ fun WorkoutListScreen(
             columns = GridCells.Adaptive(minSize = 340.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(bottom = 8.dp),
         ) {
             gridItems(shown, key = { if (it is SavedWorkout) it.id else "ride:" + (it as com.ofit.protocol.RideProgram).name }) { item ->
                 if (item is com.ofit.protocol.RideProgram) { RideCard(item, Modifier.fillMaxWidth()) { onPickRide(item) }; return@gridItems }
@@ -463,6 +466,18 @@ private val Danger = Color(0xFFF87171)
 private val Muted = Color(0x99FFFFFF)
 private val Ink = Color(0xFF111111)
 
+/**
+ * Tile geometry for the workout grid, shared by the run tile and the ride tile so the two come out
+ * exactly the same size. A LazyVerticalGrid row is as tall as its tallest item, so equal parts are
+ * what keeps the rows even.
+ *
+ * The numbers are also a budget. On a 1080p TV the grid viewport is ~289dp: the header and the two
+ * filter rows sit outside the grid and always take ~235dp of the 540dp screen. Picture + text has
+ * to come in under that, or the buttons are unreachable by remote no matter where focus scrolls.
+ */
+internal val TILE_PICTURE_HEIGHT = 160.dp
+internal val TILE_TEXT_HEIGHT = 100.dp
+
 @Composable
 private fun WorkoutCard(
     saved: SavedWorkout,
@@ -478,13 +493,24 @@ private fun WorkoutCard(
 ) {
     val p = saved.program
     val accent = MaterialTheme.colorScheme.primary
+    // A TV remote (issue #2, the same wiring HistoryScreen uses): OK on the card drops focus onto
+    // Start instead of starting the run, so the six controls are one RIGHT away and LEFT comes back
+    // to the card. This also retires the old reason for canFocus = false — the card click no longer
+    // duplicates Start, it hands focus to it.
+    val cardFocus = remember { FocusRequester() }
+    val startFocus = remember { FocusRequester() }
     Card(
+        // Focusable on purpose. With canFocus = false the card was not a focus stop, so Compose only
+        // scrolled to the focused *button* and left the picture above the fold — the tile is taller
+        // than it looks and a LazyVerticalGrid row will not keep its neighbours in view. Making the
+        // card the stop (as RideCard already is) is what brings the whole tile on screen.
         modifier = Modifier.fillMaxWidth()
-            .focusProperties { canFocus = false } // TV remote: the card's Start button does the same (issue #2)
-            .clickable(onClick = onRun),
+            .focusRequester(cardFocus)
+            .focusProperties { right = startFocus }
+            .clickable(onClick = { startFocus.requestFocus() }),
         shape = RoundedCornerShape(18.dp),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+        Box(Modifier.fillMaxWidth().height(TILE_PICTURE_HEIGHT)) {
             com.ofit.app.browse.WorkoutArt(videoId, p.steps, accent, Modifier.fillMaxSize())
             Badge(formatClock(p.totalDurationSeconds), Modifier.align(Alignment.BottomEnd))
             RatingBadges(com.ofit.protocol.WorkoutRating.of(p), Modifier.align(Alignment.BottomStart).padding(10.dp))
@@ -503,10 +529,12 @@ private fun WorkoutCard(
                 }
             }
         }
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(10.dp).height(TILE_TEXT_HEIGHT), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val maxSpeed = p.steps.maxOfOrNull { it.speedKph } ?: 0.0
             val maxIncline = p.steps.maxOfOrNull { it.inclinePercent } ?: 0.0
+            // One line, like the name above it: a long Polish summary used to wrap and make this
+            // tile taller than the ones beside it.
             Text(
                 pluralStringResource(
                     R.plurals.workout_list_steps_summary,
@@ -517,12 +545,13 @@ private fun WorkoutCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xB3FFFFFF),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onRun,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).focusRequester(startFocus).focusProperties { left = cardFocus },
                     contentPadding = PaddingValues(horizontal = 10.dp),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)

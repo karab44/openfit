@@ -209,11 +209,13 @@ internal fun RideCard(w: RideProgram, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF16181D)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(20.dp)).clickable(onClick = onClick),
     ) {
-        RideShape(w, Modifier.fillMaxWidth().height(96.dp))
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        // Same picture height and same text block as the run tile, so the two tiles are the same size.
+        RideShape(w, Modifier.fillMaxWidth().height(TILE_PICTURE_HEIGHT))
+        Column(Modifier.padding(10.dp).height(TILE_TEXT_HEIGHT), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(RideLabels.programTitle(w), fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
             Text(stringResource(R.string.hardest_ftp_percent, w.hardestPercent), fontSize = 12.sp, color = Color(0xAAFFFFFF))
-            Text(RideLabels.programDescription(w), fontSize = 12.sp, color = Color(0x99FFFFFF), maxLines = 3, lineHeight = 15.sp, modifier = Modifier.height(48.dp))
+            // weight, not a fixed height: the blurb takes whatever the shared block leaves.
+            Text(RideLabels.programDescription(w), fontSize = 12.sp, color = Color(0x99FFFFFF), maxLines = 3, lineHeight = 15.sp, modifier = Modifier.weight(1f))
         }
     }
 }

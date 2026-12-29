@@ -8,11 +8,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,7 +102,6 @@ fun filterCommunity(
  * My workouts, with search and filters. A workout here is only its steps and a YouTube video id;
  * saving one puts the steps on this tablet.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
     entries: List<LibraryEntry>,
@@ -136,12 +135,15 @@ fun LibraryScreen(
             onBack = onBack,
             subtitle = pluralStringResource(R.plurals.library_shared_count, entries.size, entries.size),
         )
-        // FlowRows, not Rows: the search box, five community chips, the sort label and two sort
-        // chips together are wider than a phone or a TV viewport, and in a single Row the sort
-        // chips were pushed off the right-hand edge and could not be reached with a remote.
-        FlowRow(
+        // Search, community filters, the sort label and the sort chips: one row that scrolls
+        // sideways rather than wrapping, the same as the Treningi screen. Together they are far
+        // wider than a phone or a TV viewport, so a FlowRow pushed "Najlepiej oceniane" onto a line
+        // of its own. A scrollable Row keeps every chip composed and brings the focused one into
+        // view, so a TV remote still reaches them all.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(
                 value = query,
@@ -159,9 +161,12 @@ fun LibraryScreen(
             FilterChip(selected = !top, onClick = { top = false }, label = { Text(stringResource(R.string.workout_list_newest)) })
             FilterChip(selected = top, onClick = { top = true }, label = { Text(stringResource(R.string.workout_list_top_rated)) })
         }
-        FlowRow(
+        // Effort and type: the same one scrollable row, so "Bieg" and "Bieg-spacer" stay beside
+        // "Spacer" instead of falling onto a line of their own.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             com.ofit.app.workout.LEVEL_FILTERS.forEach { option ->
                 FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(stringResource(com.ofit.app.workout.levelFilterLabelRes(option))) })
