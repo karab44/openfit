@@ -396,6 +396,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                         onChoices = { c -> worldChoices = c; WorldLook.save(context, c) },
                         modifier = Modifier.padding(horizontal = 150.dp),
                         wrap = true,
+                        onOk = { sceneryOpen = false },
                     )
                 }
             }

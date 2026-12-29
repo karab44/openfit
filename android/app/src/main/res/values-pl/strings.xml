@@ -472,6 +472,7 @@
     <string name="action_back">Wstecz</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_close">Zamknij</string>
+    <string name="action_ok">OK</string>
     <string name="action_save">Zapisz</string>
     <string name="action_delete">Usuń</string>
     <string name="action_copy">Kopiuj</string>

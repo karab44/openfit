@@ -27,7 +27,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.zIndex
 
@@ -51,6 +53,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -204,6 +208,9 @@ fun WorkoutRunScreen(
     // The 3D trail's look, for workouts without a video: chosen before Start, or a surprise drawn
     // once each time the screen opens (user request 2026-11-25).
     var sceneryOpen by remember { mutableStateOf(false) }
+    // Whether the before-Start offer of the scenery is still on the table. OK takes it off for good,
+    // so it does not come straight back (user request 2026-12-29).
+    var sceneryDismissed by remember { mutableStateOf(false) }
     var worldChoices by remember { mutableStateOf(WorldLook.choices(context).let { if (land != null) it.copy(land = land) else it }) }
     val surpriseDraw = remember(saved.id) { kotlin.random.Random(System.nanoTime()) .nextInt() }
     val worldLook = remember(worldChoices, surpriseDraw) { WorldLook.resolve(worldChoices, kotlin.random.Random(surpriseDraw)) }
@@ -715,8 +722,14 @@ fun WorkoutRunScreen(
             }
         }
 
-        // Intensity before Start (P7): the same workout, easier or harder.
-        if (onIntensity != null && !snapshot.isActive && !snapshot.isFinished && !awaitingStart && countdown == 0) {
+        // The 3D trail's look, before Start, for a workout without a video.
+        // Before Start, a 3D workout that did not come from Virtual trails picks its scenery here; the scenery button opens it any time.
+        val sceneryVisible = youtubeId == null && videoUri == null && !snapshot.isFinished && !awaitingStart && countdown == 0 &&
+            (sceneryOpen || (land == null && !snapshot.isActive && !sceneryDismissed))
+
+        // Intensity before Start (P7): the same workout, easier or harder. It stands down while the
+        // scenery is open, so the two overlays never fight for the middle of the screen (user 2026-12-29).
+        if (onIntensity != null && !sceneryVisible && !snapshot.isActive && !snapshot.isFinished && !awaitingStart && countdown == 0) {
             IntensityPicker(
                 level = intensity,
                 suggestion = intensitySuggestion,
@@ -728,9 +741,7 @@ fun WorkoutRunScreen(
             )
         }
 
-        // The 3D trail's look, before Start, for a workout without a video.
-        // Before Start, a 3D workout that did not come from Virtual trails picks its scenery here; the scenery button opens it any time.
-        if (youtubeId == null && videoUri == null && !snapshot.isFinished && !awaitingStart && countdown == 0 && (sceneryOpen || (land == null && !snapshot.isActive))) {
+        if (sceneryVisible) {
             SceneryPicker(
                 choices = worldChoices,
                 showing = worldLook,
@@ -738,13 +749,17 @@ fun WorkoutRunScreen(
                     worldChoices = c
                     WorldLook.save(context, c)
                 },
-                // Low on the screen, just above the progress bar and controls: the top is the HUD's
-                // and the intensity picker's (user report 2026-11-25: it covered the top of the HUD).
-                // Between the Incline and Speed cards, not over them (user report 2026-11-25).
+                // The middle of the screen, and wide enough for every choice to show: while it is open
+                // it is the thing to look at and to steer with the remote (user request 2026-12-29).
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 172.dp, start = 160.dp, end = 160.dp),
+                    .align(Alignment.Center)
+                    .padding(horizontal = 40.dp)
+                    .widthIn(max = 900.dp),
+                wrap = true,
+                onOk = {
+                    sceneryOpen = false
+                    sceneryDismissed = true
+                },
             )
         }
 
@@ -929,7 +944,12 @@ private fun IntensityPicker(
     }
 }
 
-/** Landscape, time of day and weather for the 3D trail, as rows of chips; "Surprise me" on each. */
+/**
+ * Landscape, time of day and weather for the 3D trail, as rows of chips; "Surprise me" on each.
+ *
+ * [onOk] puts a confirming button underneath: every pick is applied and saved the moment it is made,
+ * so the button only tells the runner they are done choosing (user request 2026-12-29).
+ */
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 internal fun SceneryPicker(
@@ -939,34 +959,62 @@ internal fun SceneryPicker(
     modifier: Modifier = Modifier,
     /** Wrap the choices onto more lines so every one is visible, instead of scrolling sideways. */
     wrap: Boolean = false,
+    /** Confirms the scenery and puts the picker away; null leaves that to the caller. */
+    onOk: (() -> Unit)? = null,
 ) {
+    // The first landscape chip takes the remote's focus as the picker opens, so a D-pad lands on the
+    // choices instead of staying on the button that opened them (the drawer does the same).
+    val firstChip = remember { FocusRequester() }
+    // The OK button's own requester, so DOWN from it stays inside the overlay.
+    val okFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        // Only takes with a remote or keyboard: in touch mode nothing here is focusable.
+        kotlinx.coroutines.delay(80)
+        runCatching { firstChip.requestFocus() }
+    }
     androidx.compose.foundation.layout.Column(
         modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(androidx.compose.ui.graphics.Color(0xCC0D0D0D))
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            .background(androidx.compose.ui.graphics.Color(0xF00D0D0D))
+            .border(1.dp, androidx.compose.ui.graphics.Color(0x5538BDF8), RoundedCornerShape(24.dp))
+            .padding(horizontal = 24.dp, vertical = 18.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
     ) {
         Text(
             stringResource(R.string.scenery_header) + "  ·  " +
                 stringResource(WorldLook.landLabelRes(showing.land)) + ", " +
                 stringResource(WorldLook.timeLabelRes(showing.time)).lowercase() + ", " + stringResource(WorldLook.weatherLabelRes(showing.weather)).lowercase(),
-            color = androidx.compose.ui.graphics.Color(0xCCFFFFFF),
-            fontSize = 12.sp,
+            color = androidx.compose.ui.graphics.Color.White,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
         @Composable
-        fun row(list: List<Pair<String, String>>, picked: String, onPick: (String) -> Unit, labelResMapper: (String) -> Int) {
+        fun row(
+            list: List<Pair<String, String>>,
+            picked: String,
+            onPick: (String) -> Unit,
+            labelResMapper: (String) -> Int,
+            focusFirst: Boolean = false,
+            /**
+             * Where DOWN from these chips goes. The last row points it at OK: the geometric focus
+             * search skipped the button for the HUD's control bar below even though OK is 20 px away
+             * and the bar is 150 px (measured on the SHIELD, 2026-12-29), so the target is set by hand.
+             */
+            downTo: FocusRequester? = null,
+        ) {
             // Each row scrolls sideways when it is wider than the space between the side cards, or wraps.
             val chips: @Composable () -> Unit = {
-                (listOf(WorldLook.SURPRISE to "Surprise me") + list).forEach { (key, _) ->
+                (listOf(WorldLook.SURPRISE to "Surprise me") + list).forEachIndexed { index, (key, _) ->
                     androidx.compose.material3.FilterChip(
                         selected = picked == key,
                         onClick = { onPick(key) },
+                        modifier = Modifier
+                            .then(if (focusFirst && index == 0) Modifier.focusRequester(firstChip) else Modifier)
+                            .then(downTo?.let { d -> Modifier.focusProperties { down = d } } ?: Modifier),
                         label = { Text(
                             if (key == WorldLook.SURPRISE) stringResource(R.string.scenery_surprise_me)
                             else stringResource(labelResMapper(key)),
-                            fontSize = 13.sp
+                            fontSize = 15.sp
                         ) },
                         shape = RoundedCornerShape(50),
                     )
@@ -983,8 +1031,26 @@ internal fun SceneryPicker(
                 ) { chips() }
             }
         }
-        row(WorldLook.LANDS, choices.land, onPick = { onChoices(choices.copy(land = it)) }, labelResMapper = WorldLook::landLabelRes)
+        row(WorldLook.LANDS, choices.land, onPick = { onChoices(choices.copy(land = it)) }, labelResMapper = WorldLook::landLabelRes, focusFirst = true)
         row(WorldLook.TIMES, choices.time, onPick = { onChoices(choices.copy(time = it)) }, labelResMapper = WorldLook::timeLabelRes)
-        row(WorldLook.WEATHERS, choices.weather, onPick = { onChoices(choices.copy(weather = it)) }, labelResMapper = WorldLook::weatherLabelRes)
+        row(WorldLook.WEATHERS, choices.weather, onPick = { onChoices(choices.copy(weather = it)) }, labelResMapper = WorldLook::weatherLabelRes, downTo = okFocus.takeIf { onOk != null })
+        onOk?.let { ok ->
+            // Full width on purpose. Centred, the button sits far to the right of the left-aligned
+            // chips, and the remote's focus search then skips it for the HUD's control bar below
+            // (measured on the SHIELD: DOWN from the last chip row jumped straight past OK). Spanning
+            // the panel keeps every chip's DOWN landing here.
+            //
+            // DOWN from the button points back at itself, so the remote cannot leave the overlay:
+            // Compose has no FocusDirection.Stop, and FocusProperties.down only takes a FocusRequester.
+            androidx.compose.material3.Button(
+                onClick = ok,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(okFocus)
+                    .focusProperties { down = okFocus },
+            ) {
+                Text(stringResource(R.string.action_ok), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
