@@ -4,7 +4,10 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.res.Configuration
+import android.os.LocaleList
 import android.util.Log
+import com.ofit.app.settings.AppSettings
 
 /**
  * Holds the single long-lived controller.
@@ -17,6 +20,30 @@ class TreadmillApplication : Application() {
     /** The controller, created once for the life of the process. */
     lateinit var controller: TreadmillController
         private set
+
+    /**
+     * Applies the user's display language to the application context.
+     *
+     * [com.ofit.app.MainActivity] wraps its own base context the same way, but that only covers
+     * the activity. Strings read off the application context — the no-treadmill message, the
+     * training-plan notification — would still come out in the system language, so this wraps here
+     * too and the two agree.
+     *
+     * Changing the language in the settings screen recreates the activity but not this object, so
+     * a string resolved here keeps the previous language until the process restarts.
+     */
+    override fun attachBaseContext(base: Context) {
+        val tag = AppSettings.storedLanguage(base)
+        super.attachBaseContext(
+            if (tag.isBlank()) {
+                base
+            } else {
+                val config = Configuration(base.resources.configuration)
+                config.setLocales(LocaleList.forLanguageTags(tag))
+                base.createConfigurationContext(config)
+            },
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()

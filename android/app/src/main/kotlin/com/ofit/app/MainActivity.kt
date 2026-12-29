@@ -82,8 +82,8 @@ class MainActivity : ComponentActivity() {
      */
     override fun attachBaseContext(newBase: Context) {
         // `application` is only set after this method returns, so the controller is not reachable
-        // yet: read the language straight from the global prefs via a throwaway AppSettings.
-        val tag = AppSettings(newBase).language.value
+        // yet: read the language straight from the global prefs.
+        val tag = AppSettings.storedLanguage(newBase)
         appliedLanguage = tag
         val base = if (tag.isBlank()) {
             newBase

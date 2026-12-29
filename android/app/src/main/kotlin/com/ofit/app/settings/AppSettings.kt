@@ -150,5 +150,16 @@ class AppSettings(context: Context, prefsName: String = BASE_PREFS) {
         private const val KEY_AUTO_SPEED = "auto_speed"
         private const val KEY_FULLSCREEN = "fullscreen"
         private const val KEY_LEGAL = "legal_accepted_version"
+
+        /**
+         * The stored display language, read straight from the global prefs.
+         *
+         * Unlike constructing an [AppSettings] this never touches [Context.getApplicationContext],
+         * so it is safe to call from [android.app.Application.attachBaseContext], where the
+         * application object does not exist yet.
+         */
+        fun storedLanguage(context: Context): String =
+            context.getSharedPreferences(BASE_PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_LANGUAGE, "") ?: ""
     }
 }
