@@ -1157,7 +1157,7 @@ private fun HudInclineCard(
                 )
             } else {
                 Text(
-                    text = if (targetIncline != 0.0) "Target %.1f%%".format(targetIncline) else "Program 0.0%",
+                    text = if (targetIncline != 0.0) stringResource(R.string.hud_target_incline, targetIncline) else stringResource(R.string.hud_program_zero_incline),
                     fontSize = 11.sp,
                     color = Color(0x99FFFFFF),
                     maxLines = 1,
@@ -1317,7 +1317,7 @@ private fun HudSpeedCard(
         // Footer: always the same slot, holding the target or the Rejoin button.
         Box(Modifier.fillMaxWidth().height(HUD_FOOTER_HEIGHT), contentAlignment = Alignment.Center) {
             if (!autoSpeed) {
-                Text("You set the speed", fontSize = 11.sp, color = Color(0x99FFFFFF), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(R.string.hud_you_set_the_speed), fontSize = 11.sp, color = Color(0x99FFFFFF), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             } else if (manualOverride) {
                 // The manual value holds across steps until this is tapped (user request 2026-11-24).
                 Text(
@@ -1334,7 +1334,7 @@ private fun HudSpeedCard(
                 )
             } else {
                 Text(
-                    text = if (targetSpeed > 0.0) "Target ${units.speedText(targetSpeed)}" else "Program 0.0",
+                    text = if (targetSpeed > 0.0) stringResource(R.string.hud_target_speed, units.speedText(targetSpeed)) else stringResource(R.string.hud_program_zero),
                     fontSize = 11.sp,
                     color = Color(0x99FFFFFF),
                     maxLines = 1,
@@ -1613,9 +1613,9 @@ private fun HudProfileRibbon(
 
         // What comes next, kept small and centred so it never covers an axis label.
         val nextText = if (snapshot.nextSpeedKph != null) {
-            "Next: %s · %.1f%%".format(units.speedText(snapshot.nextSpeedKph!!), snapshot.nextInclinePercent ?: 0.0)
+            stringResource(R.string.hud_next_speed_incline, units.speedText(snapshot.nextSpeedKph!!), snapshot.nextInclinePercent ?: 0.0)
         } else {
-            "Last step"
+            stringResource(R.string.hud_last_step)
         }
         Box(modifier = Modifier.align(Alignment.TopCenter)) {
             HudPill(text = nextText, tint = HudColors.speed, bg = Color(0x3338BDF8))
@@ -1686,13 +1686,13 @@ internal fun SoundMenuButton(
                     Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    HudSquareButton(Icons.Filled.SkipPrevious, "Previous track", true, {
+                    HudSquareButton(Icons.Filled.SkipPrevious, stringResource(R.string.hud_prev_track), true, {
                         OutsideMusic.key(context, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                     })
-                    HudSquareButton(if (nowPlaying?.playing == true) Icons.Filled.Pause else Icons.Filled.PlayArrow, "Play or pause your music", true, {
+                    HudSquareButton(if (nowPlaying?.playing == true) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(R.string.hud_music_play_pause), true, {
                         OutsideMusic.key(context, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
                     })
-                    HudSquareButton(Icons.Filled.SkipNext, "Next track", true, {
+                    HudSquareButton(Icons.Filled.SkipNext, stringResource(R.string.hud_next_track), true, {
                         OutsideMusic.key(context, android.view.KeyEvent.KEYCODE_MEDIA_NEXT)
                     })
                 }
@@ -1706,7 +1706,7 @@ internal fun SoundMenuButton(
                     ) {
                         HudSquareButton(
                             if (coachVolume <= 0f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                            if (coachVolume <= 0f) "Unmute the coach" else "Mute the coach",
+                            stringResource(if (coachVolume <= 0f) R.string.hud_unmute_coach else R.string.hud_mute_coach),
                             true,
                             {
                                 if (coachVolume > 0f) {
@@ -1720,7 +1720,7 @@ internal fun SoundMenuButton(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                if (coachVolume <= 0f) "Coach voice muted" else "Coach voice  ${(coachVolume * 100).toInt()} %",
+                                if (coachVolume <= 0f) stringResource(R.string.hud_coach_voice_muted) else "Coach voice  ${(coachVolume * 100).toInt()} %",
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -1743,7 +1743,7 @@ internal fun SoundMenuButton(
                 ) {
                     HudSquareButton(
                         if (musicVolume <= 0f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                        if (musicVolume <= 0f) "Unmute music" else "Mute music",
+                        stringResource(if (musicVolume <= 0f) R.string.hud_unmute_music else R.string.hud_mute_music),
                         true,
                         {
                             if (musicVolume > 0f) {
@@ -1777,7 +1777,7 @@ internal fun SoundMenuButton(
                         val silent = volume <= 0 || videoMutedForMusic
                         HudSquareButton(
                             if (silent) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                            if (silent) "Turn the video's sound on" else "Mute the video",
+                            stringResource(if (silent) R.string.hud_video_sound_on else R.string.hud_mute_video),
                             true,
                             {
                                 when {
@@ -1791,9 +1791,9 @@ internal fun SoundMenuButton(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 when {
-                                    videoMutedForMusic -> "Video sound $volume %: muted while your music plays"
-                                    volume <= 0 -> "Video sound off"
-                                    else -> "Video sound  $volume %"
+                                    videoMutedForMusic -> stringResource(R.string.hud_video_sound_muted_music, volume)
+                                    volume <= 0 -> stringResource(R.string.hud_video_sound_off)
+                                    else -> stringResource(R.string.hud_video_sound_level, volume)
                                 },
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,
@@ -1809,10 +1809,9 @@ internal fun SoundMenuButton(
                     // pause each other, so the video carries on muted while music plays (user report 2026-11-24).
                     Text(
                         if (videoMutedForMusic) {
-                            "Your music has the sound. The slider sets the video's level for when the music stops; " +
-                                "tap the speaker to hear the video instead (Android then pauses your music)."
+                            stringResource(R.string.hud_sound_explanation_muted)
                         } else {
-                            "Android plays one app's sound at a time: while your music plays, the video runs muted. The coach's voice plays over both."
+                            stringResource(R.string.hud_sound_explanation)
                         },
                         color = Color(0x99FFFFFF),
                         fontSize = 12.sp,
@@ -1821,10 +1820,10 @@ internal fun SoundMenuButton(
                 }
                 com.ofit.app.ui.theme.OfitMenuDivider()
                 if (apps.isEmpty()) {
-                    com.ofit.app.ui.theme.OfitMenuHeader("No music app found")
+                    com.ofit.app.ui.theme.OfitMenuHeader(stringResource(R.string.hud_no_music_app))
                 } else {
                     // Small pills in a row (user request 2026-11-24), not a full-width item each.
-                    com.ofit.app.ui.theme.OfitMenuHeader("Open a music app")
+                    com.ofit.app.ui.theme.OfitMenuHeader(stringResource(R.string.hud_open_music_app))
                     androidx.compose.foundation.layout.FlowRow(
                         Modifier.width(420.dp).padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2254,11 +2253,11 @@ private fun HudBottomControls(
                 )
                 if (!preview) {
                     com.ofit.app.ui.theme.OfitMenuItem(
-                        text = if (autoSpeed) "Automatic speed: on" else "Automatic speed: off",
+                        text = stringResource(if (autoSpeed) R.string.hud_auto_speed_on_desc else R.string.hud_auto_speed_off_desc),
                         detail = when {
-                            !autoSpeed && snapshot.isActive -> "you set the speed; turning it on takes the belt to the workout's speed"
-                            !autoSpeed -> "you set the speed; the workout sets only the incline"
-                            else -> "the workout sets the belt's speed; turn it off to set your own"
+                            !autoSpeed && snapshot.isActive -> stringResource(R.string.hud_auto_speed_hint_match_off)
+                            !autoSpeed -> stringResource(R.string.hud_auto_speed_hint_off)
+                            else -> stringResource(R.string.hud_auto_speed_hint_on)
                         },
                         icon = Icons.AutoMirrored.Filled.DirectionsWalk,
                         onClick = {
@@ -2429,7 +2428,7 @@ private fun HudHiddenOverlay(
             .clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                 indication = null,
-                onClickLabel = "Show the controls",
+                onClickLabel = stringResource(R.string.hud_a11y_show_controls),
                 onClick = onShow,
             ),
     ) {

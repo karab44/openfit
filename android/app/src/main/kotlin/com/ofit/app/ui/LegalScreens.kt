@@ -234,7 +234,7 @@ private fun DonateCard() {
                 }
                 androidx.compose.material3.OutlinedButton(onClick = {
                     clipboard.setText(androidx.compose.ui.text.AnnotatedString(address))
-                    android.widget.Toast.makeText(context, "$coin address copied", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, context.getString(R.string.coin_address_copied, coin), android.widget.Toast.LENGTH_SHORT).show()
                 }) { Text(stringResource(R.string.action_copy)) }
                 androidx.compose.material3.OutlinedButton(onClick = {
                     val opened = runCatching {
@@ -243,7 +243,7 @@ private fun DonateCard() {
                                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
                     }.isSuccess
-                    if (!opened) android.widget.Toast.makeText(context, "No $coin wallet app found; copy the address instead.", android.widget.Toast.LENGTH_LONG).show()
+                    if (!opened) android.widget.Toast.makeText(context, context.getString(R.string.coin_no_wallet, coin), android.widget.Toast.LENGTH_LONG).show()
                 }) { Text(stringResource(R.string.action_open_wallet)) }
             }
         }

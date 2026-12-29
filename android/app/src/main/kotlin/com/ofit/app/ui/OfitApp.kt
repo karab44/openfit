@@ -240,10 +240,7 @@ fun OfitApp(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.treadmill_still_running)) },
             text = {
-                Text(
-                    "OpenFit closed during a workout and the belt kept going at " +
-                        units.speedText(state.displayedSpeedKph ?: 0.0) + ". Stop it now?",
-                )
+                Text(stringResource(R.string.belt_kept_running, units.speedText(state.displayedSpeedKph ?: 0.0)))
             },
             confirmButton = {
                 androidx.compose.material3.Button(
@@ -728,17 +725,17 @@ fun OfitApp(
                 if (askQuit) {
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { askQuit = false },
-                        title = { Text(if (engine.isCoolingDown) "End the cool-down?" else "End workout?") },
+                        title = { Text(stringResource(if (engine.isCoolingDown) R.string.end_cool_down else R.string.end_workout)) },
                         text = {
                             Text(
-                                when {
-                                    engine.isCoolingDown -> "The belt stops now. The workout is saved to History."
-                                    engine.isRunning && !preview && !autoSpeed -> "A 10-minute cool-down starts: the treadmill goes flat, you slow down " +
-                                        "yourself, and the belt stops at the end. For an instant stop, use E-STOP."
-                                    engine.isRunning && !preview -> "A 10-minute cool-down starts: the belt slows to an easy walk, then stops. " +
-                                        "For an instant stop, use E-STOP."
-                                    else -> "The workout ends here and is saved to History if it ran at least a minute."
-                                },
+                                stringResource(
+                                    when {
+                                        engine.isCoolingDown -> R.string.end_workout_body
+                                        engine.isRunning && !preview && !autoSpeed -> R.string.end_workout_body_auto
+                                        engine.isRunning && !preview -> R.string.cool_down_body
+                                        else -> R.string.end_workout_short_body
+                                    },
+                                ),
                             )
                         },
                         confirmButton = {
@@ -747,11 +744,13 @@ fun OfitApp(
                                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFDC2626)),
                             ) {
                                 Text(
-                                    when {
-                                        engine.isCoolingDown -> "Stop the belt"
-                                        engine.isRunning && !preview -> "Start cool-down"
-                                        else -> "End workout"
-                                    },
+                                    stringResource(
+                                        when {
+                                            engine.isCoolingDown -> R.string.stop_the_belt
+                                            engine.isRunning && !preview -> R.string.start_cool_down
+                                            else -> R.string.end_workout_action
+                                        },
+                                    ),
                                 )
                             }
                         },
@@ -1185,7 +1184,7 @@ private fun ControlScreen(
         var showAdvanced by remember { mutableStateOf(false) }
         if (state.readiness == MachineReadiness.LOCKED || state.readiness == MachineReadiness.UNKNOWN) {
             androidx.compose.material3.TextButton(onClick = { showAdvanced = !showAdvanced }) {
-                Text(if (showAdvanced) "Hide advanced" else "Advanced: enter an unlock code by hand")
+                Text(stringResource(if (showAdvanced) R.string.hide_advanced else R.string.advanced_unlock_prompt))
             }
         }
         if (showAdvanced && (state.readiness == MachineReadiness.LOCKED || state.readiness == MachineReadiness.UNKNOWN)) {
@@ -1302,30 +1301,31 @@ private fun StatusCard(state: TreadmillState, limits: SafetyLimits) {
 @Composable
 private fun MetricsRow(state: TreadmillState) {
     val units = LocalUnits.current
+    val notReported = stringResource(R.string.not_reported)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Metric("Speed", state.displayedSpeedKph?.let { units.speedText(it) } ?: "not reported")
-                Metric("Incline", state.displayedInclinePercent?.let { "%.1f %%".format(it) } ?: "not reported")
+                Metric(stringResource(R.string.speed), state.displayedSpeedKph?.let { units.speedText(it) } ?: notReported)
+                Metric(stringResource(R.string.incline), state.displayedInclinePercent?.let { "%.1f %%".format(it) } ?: notReported)
             }
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Metric("Time", state.elapsedSeconds?.let { formatDuration(it) } ?: "not reported")
-                Metric("Distance", state.distanceMeters?.let { units.distanceText(it.toDouble()) } ?: "not reported")
+                Metric(stringResource(R.string.time), state.elapsedSeconds?.let { formatDuration(it) } ?: notReported)
+                Metric(stringResource(R.string.distance), state.distanceMeters?.let { units.distanceText(it.toDouble()) } ?: notReported)
             }
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Metric("Calories", state.calories?.let { "%.0f".format(it) } ?: "not reported")
-                Metric("Heart rate", state.heartRateBpm?.let { "$it bpm" } ?: "not reported")
+                Metric(stringResource(R.string.calories), state.calories?.let { "%.0f".format(it) } ?: notReported)
+                Metric(stringResource(R.string.heart_rate), state.heartRateBpm?.let { "$it bpm" } ?: notReported)
             }
         }
     }
@@ -1381,16 +1381,14 @@ private fun SpeedCheckCard(state: TreadmillState, controller: TreadmillControlle
     val entered = shown.replace(',', '.').toDoubleOrNull()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Speed check", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.speed_check), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Does the treadmill run faster than OpenFit asks? Start the belt at a walk, wait until it is steady, and " +
-                    "enter the speed on the treadmill's own display, in ${units.speedUnit}. OpenFit then corrects every speed it " +
-                    "sends to this treadmill. It can only slow the belt down.",
+                stringResource(R.string.speed_check_body, units.speedUnit),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (!correction.isNone) {
                 Text(
-                    "Corrected: this treadmill ran %.2f times as fast as it was told.".format(correction.command),
+                    stringResource(R.string.speed_check_corrected, correction.command),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -1399,7 +1397,7 @@ private fun SpeedCheckCard(state: TreadmillState, controller: TreadmillControlle
                 OutlinedTextField(
                     value = shown,
                     onValueChange = { shown = it },
-                    label = { Text("Treadmill shows (${units.speedUnit})") },
+                    label = { Text(stringResource(R.string.speed_check_shows, units.speedUnit)) },
                     singleLine = true,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
@@ -1409,8 +1407,8 @@ private fun SpeedCheckCard(state: TreadmillState, controller: TreadmillControlle
                 Button(
                     enabled = entered != null && state.workoutMode == WorkoutMode.RUNNING,
                     onClick = { entered?.let { controller.correctSpeed(units.speedToKph(it)) }; shown = "" },
-                ) { Text("Correct") }
-                if (!correction.isNone) OutlinedButton(onClick = controller::clearSpeedCorrection) { Text("Remove") }
+                ) { Text(stringResource(R.string.action_correct)) }
+                if (!correction.isNone) OutlinedButton(onClick = controller::clearSpeedCorrection) { Text(stringResource(R.string.action_remove)) }
             }
         }
     }

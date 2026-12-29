@@ -64,35 +64,40 @@ import com.ofit.protocol.RideWorkouts
 fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Unit, onVirtual: () -> Unit = {}, onVideos: () -> Unit = {},
     /** Cross over to My workouts, and open the bike simulator. */
     onRun: (() -> Unit)? = null, onSimulator: (() -> Unit)? = null) {
+    // Stable keys, not display labels: the chips are translated, but the filter state must not change
+    // with the language, and the search below still matches the protocol's canonical workout name.
     var query by remember { mutableStateOf("") }
-    var sort by remember { mutableStateOf("Name") }
-    var filter by remember { mutableStateOf("All") }
-    var levelFilter by remember { mutableStateOf("Any effort") }
+    var sort by remember { mutableStateOf("name") }
+    var filter by remember { mutableStateOf("all") }
+    var levelFilter by remember { mutableStateOf("any") }
     val accent = MaterialTheme.colorScheme.primary
     val all = RideWorkouts.all
+    // The titles the rider actually sees, so search and sort follow the language rather than the
+    // protocol's canonical English name.
+    val titles = all.associateWith { RideLabels.programTitle(it) }
     val shown = all
-        .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+        .filter { query.isBlank() || (titles[it] ?: it.name).contains(query.trim(), ignoreCase = true) }
         .filter {
             when (filter) {
-                "Under 40 min" -> it.totalDurationSeconds < 40 * 60
-                "40 min +" -> it.totalDurationSeconds >= 40 * 60
+                "under40" -> it.totalDurationSeconds < 40 * 60
+                "40plus" -> it.totalDurationSeconds >= 40 * 60
                 else -> true
             }
         }
         .filter {
             when (levelFilter) {
-                "Easy" -> it.hardestPercent < 80
-                "Medium" -> it.hardestPercent in 80..99
-                "Hard" -> it.hardestPercent >= 100
+                "easy" -> it.hardestPercent < 80
+                "medium" -> it.hardestPercent in 80..99
+                "hard" -> it.hardestPercent >= 100
                 else -> true
             }
         }
         .let { list ->
             when (sort) {
-                "Shortest" -> list.sortedBy { it.totalDurationSeconds }
-                "Longest" -> list.sortedByDescending { it.totalDurationSeconds }
-                "Hardest" -> list.sortedByDescending { it.hardestPercent }
-                else -> list.sortedBy { it.name.lowercase() }
+                "shortest" -> list.sortedBy { it.totalDurationSeconds }
+                "longest" -> list.sortedByDescending { it.totalDurationSeconds }
+                "hardest" -> list.sortedByDescending { it.hardestPercent }
+                else -> list.sortedBy { (titles[it] ?: it.name).lowercase() }
             }
         }
     Column(
@@ -100,8 +105,12 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         com.ofit.app.ui.ScreenHeader(
-            "Rides",
-            "${all.size} workouts · " + (if (ftpWatts != null) "targets use your FTP of $ftpWatts W" else "no FTP set, targets use 200 W"),
+            stringResource(R.string.rides_title),
+            stringResource(
+                if (ftpWatts != null) R.string.rides_subtitle_with_ftp else R.string.rides_subtitle_no_ftp,
+                all.size,
+                ftpWatts ?: 200,
+            ),
             onBack = onBack,
         ) {
             Button(onClick = onVirtual) {
@@ -133,14 +142,23 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.width(260.dp).remoteTextField(),
             )
-            listOf("All", "Under 40 min", "40 min +").forEach { option ->
-                FilterChip(selected = filter == option, onClick = { filter = option }, label = { Text(option) })
+            listOf(
+                "all" to R.string.filter_all,
+                "under40" to R.string.rides_filter_under_40_min,
+                "40plus" to R.string.filter_40_min_plus,
+            ).forEach { (key, labelRes) ->
+                FilterChip(selected = filter == key, onClick = { filter = key }, label = { Text(stringResource(labelRes)) })
             }
             Spacer(Modifier.weight(1f))
-            listOf("Name", "Shortest", "Longest", "Hardest").forEach { option ->
-                val on = option == sort
+            listOf(
+                "name" to R.string.sort_name,
+                "shortest" to R.string.sort_shortest,
+                "longest" to R.string.sort_longest,
+                "hardest" to R.string.rides_sort_hardest,
+            ).forEach { (key, labelRes) ->
+                val on = key == sort
                 Text(
-                    option,
+                    stringResource(labelRes),
                     maxLines = 1,
                     softWrap = false,
                     color = if (on) Color(0xFF111111) else Color.White,
@@ -148,18 +166,27 @@ fun RidesScreen(ftpWatts: Int?, onPick: (RideProgram) -> Unit, onBack: () -> Uni
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (on) accent else Color(0x1AFFFFFF))
-                        .clickable { sort = option }
+                        .clickable { sort = key }
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf("Any effort", "Easy", "Medium", "Hard").forEach { option ->
-                FilterChip(selected = levelFilter == option, onClick = { levelFilter = option }, label = { Text(option) })
+            listOf(
+                "any" to R.string.filter_any_effort,
+                "easy" to R.string.filter_easy,
+                "medium" to R.string.filter_medium,
+                "hard" to R.string.filter_hard,
+            ).forEach { (key, labelRes) ->
+                FilterChip(selected = levelFilter == key, onClick = { levelFilter = key }, label = { Text(stringResource(labelRes)) })
             }
         }
         if (shown.isEmpty()) {
-            Text(if (query.isBlank()) "No rides match these filters." else "Nothing matches \"$query\".", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                if (query.isBlank()) stringResource(R.string.rides_no_match_filters)
+                else stringResource(R.string.nothing_matches_query, query.trim()),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 340.dp),
@@ -180,9 +207,9 @@ internal fun RideCard(w: RideProgram, modifier: Modifier, onClick: () -> Unit) {
     ) {
         RideShape(w, Modifier.fillMaxWidth().height(96.dp))
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(w.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
+            Text(RideLabels.programTitle(w), fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
             Text(stringResource(R.string.hardest_ftp_percent, w.hardestPercent), fontSize = 12.sp, color = Color(0xAAFFFFFF))
-            Text(w.description, fontSize = 12.sp, color = Color(0x99FFFFFF), maxLines = 3, lineHeight = 15.sp, modifier = Modifier.height(48.dp))
+            Text(RideLabels.programDescription(w), fontSize = 12.sp, color = Color(0x99FFFFFF), maxLines = 3, lineHeight = 15.sp, modifier = Modifier.height(48.dp))
         }
     }
 }

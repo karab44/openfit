@@ -1,4 +1,5 @@
 package com.ofit.app.workout
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
@@ -252,6 +253,9 @@ fun WorkoutListScreen(
         )
     }
 
+    // The titles the rider actually sees, so search and sort follow the language rather than the
+    // protocol's canonical English name (the same fix RidesScreen uses).
+    val rideTitles = rides.associateWith { RideLabels.programTitle(it) }
     val shownRuns = if (sport == "Ride") emptyList() else workouts
         .filter { query.isBlank() || it.program.name.contains(query.trim(), ignoreCase = true) }
         .filter {
@@ -265,7 +269,7 @@ fun WorkoutListScreen(
         }
         .filter { com.ofit.protocol.WorkoutRating.of(it.program).matches(levelFilter, kindFilter) }
     val shownRides = if (sport == "Run" || filter == "With video" || filter == "Favourites" || kindFilter != KIND_FILTERS[0]) emptyList() else rides
-        .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+        .filter { query.isBlank() || (rideTitles[it] ?: it.name).contains(query.trim(), ignoreCase = true) }
         .filter {
             when (filter) {
                 "Under 20 min" -> it.totalDurationSeconds < 20 * 60
@@ -275,7 +279,14 @@ fun WorkoutListScreen(
         }
         .filter { levelFilter == LEVEL_FILTERS[0] || levelFilter == rideLevel(it) }
     val shown: List<Any> = (shownRuns + shownRides).let { list ->
-        fun nameOf(x: Any) = (if (x is SavedWorkout) x.program.name else (x as com.ofit.protocol.RideProgram).name).lowercase()
+        fun nameOf(x: Any): String {
+            val name = when (x) {
+                is SavedWorkout -> x.program.name
+                is com.ofit.protocol.RideProgram -> rideTitles[x] ?: x.name
+                else -> ""
+            }
+            return name.lowercase()
+        }
         fun secs(x: Any) = if (x is SavedWorkout) x.program.totalDurationSeconds else (x as com.ofit.protocol.RideProgram).totalDurationSeconds
         when (sort) {
             "Name" -> list.sortedBy { nameOf(it) }
@@ -482,7 +493,13 @@ private fun WorkoutCard(
             val maxSpeed = p.steps.maxOfOrNull { it.speedKph } ?: 0.0
             val maxIncline = p.steps.maxOfOrNull { it.inclinePercent } ?: 0.0
             Text(
-                "${p.steps.size} step${if (p.steps.size == 1) "" else "s"} · up to ${speedText(maxSpeed)} · ${"%.0f".format(maxIncline)} %",
+                pluralStringResource(
+                    R.plurals.workout_list_steps_summary,
+                    p.steps.size,
+                    p.steps.size,
+                    speedText(maxSpeed),
+                    "%.0f %%".format(maxIncline),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xB3FFFFFF),
             )

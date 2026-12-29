@@ -210,13 +210,13 @@ fun VisualEditorScreen(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = { playing = !playing }) { Text(if (playing) "Pause" else "Play") }
+                    Button(onClick = { playing = !playing }) { Text(stringResource(if (playing) R.string.hud_btn_pause else R.string.library_play)) }
                     OutlinedButton(onClick = { seekTo(positionMillis / 1000.0 - 10) }) { Text("−10 s") }
                     OutlinedButton(onClick = { seekTo(positionMillis / 1000.0 + 10) }) { Text("+10 s") }
                     Text("${formatClock(positionMillis / 1000)} / ${formatClock(total)}", fontSize = 18.sp)
                     Spacer(Modifier.weight(1f))
                     OutlinedButton(onClick = { filePicker.launch(arrayOf("video/*")) }) {
-                        Text(if (videoFile != null) "Change video file" else "Video file…")
+                        Text(stringResource(if (videoFile != null) R.string.visual_editor_change_video else R.string.visual_editor_pick_video))
                     }
                 }
                 // The run's start and end in the video: the intro and outro are skipped by default
@@ -225,7 +225,7 @@ fun VisualEditorScreen(
                     val here = positionMillis / 1000
                     Text(stringResource(R.string.visual_editor_run_starts), style = MaterialTheme.typography.labelLarge)
                     OutlinedButton(onClick = { introEnd = here.takeIf { it > 0 } }) {
-                        Text(introEnd?.let { formatClock(it) } ?: "at 0:00")
+                        Text(introEnd?.let { formatClock(it) } ?: stringResource(R.string.visual_editor_at_start))
                     }
                     if (introEnd != null) {
                         androidx.compose.material3.TextButton(onClick = { introEnd = null }) { Text(stringResource(R.string.action_clear)) }
@@ -233,15 +233,14 @@ fun VisualEditorScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.visual_editor_run_ends), style = MaterialTheme.typography.labelLarge)
                     OutlinedButton(onClick = { outroStart = here.takeIf { it in 1 until total } }) {
-                        Text(outroStart?.let { formatClock(it) } ?: "at the end")
+                        Text(outroStart?.let { formatClock(it) } ?: stringResource(R.string.visual_editor_at_end))
                     }
                     if (outroStart != null) {
                         androidx.compose.material3.TextButton(onClick = { outroStart = null }) { Text(stringResource(R.string.action_clear)) }
                     }
                 }
                 Text(
-                    "Move the playhead to where the run starts or ends and tap the button to set it there. " +
-                        "Intros and outros are skipped when the workout runs, unless you turn that off.",
+                    stringResource(R.string.visual_editor_run_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0x99FFFFFF),
                 )

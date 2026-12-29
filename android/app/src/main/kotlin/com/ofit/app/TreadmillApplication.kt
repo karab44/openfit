@@ -66,10 +66,10 @@ class TreadmillApplication : Application() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Treadmill connection",
+            getString(R.string.notif_channel_treadmill),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Keeps the connection to the treadmill alive while you work out."
+            description = getString(R.string.notif_channel_treadmill_desc)
         }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(channel)

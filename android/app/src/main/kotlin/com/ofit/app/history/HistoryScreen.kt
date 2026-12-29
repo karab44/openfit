@@ -50,6 +50,7 @@ import com.ofit.protocol.UnitSystem
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
@@ -186,16 +187,16 @@ private fun BestsCard(bests: com.ofit.protocol.PersonalBests, units: UnitSystem,
                 Text(stringResource(R.string.heart_rate_personal_bests), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.series_tap_workout), style = MaterialTheme.typography.bodySmall, color = Color(0x99FFFFFF))
             }
-            bests.longest?.let { e -> Best(hoursMinutes(e.durationSeconds), "longest") { onOpen(e) } }
-            bests.farthest?.let { e -> Best(units.distanceValueText(e.distanceMeters), "farthest (${units.distanceUnitLong})") { onOpen(e) } }
+            bests.longest?.let { e -> Best(hoursMinutes(e.durationSeconds), stringResource(R.string.history_best_longest)) { onOpen(e) } }
+            bests.farthest?.let { e -> Best(units.distanceValueText(e.distanceMeters), stringResource(R.string.history_best_farthest, units.distanceUnitLong)) { onOpen(e) } }
             bests.mostClimb?.let { e ->
-                Best(verticalText(e.verticalGainMeters, units), if (units == UnitSystem.IMPERIAL) "most climb (ft)" else "most climb (m)") { onOpen(e) }
+                Best(verticalText(e.verticalGainMeters, units), stringResource(if (units == UnitSystem.IMPERIAL) R.string.history_best_climb_ft else R.string.history_best_climb_m)) { onOpen(e) }
             }
-            bests.mostCalories?.let { e -> Best("%.0f".format(e.calories ?: 0.0), "most cals (est)") { onOpen(e) } }
+            bests.mostCalories?.let { e -> Best("%.0f".format(e.calories ?: 0.0), stringResource(R.string.history_best_cals)) { onOpen(e) } }
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    "${bests.weekStreak} " + if (bests.weekStreak == 1) "week" else "weeks",
+                    pluralStringResource(R.plurals.history_week_streak, bests.weekStreak, bests.weekStreak),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -224,11 +225,11 @@ private fun TotalsCard(title: String, totals: HistoryTotals, units: UnitSystem, 
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Stat(totals.workouts.toString(), if (totals.workouts == 1) "workout" else "workouts")
-                Stat(hoursMinutes(totals.durationSeconds), "time")
+                Stat(totals.workouts.toString(), pluralStringResource(R.plurals.history_totals_workouts, totals.workouts, totals.workouts))
+                Stat(hoursMinutes(totals.durationSeconds), stringResource(R.string.time))
                 Stat(units.distanceValueText(totals.distanceMeters), units.distanceUnitLong)
-                Stat("%.0f".format(totals.calories), "cals (est)")
-                Stat(verticalText(totals.verticalGainMeters, units), if (units == UnitSystem.IMPERIAL) "ft climbed" else "m climbed")
+                Stat("%.0f".format(totals.calories), stringResource(R.string.history_totals_cals))
+                Stat(verticalText(totals.verticalGainMeters, units), stringResource(if (units == UnitSystem.IMPERIAL) R.string.history_totals_climb_ft else R.string.history_totals_climb_m))
             }
         }
     }

@@ -218,7 +218,7 @@ fun VideoSearchScreen(
                             val tooShortOrLong = video.durationSeconds < 120 || video.durationSeconds > 3600
                             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = { onMakeWorkout(video) }, enabled = !tooShortOrLong) {
-                                    Text(if (tooShortOrLong) "Needs 2 to 60 minutes" else "Make a workout (AI)")
+                                    Text(stringResource(if (tooShortOrLong) R.string.video_needs_2_to_60 else R.string.video_make_workout_ai))
                                 }
                                 // No AI: author it by hand on the timeline while the video plays.
                                 androidx.compose.material3.OutlinedButton(onClick = { onMakeManual(video) }) {
@@ -340,7 +340,7 @@ private fun DoneCard(done: AnalysisState.Done, onKeep: (AnalysisState.Done, Bool
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onKeep(done, share) }) { Text(stringResource(R.string.workout_list_save_workout)) }
-                OutlinedButton(onClick = { previewing = !previewing }) { Text(if (previewing) "Hide preview" else "Preview video") }
+                OutlinedButton(onClick = { previewing = !previewing }) { Text(stringResource(if (previewing) R.string.hide_preview else R.string.preview_video)) }
                 OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.workout_list_discard)) }
             }
         }
@@ -388,7 +388,7 @@ private fun VideoPreviewDialog(video: VideoHit, onClose: () -> Unit, onMakeWorko
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val tooShortOrLong = video.durationSeconds < 120 || video.durationSeconds > 3600
                 Button(onClick = onMakeWorkout, enabled = !tooShortOrLong) {
-                    Text(if (tooShortOrLong) "Needs 2 to 60 minutes" else "Make a workout (AI)")
+                    Text(stringResource(if (tooShortOrLong) R.string.video_needs_2_to_60 else R.string.video_make_workout_ai))
                 }
                 OutlinedButton(onClick = onMakeManual) { Text(stringResource(R.string.series_make_myself)) }
                 Spacer(Modifier.weight(1f))

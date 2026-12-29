@@ -1,5 +1,6 @@
 package com.ofit.app.workout
 import androidx.compose.ui.res.stringResource
+import com.ofit.app.ui.distanceUnitLongLabel
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.filled.FastForward
@@ -355,7 +356,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
             "RESISTANCE", if (level == 0) "--" else "$level", "of 20", Color(0xFFA78BFA), Modifier.align(Alignment.CenterEnd).padding(end = 144.dp),
             up = "+1", down = "-1", onUp = { resistanceTrim += 1 }, onDown = { resistanceTrim -= 1 },
             canUp = phase == RideEngine.Phase.RUNNING && resistanceTrim < 6, canDown = phase == RideEngine.Phase.RUNNING && resistanceTrim > -6,
-            footer = { Text(if (resistanceTrim != 0) "${"%+d".format(resistanceTrim)} from workout" else "As the workout asks", fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
+            footer = { Text(if (resistanceTrim != 0) stringResource(R.string.ride_resistance_trimmed, resistanceTrim) else stringResource(R.string.ride_resistance_as_asked), fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
             sub = "", width = 104.dp,
         )
         // The incline: the workout's grade plus the rider's own change.
@@ -364,7 +365,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
             "INCLINE", "%+.1f".format(grade), "%", Color(0xFF34D399), Modifier.align(Alignment.CenterStart).padding(start = 144.dp),
             up = "+.5", down = "-.5", onUp = { gradeTrim += 0.5 }, onDown = { gradeTrim -= 0.5 },
             canUp = grade < 20.0, canDown = grade > -10.0,
-            footer = { Text(if (gradeTrim != 0.0) "workout ${"%+.1f".format(step?.gradePercent ?: 0.0)} %" else "Course hills", fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
+            footer = { Text(if (gradeTrim != 0.0) stringResource(R.string.ride_grade_workout, step?.gradePercent ?: 0.0) else stringResource(R.string.ride_grade_course), fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
             sub = "", width = 104.dp,
         )
 
@@ -530,7 +531,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
         // The summary.
         if (phase == RideEngine.Phase.DONE) {
             val bestMinute = history.windowed(60) { it.average() }.maxOrNull()
-            val isRamp = program.name.startsWith("Ramp test")
+            val isRamp = RideLabels.isRampTest(program)
             val estimate = when {
                 program.testStepIndex != null && testPowers.size >= 10 -> PowerZones.ftpFromTwentyMinuteTest(testPowers.average().toInt())
                 isRamp && bestMinute != null -> (bestMinute * 0.75).toInt()
@@ -542,39 +543,39 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Text(stringResource(R.string.ride_complete), fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    Text(program.name, color = Color(0xAAFFFFFF))
+                    Text(RideLabels.programTitle(program), color = Color(0xAAFFFFFF))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Stat("TIME", clock(snap.totalElapsedMillis))
-                        Stat("AVG POWER", "${stats.averagePowerWatts} W")
-                        Stat("NORMALIZED", stats.normalizedPowerWatts?.let { "$it W" } ?: "--")
-                        Stat("MAX POWER", "${stats.maxPowerWatts} W")
-                        Stat("WORK", "%.0f kJ".format(stats.kilojoules))
-                        Stat("CALORIES", "${stats.kcal}")
-                        Stat("AVG CADENCE", "${stats.averageCadenceRpm} rpm")
-                        Stat("TRAINING STRESS", stats.trainingStress()?.toString() ?: "--")
-                        Stat(units.distanceUnit.uppercase(), "%.2f".format(units.distanceFromMeters(shown?.distanceMeters ?: 0.0)))
-                        Stat("VERT GAIN", "%.0f %s".format(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) vertGain * 3.281 else vertGain, if (units == com.ofit.protocol.UnitSystem.IMPERIAL) "ft" else "m"))
-                        if (hrHist.isNotEmpty()) Stat("HEART RATE", "${hrHist.average().toInt()} avg · ${hrHist.max()} max")
+                        Stat(stringResource(R.string.ride_stat_time), clock(snap.totalElapsedMillis))
+                        Stat(stringResource(R.string.ride_stat_avg_power), "${stats.averagePowerWatts} W")
+                        Stat(stringResource(R.string.ride_stat_normalized), stats.normalizedPowerWatts?.let { "$it W" } ?: "--")
+                        Stat(stringResource(R.string.ride_stat_max_power), "${stats.maxPowerWatts} W")
+                        Stat(stringResource(R.string.ride_stat_work), "%.0f kJ".format(stats.kilojoules))
+                        Stat(stringResource(R.string.ride_stat_calories), "${stats.kcal}")
+                        Stat(stringResource(R.string.ride_stat_avg_cadence), "${stats.averageCadenceRpm} rpm")
+                        Stat(stringResource(R.string.ride_stat_training_stress), stats.trainingStress()?.toString() ?: "--")
+                        Stat(units.distanceUnitLongLabel().uppercase(), "%.2f".format(units.distanceFromMeters(shown?.distanceMeters ?: 0.0)))
+                        Stat(stringResource(R.string.ride_stat_vert_gain), "%.0f %s".format(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) vertGain * 3.281 else vertGain, stringResource(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) R.string.unit_length_ft else R.string.unit_length_m)))
+                        if (hrHist.isNotEmpty()) Stat(stringResource(R.string.ride_stat_heart_rate), stringResource(R.string.ride_hr_avg_max, hrHist.average().toInt(), hrHist.max()))
                     }
                     Text(stringResource(R.string.heart_rate_time_zones), fontSize = 12.sp, color = Color(0x99FFFFFF))
                     Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         (1..7).forEach { z ->
                             val secs = stats.secondsInZone(z)
                             Box(Modifier.weight(maxOf(secs, 1).toFloat()).fillMaxSize().clip(RoundedCornerShape(6.dp)).background(POWER_ZONE_COLOURS[z - 1].copy(alpha = if (secs > 0) 1f else 0.15f)), contentAlignment = Alignment.Center) {
-                                if (secs >= 90) Text("Z$z ${secs / 60}m", fontSize = 11.sp, color = Color(0xFF111111), fontWeight = FontWeight.Bold)
+                                if (secs >= 90) Text(stringResource(R.string.ride_zone_minutes, z, secs / 60), fontSize = 11.sp, color = Color(0xFF111111), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                     if (estimate != null) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(
-                                (if (isRamp) "Estimated FTP from your best minute: " else "Estimated FTP from your 20-minute block: ") + "$estimate W",
+                                stringResource(if (isRamp) R.string.ride_ftp_from_best_minute else R.string.ride_ftp_from_twenty, estimate),
                                 modifier = Modifier.weight(1f), fontSize = 16.sp,
                             )
-                            Tile("Save as my FTP", true) { onSaveFtp(estimate) }
+                            Tile(stringResource(R.string.save_as_my_ftp), true) { onSaveFtp(estimate) }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) { Tile("Done", true) { onBack() } }
+                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) { Tile(stringResource(R.string.done), true) { onBack() } }
                 }
             }
         }

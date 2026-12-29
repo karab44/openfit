@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.ofit.app.ui.distanceUnitLongLabel
+import com.ofit.app.ui.paceUnitLabel
+import com.ofit.app.ui.speedUnitLabel
 import com.ofit.protocol.HistoryEntry
 import com.ofit.protocol.HistorySample
 import com.ofit.protocol.UnitSystem
@@ -88,8 +91,8 @@ fun WorkoutDetail(
         if (uri != null) {
             exported = runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { it.write(com.ofit.protocol.TcxWriter.write(entry).toByteArray()) }
-                "Saved. Upload the file to Strava, Garmin Connect or any site that takes TCX."
-            }.getOrElse { "Could not save the file: ${it.message}" }
+                context.getString(R.string.summary_export_saved)
+            }.getOrElse { context.getString(R.string.summary_export_failed, it.message) }
         }
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -115,7 +118,7 @@ fun WorkoutDetail(
                     Text(
                         java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
                             .format(java.util.Date(entry.startedAtMillis)) +
-                            (if (entry.noTreadmill) " · no treadmill" else ""),
+                            (if (entry.noTreadmill) context.getString(R.string.no_treadmill_suffix) else ""),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0x99FFFFFF),
                     )
@@ -134,11 +137,15 @@ fun WorkoutDetail(
             }
             exported?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                Big("%d:%02d".format(entry.durationSeconds / 60, entry.durationSeconds % 60), "time")
-                Big(units.distanceValueText(entry.distanceMeters), units.distanceUnitLong)
-                Big(units.paceText(entry.averageSpeedKph), "avg pace${units.paceUnit}")
-                Big(entry.calories?.let { "%.0f".format(it) } ?: "--", "cals (est)")
-                Big(entry.averageHeartRate?.toString() ?: "--", "avg bpm" + (entry.maxHeartRate?.let { " · max $it" } ?: ""))
+                Big("%d:%02d".format(entry.durationSeconds / 60, entry.durationSeconds % 60), stringResource(R.string.summary_time))
+                Big(units.distanceValueText(entry.distanceMeters), units.distanceUnitLongLabel())
+                Big(units.paceText(entry.averageSpeedKph), stringResource(R.string.summary_avg_pace, units.paceUnitLabel()))
+                Big(entry.calories?.let { "%.0f".format(it) } ?: "--", stringResource(R.string.hud_tile_cals))
+                Big(
+                    entry.averageHeartRate?.toString() ?: "--",
+                    entry.maxHeartRate?.let { stringResource(R.string.hud_tile_avg_bpm_max, it) }
+                        ?: stringResource(R.string.hud_tile_avg_bpm),
+                )
             }
 
             RatingCard(entry, onRate)
@@ -146,15 +153,15 @@ fun WorkoutDetail(
             val samples = entry.samples
             if (samples.size < 2) {
                 Text(
-                    "No charts for this workout: charts are kept for workouts from now on.",
+                    stringResource(R.string.summary_no_charts),
                     color = Color(0x99FFFFFF),
                 )
             } else {
                 val total = (samples.last().seconds).coerceAtLeast(1)
-                Chart("Speed (${units.speedUnit})", SpeedBlue, samples, total) { units.speedFromKph(it.speedKph) }
-                Chart("Incline (%)", InclineOrange, samples, total) { it.inclinePercent }
+                Chart(stringResource(R.string.summary_chart_speed, units.speedUnitLabel()), SpeedBlue, samples, total) { units.speedFromKph(it.speedKph) }
+                Chart(stringResource(R.string.summary_chart_incline), InclineOrange, samples, total) { it.inclinePercent }
                 if (samples.any { it.heartRate != null }) {
-                    Chart("Heart rate (bpm)", HeartRed, samples, total, fromZero = false) { it.heartRate?.toDouble() }
+                    Chart(stringResource(R.string.summary_chart_heart_rate), HeartRed, samples, total, fromZero = false) { it.heartRate?.toDouble() }
                 }
             }
         }
@@ -199,7 +206,11 @@ private fun RatingCard(entry: HistoryEntry, onRate: ((Int?, String?) -> Unit)?) 
         Column {
             Text(stringResource(R.string.misc_how_did_it_feel), style = MaterialTheme.typography.labelLarge, color = Color(0x99FFFFFF))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(HistoryEntry.FEEL_EASY to "Too easy", HistoryEntry.FEEL_RIGHT to "Just right", HistoryEntry.FEEL_HARD to "Too hard").forEach { (key, label) ->
+                listOf(
+                    HistoryEntry.FEEL_EASY to stringResource(R.string.feel_too_easy),
+                    HistoryEntry.FEEL_RIGHT to stringResource(R.string.feel_just_right),
+                    HistoryEntry.FEEL_HARD to stringResource(R.string.feel_too_hard),
+                ).forEach { (key, label) ->
                     androidx.compose.material3.FilterChip(
                         selected = feel == key,
                         onClick = { if (onRate != null) { feel = key; onRate(stars, key) } },
@@ -254,6 +265,7 @@ private fun Chart(
     fromZero: Boolean = true,
     value: (HistorySample) -> Double?,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val values = samples.mapNotNull(value)
     if (values.isEmpty()) return
     val lo = if (fromZero) minOf(0.0, values.min()) else values.min() - 10.0
@@ -265,8 +277,9 @@ private fun Chart(
             Spacer(Modifier.width(12.dp))
             val few = values.size < samples.size / 2
             Text(
-                "low %.0f · high %.0f".format(values.min(), values.max()).let { if (fromZero) "low %.1f · high %.1f".format(values.min(), values.max()) else it } +
-                    if (few) " · read ${values.size} of ${samples.size} times (no reading the rest)" else "",
+                (if (fromZero) context.getString(R.string.summary_chart_range_dec, values.min(), values.max())
+                else context.getString(R.string.summary_chart_range, values.min(), values.max())) +
+                    (if (few) context.getString(R.string.summary_chart_read_times, values.size, samples.size) else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0x99FFFFFF),
             )

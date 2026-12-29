@@ -61,9 +61,17 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
     var pasting by remember { mutableStateOf(false) }
     val effort = RideTrailProgram.Effort.valueOf(effortName)
     val ftp = ftpWatts ?: 200
-    val video: RideVideo = if (custom != null) RideVideo(custom!!, "Your video", "YouTube", "The video you pasted.")
-    else RideVideos.ALL.firstOrNull { it.id == pickedId } ?: RideVideos.ALL.first()
-    val program = remember(video.id, minutes, effortName) { RideVideoProgram.program(video.title, minutes, effort) }
+    val video: RideVideo = if (custom != null) {
+        RideVideo(custom!!, stringResource(R.string.ride_video_your_video), "YouTube", stringResource(R.string.ride_video_pasted_blurb))
+    } else {
+        RideVideos.ALL.firstOrNull { it.id == pickedId } ?: RideVideos.ALL.first()
+    }
+    // The protocol's built-in videos carry English titles, places and blurbs; show the localized one
+    // when there is one, and fall back to the protocol value for anything the app did not author.
+    val videoTitle = RideLabels.videoTitleRes(video.id)?.let { stringResource(it) } ?: video.title
+    val videoPlace = RideLabels.videoPlaceRes(video.id)?.let { stringResource(it) } ?: video.place
+    val videoBlurb = RideLabels.videoBlurbRes(video.id)?.let { stringResource(it) } ?: video.blurb
+    val program = remember(videoTitle, minutes, effortName) { RideVideoProgram.program(videoTitle, minutes, effort) }
     val dummy = remember { listOf(WorkoutStep(8.0, 0.0, 60)) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -81,8 +89,14 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
                             ) {
                                 com.ofit.app.browse.WorkoutArt(v.id, dummy, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth().height(96.dp))
                                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(v.title, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, lineHeight = 17.sp, modifier = Modifier.height(36.dp))
-                                    Text(v.place, fontSize = 12.sp, color = Color(0xAAFFFFFF), maxLines = 1)
+                                    Text(
+                                        RideLabels.videoTitleRes(v.id)?.let { stringResource(it) } ?: v.title,
+                                        fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, lineHeight = 17.sp, modifier = Modifier.height(36.dp),
+                                    )
+                                    Text(
+                                        RideLabels.videoPlaceRes(v.id)?.let { stringResource(it) } ?: v.place,
+                                        fontSize = 12.sp, color = Color(0xAAFFFFFF), maxLines = 1,
+                                    )
                                 }
                             }
                         }
@@ -95,14 +109,19 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
                         .clickable { pasting = true }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(if (custom != null) "Your video: ${custom}  (tap to change)" else "Paste a YouTube link: use any virtual ride", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    val pastedId = custom
+                    Text(
+                        if (pastedId != null) stringResource(R.string.ride_video_your_video_tap, pastedId)
+                        else stringResource(R.string.ride_video_paste_hint),
+                        fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    )
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Group("HOW LONG") { listOf(30, 45, 60).forEach { m -> Square("$m", "min", m == minutes, 72.dp) { minutes = m } } }
-                Group("HOW HARD") {
+                Group(stringResource(R.string.group_how_long)) { listOf(30, 45, 60).forEach { m -> Square("$m", stringResource(R.string.min_abbrev), m == minutes, 72.dp) { minutes = m } } }
+                Group(stringResource(R.string.group_how_hard)) {
                     RideTrailProgram.Effort.entries.forEach { e ->
-                        Square(e.label, "${(ftp * e.percentFtp / 100.0).toInt()} W", e == effort, 72.dp) { effortName = e.name }
+                        Square(stringResource(RideLabels.effortLabelRes(e)), "${(ftp * e.percentFtp / 100.0).toInt()} W", e == effort, 72.dp) { effortName = e.name }
                     }
                 }
                 Text(stringResource(R.string.ride_video_clock), fontSize = 12.sp, color = Color(0x99FFFFFF))
@@ -114,7 +133,7 @@ fun RideVideosScreen(ftpWatts: Int?, onGo: (String, RideProgram) -> Unit, onBack
             Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(program.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-                    Text(video.blurb, color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1)
+                    Text(videoBlurb, color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1)
                     Text(stringResource(R.string.up_to_ftp_percent, program.hardestPercent, ftp), color = Color(0xAAFFFFFF), fontSize = 13.sp, maxLines = 1)
                 }
                 Box(

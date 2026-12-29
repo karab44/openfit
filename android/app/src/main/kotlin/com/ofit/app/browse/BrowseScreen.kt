@@ -73,6 +73,7 @@ import com.ofit.app.workout.matches
 import com.ofit.app.library.LibraryEntry
 import com.ofit.app.settings.LocalUnits
 import com.ofit.protocol.HistoryEntry
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
@@ -379,7 +380,7 @@ private fun CommunityCard(entry: LibraryEntry, saved: Boolean, accent: Color, on
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!isSaved) Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                Text(if (isSaved) "In your workouts" else "Save", color = Color.White, fontSize = 13.sp)
+                Text(stringResource(if (isSaved) R.string.cd_in_your_workouts else R.string.action_save), color = Color.White, fontSize = 13.sp)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -387,7 +388,14 @@ private fun CommunityCard(entry: LibraryEntry, saved: Boolean, accent: Color, on
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Star, contentDescription = null, tint = Color(0xFFFFC857), modifier = Modifier.size(14.dp))
             Text(
-                " %.1f (%d) · %d min · %d steps".format(entry.rating, entry.ratings, entry.durationSeconds / 60, entry.steps),
+                pluralStringResource(
+                    R.plurals.browse_rating_line,
+                    entry.steps,
+                    entry.rating,
+                    entry.ratings,
+                    entry.durationSeconds / 60,
+                    entry.steps,
+                ),
                 fontSize = 13.sp,
                 color = Color(0x99FFFFFF),
             )

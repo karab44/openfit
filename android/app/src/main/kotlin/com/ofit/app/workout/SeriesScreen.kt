@@ -369,7 +369,7 @@ private fun SeriesActions(
         when (show.source) {
             Series.Source.MINE -> {
                 if (show.communityId == null) {
-                    SquareAction(Icons.Filled.Share, if (sharing) "Sharing…" else "Share", enabled = !sharing) {
+                    SquareAction(Icons.Filled.Share, stringResource(if (sharing) R.string.series_sharing else R.string.action_share), enabled = !sharing) {
                         val api = LibraryApi.shared ?: return@SquareAction
                         sharing = true
                         scope.launch {
@@ -377,7 +377,7 @@ private fun SeriesActions(
                                 val id = api.publishSeries(show)
                                 val shared = Series.Show(show.id, show.name, show.detail, show.kind, show.level, show.country, show.workouts, show.source, id)
                                 SeriesStore.save(context, shared)
-                                Toast.makeText(context, "Shared with the community.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, context.getString(R.string.series_shared_toast), Toast.LENGTH_LONG).show()
                                 onChanged(shared)
                             } catch (e: LibraryException) {
                                 Toast.makeText(context, e.message, Toast.LENGTH_LONG).show()
@@ -387,21 +387,21 @@ private fun SeriesActions(
                         }
                     }
                 } else {
-                    SquareAction(Icons.Filled.Check, "Shared", enabled = false) {}
+                    SquareAction(Icons.Filled.Check, stringResource(R.string.shared), enabled = false) {}
                 }
-                SquareAction(Icons.Filled.Delete, "Delete") { confirmDelete = true }
+                SquareAction(Icons.Filled.Delete, stringResource(R.string.action_delete)) { confirmDelete = true }
             }
             Series.Source.COMMUNITY -> {
                 if (isKept) {
-                    SquareAction(Icons.Filled.Delete, "Remove") { SeriesStore.remove(context, show); onChanged(null) }
+                    SquareAction(Icons.Filled.Delete, stringResource(R.string.action_remove)) { SeriesStore.remove(context, show); onChanged(null) }
                 } else {
-                    SquareAction(Icons.Filled.Download, "Keep") {
+                    SquareAction(Icons.Filled.Download, stringResource(R.string.workout_list_keep)) {
                         SeriesStore.save(context, show)
-                        Toast.makeText(context, "Kept on this tablet.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.series_kept_toast), Toast.LENGTH_SHORT).show()
                         onChanged(show)
                     }
                 }
-                SquareAction(Icons.Filled.Flag, "Report") { reporting = true }
+                SquareAction(Icons.Filled.Flag, stringResource(R.string.action_report)) { reporting = true }
             }
             Series.Source.BUILT_IN -> Unit
         }
@@ -412,8 +412,9 @@ private fun SeriesActions(
             title = { Text(stringResource(R.string.profile_delete_confirm, show.name)) },
             text = {
                 Text(
-                    "It is taken off this tablet. Your History keeps the workouts you did." +
-                        if (show.communityId != null) " The shared copy stays in the community library." else "",
+                    stringResource(
+                        if (show.communityId != null) R.string.series_delete_body_shared else R.string.series_delete_body,
+                    ),
                 )
             },
             confirmButton = { TextButton(onClick = { confirmDelete = false; SeriesStore.remove(context, show); onChanged(null) }) { Text(stringResource(R.string.action_delete)) } },
@@ -422,17 +423,18 @@ private fun SeriesActions(
     }
     if (reporting) {
         val reasons = listOf(
-            "broken" to "Videos don't play", "spam" to "Spam", "adult" to "Adult content",
-            "violent" to "Violent", "hateful" to "Hateful", "other" to "Something else",
+            "broken" to R.string.series_report_videos_dont_play, "spam" to R.string.series_report_spam,
+            "adult" to R.string.series_report_adult, "violent" to R.string.series_report_violent,
+            "hateful" to R.string.series_report_hateful, "other" to R.string.library_report_other,
         )
         AlertDialog(
             onDismissRequest = { reporting = false },
             title = { Text(stringResource(R.string.series_report)) },
             text = {
                 Column {
-                    reasons.forEach { (code, label) ->
+                    reasons.forEach { (code, labelRes) ->
                         Text(
-                            label,
+                            stringResource(labelRes),
                             fontSize = 18.sp,
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
                                 reporting = false
@@ -441,7 +443,11 @@ private fun SeriesActions(
                                 if (api != null && id != null) scope.launch {
                                     try {
                                         val hidden = api.reportSeries(id, code)
-                                        Toast.makeText(context, if (hidden) "Thanks. It is now hidden." else "Thanks for the report.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(if (hidden) R.string.series_report_hidden else R.string.series_report_thanks),
+                                            Toast.LENGTH_LONG,
+                                        ).show()
                                     } catch (e: LibraryException) {
                                         Toast.makeText(context, e.message, Toast.LENGTH_LONG).show()
                                     }

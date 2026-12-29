@@ -175,7 +175,7 @@ private fun ReminderRow(minute: Int?, onChange: (Int?) -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.history_remind_training), style = MaterialTheme.typography.titleMedium)
             Text(
-                if (minute == null) "No reminder" else "At ${clockText(minute)}, only if the session is still to do",
+                if (minute == null) stringResource(R.string.plans_no_reminder) else stringResource(R.string.plans_reminder_at, clockText(minute)),
                 color = Color(0x99FFFFFF),
             )
         }

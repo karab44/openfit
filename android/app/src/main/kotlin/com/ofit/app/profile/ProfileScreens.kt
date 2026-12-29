@@ -165,7 +165,7 @@ fun ProfileSelectionScreen(
 
     editing?.let { profile ->
         ProfileEditDialog(
-            title = "Edit profile",
+            title = stringResource(R.string.profile_edit),
             initial = profile,
             canRemove = profiles.size > 1,
             onSave = { name, color, accent, icon, newHealth ->
@@ -180,7 +180,7 @@ fun ProfileSelectionScreen(
     }
     if (adding) {
         ProfileEditDialog(
-            title = "New profile",
+            title = stringResource(R.string.profile_new),
             initial = Profile(0, "", ProfileManager.AVATAR_COLORS[profiles.size % ProfileManager.AVATAR_COLORS.size], OfitAccent.LAVENDER),
             canRemove = false,
             onSave = { name, color, accent, icon, _ -> onAdd(name, color, accent, icon); adding = false },
@@ -377,7 +377,7 @@ fun ProfileEditDialog(
                         OutlinedTextField(
                             value = weightText,
                             onValueChange = { weightText = it.filter(Char::isDigit).take(3) },
-                            label = { Text(if (imperial) "Weight (lb)" else "Weight (kg)") },
+                            label = { Text(stringResource(if (imperial) R.string.weight_lb else R.string.weight_kg)) },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             modifier = Modifier.width(140.dp).remoteTextField(),

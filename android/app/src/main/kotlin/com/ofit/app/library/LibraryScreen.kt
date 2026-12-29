@@ -1,4 +1,5 @@
 package com.ofit.app.library
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
@@ -126,7 +127,11 @@ fun LibraryScreen(
     val shown = remember(entries, query, filter, levelFilter, kindFilter) { filterCommunity(entries, query, filter, levelFilter, kindFilter) }
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        HeaderBar(title = "Community workouts", onBack = onBack, subtitle = "${entries.size} workouts other runners have shared")
+        HeaderBar(
+            title = stringResource(R.string.library_title),
+            onBack = onBack,
+            subtitle = pluralStringResource(R.plurals.library_shared_count, entries.size, entries.size),
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = query,
@@ -159,8 +164,7 @@ fun LibraryScreen(
         if (error != null) Text(error, style = MaterialTheme.typography.bodyMedium)
         if (!loading && error == null && entries.isEmpty()) {
             Text(
-                "Nothing has been shared yet. Make a workout from a video, or share one of yours " +
-                    "from My workouts, and it shows up here.",
+                stringResource(R.string.library_empty),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -208,9 +212,9 @@ private fun CommunityGridCard(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.series_report_reason), color = Color(0xB3FFFFFF))
-                    REPORT_REASONS.forEach { (id, label) ->
+                    REPORT_REASONS.forEach { (id, labelRes) ->
                         Text(
-                            label,
+                            stringResource(labelRes),
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -297,7 +301,7 @@ private fun CommunityGridCard(
                 ) {
                     Icon(if (isSaved) Icons.Filled.PlayArrow else Icons.Filled.Add, contentDescription = null, tint = Color(0xFF111111))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isSaved) "Play" else "Save", color = Color(0xFF111111), fontWeight = FontWeight.SemiBold)
+                    Text(if (isSaved) stringResource(R.string.library_play) else stringResource(R.string.action_save), color = Color(0xFF111111), fontWeight = FontWeight.SemiBold)
                 }
                 if (isSaved) {
                     Spacer(Modifier.width(8.dp))
@@ -337,13 +341,16 @@ private fun Badge(text: String, modifier: Modifier) {
 }
 
 
-/** The reasons the server accepts (backend/lib/moderation.ts), with what the runner sees. */
+/**
+ * The reasons the server accepts (backend/lib/moderation.ts). The id is what goes back to the
+ * server, so it stays the protocol's English one; only the label the runner sees is localized.
+ */
 private val REPORT_REASONS = listOf(
-    "adult" to "Sexual or adult content",
-    "violent" to "Violent or shocking",
-    "hateful" to "Hateful or abusive",
-    "illegal" to "Illegal or dangerous",
-    "spam" to "Spam or a scam",
-    "broken" to "The video does not play",
-    "other" to "Something else",
+    "adult" to R.string.library_report_adult,
+    "violent" to R.string.library_report_violent,
+    "hateful" to R.string.library_report_hateful,
+    "illegal" to R.string.library_report_illegal,
+    "spam" to R.string.library_report_spam,
+    "broken" to R.string.library_report_broken,
+    "other" to R.string.library_report_other,
 )

@@ -140,46 +140,46 @@ fun BikeSimulatorScreen(ftpWatts: Int?, weightKg: Double?, onBack: () -> Unit) {
             // ---- readings ----
             Column(readingsModifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Reading("POWER", "$power", "watts", zoneColour, Modifier.weight(1f)) {
+                    Reading(stringResource(R.string.bike_power), "$power", stringResource(R.string.bike_watts), zoneColour, Modifier.weight(1f)) {
                         Text(
-                            if (power == 0) "not pedalling" else "Zone $zone · ${PowerZones.zone(zone).name}\n${zones.percent(power)} % of FTP",
+                            if (power == 0) stringResource(R.string.bike_not_pedalling) else stringResource(R.string.bike_zone_of_ftp, zone, powerZoneName(zone), zones.percent(power)),
                             fontSize = 12.sp, lineHeight = 14.sp, color = Color(0xCCFFFFFF), textAlign = TextAlign.Center,
                         )
                     }
-                    Reading("CADENCE", "${shown?.cadenceRpm ?: 0}", "rpm", Color(0xFF38BDF8), Modifier.weight(1f)) {
+                    Reading(stringResource(R.string.bike_cadence), "${shown?.cadenceRpm ?: 0}", stringResource(R.string.bike_rpm), Color(0xFF38BDF8), Modifier.weight(1f)) {
                         Text(stringResource(R.string.target_cadence, targetCadence.toInt()), fontSize = 13.sp, color = Color(0xCCFFFFFF))
                     }
-                    Reading("SPEED", "%.1f".format(units.speedFromKph(shown?.speedKph ?: 0.0)), units.speedUnit, Color(0xFF4ADE80), Modifier.weight(1f)) {
-                        Text("road ${"%+.0f".format(grade)} %", fontSize = 13.sp, color = Color(0xCCFFFFFF))
+                    Reading(stringResource(R.string.bike_speed), "%.1f".format(units.speedFromKph(shown?.speedKph ?: 0.0)), units.speedUnit, Color(0xFF4ADE80), Modifier.weight(1f)) {
+                        Text(stringResource(R.string.bike_road_grade, "%+.0f".format(grade)), fontSize = 13.sp, color = Color(0xCCFFFFFF))
                     }
                 }
                 // The ride so far.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val t = (elapsedMs / 1000).toInt()
-                    Stat("TIME", "%d:%02d".format(t / 60, t % 60))
-                    Stat("DISTANCE", "%.2f %s".format(units.distanceFromMeters(shown?.distanceMeters ?: 0.0), units.distanceUnit))
-                    Stat("AVG POWER", "${stats.averagePowerWatts} W")
-                    Stat("NORMALIZED", stats.normalizedPowerWatts?.let { "$it W" } ?: "--")
-                    Stat("W / KG", "%.2f".format(stats.wattsPerKg(power, weightKg ?: 75.0)))
-                    Stat("WORK", "%.0f kJ".format(stats.kilojoules))
-                    Stat("CALORIES", "${stats.kcal}")
-                    Stat("AVG CADENCE", "${stats.averageCadenceRpm}")
+                    Stat(stringResource(R.string.ride_stat_time), "%d:%02d".format(t / 60, t % 60))
+                    Stat(stringResource(R.string.ride_stat_distance), stringResource(R.string.bike_distance_value, units.distanceFromMeters(shown?.distanceMeters ?: 0.0), units.distanceUnit))
+                    Stat(stringResource(R.string.ride_stat_avg_power), stringResource(R.string.bike_watts_value, stats.averagePowerWatts))
+                    Stat(stringResource(R.string.ride_stat_normalized), stats.normalizedPowerWatts?.let { stringResource(R.string.bike_watts_value, it) } ?: "--")
+                    Stat(stringResource(R.string.bike_w_per_kg), "%.2f".format(stats.wattsPerKg(power, weightKg ?: 75.0)))
+                    Stat(stringResource(R.string.ride_stat_work), stringResource(R.string.bike_kj_value, stats.kilojoules))
+                    Stat(stringResource(R.string.ride_stat_calories), "${stats.kcal}")
+                    Stat(stringResource(R.string.ride_stat_avg_cadence), "${stats.averageCadenceRpm}")
                 }
                 // The coach's caption.
                 Box(
                     Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xCC0D0D0D)).padding(horizontal = 18.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(shownCaption?.let { "Coach: $it" } ?: "The coach speaks here as you ride.", color = if (shownCaption != null) Color.White else Color(0x77FFFFFF), fontSize = 16.sp, maxLines = 2)
+                    Text(shownCaption?.let { stringResource(R.string.bike_coach_prefix, it) } ?: stringResource(R.string.bike_coach_placeholder), color = if (shownCaption != null) Color.White else Color(0x77FFFFFF), fontSize = 16.sp, maxLines = 2)
                 }
                 Text(
-                    "Not a real bike: a made-up one, to try the cyclist's screens and coach. FTP ${ftp} W" + if (ftpWatts == null) " (not set: edit it in your profile)." else ".",
+                    stringResource(if (ftpWatts == null) R.string.bike_disclaimer_unset else R.string.bike_disclaimer, ftp),
                     fontSize = 12.sp, color = Color(0x88FFFFFF),
                 )
             }
             // ---- controls ----
             Column(controlsModifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Label("EFFORT  ${targetWatts.toInt()} W")
+                Label(stringResource(R.string.bike_label_effort, targetWatts.toInt()))
                 Slider(modifier = Modifier.remoteSlider(), value = targetWatts, onValueChange = { targetWatts = it; intervals = false }, valueRange = 0f..500f, steps = 99)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (1..6).forEach { z ->
@@ -190,15 +190,15 @@ fun BikeSimulatorScreen(ftpWatts: Int?, weightKg: Double?, onBack: () -> Unit) {
                         ) { Text(stringResource(R.string.zone_format, z), fontWeight = FontWeight.Bold, color = Color(0xFF111111), fontSize = 16.sp) }
                     }
                 }
-                Label("CADENCE  ${targetCadence.toInt()} rpm")
+                Label(stringResource(R.string.bike_label_cadence, targetCadence.toInt()))
                 Slider(modifier = Modifier.remoteSlider(), value = targetCadence, onValueChange = { targetCadence = it }, valueRange = 40f..130f)
-                Label("ROAD  ${"%+.0f".format(grade)} %")
+                Label(stringResource(R.string.bike_label_road, "%+.0f".format(grade)))
                 Slider(modifier = Modifier.remoteSlider(), value = grade, onValueChange = { grade = it }, valueRange = -8f..15f)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(if (running) "Pause" else "Start", true) { running = !running }
-                    Tile(if (pedalling) "Pedal" else "Coast", pedalling) { pedalling = !pedalling }
-                    Tile("Demo intervals", intervals) { intervals = !intervals }
-                    Tile("Reset", false) { reset() }
+                    Tile(stringResource(if (running) R.string.bike_pause else R.string.bike_start), true) { running = !running }
+                    Tile(stringResource(if (pedalling) R.string.bike_pedal else R.string.bike_coast), pedalling) { pedalling = !pedalling }
+                    Tile(stringResource(R.string.bike_demo_intervals), intervals) { intervals = !intervals }
+                    Tile(stringResource(R.string.bike_reset), false) { reset() }
                 }
             }
         }
@@ -262,3 +262,17 @@ internal fun Tile(text: String, on: Boolean, size: Dp = 72.dp, onClick: () -> Un
         Text(text, color = if (on) Color(0xFF111111) else Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 15.sp)
     }
 }
+
+/** The localized name of power zone [number] (1 to 7), keyed off the number, not the protocol's English name. */
+@Composable
+private fun powerZoneName(number: Int): String = stringResource(
+    when (number.coerceIn(1, 7)) {
+        1 -> R.string.power_zone_1
+        2 -> R.string.power_zone_2
+        3 -> R.string.power_zone_3
+        4 -> R.string.power_zone_4
+        5 -> R.string.power_zone_5
+        6 -> R.string.power_zone_6
+        else -> R.string.power_zone_7
+    },
+)

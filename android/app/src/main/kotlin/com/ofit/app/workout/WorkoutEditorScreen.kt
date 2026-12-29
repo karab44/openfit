@@ -74,7 +74,7 @@ fun WorkoutEditorScreen(
             .fillMaxSize()
             .padding(16.dp),
     ) {
-        HeaderBar(title = if (saved == null) "New workout" else "Edit workout", onBack = onCancel)
+        HeaderBar(title = stringResource(if (saved == null) R.string.new_workout else R.string.workout_editor_edit), onBack = onCancel)
 
         Spacer(Modifier.height(8.dp))
 
@@ -142,12 +142,12 @@ fun WorkoutEditorScreen(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "This workout cannot run yet:",
+                        text = stringResource(R.string.workout_cannot_run),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     for (problem in problems) {
-                        val where = problem.stepIndex?.let { "Step ${it + 1}" } ?: "Workout"
+                        val where = problem.stepIndex?.let { stringResource(R.string.workout_problem_step, it + 1) } ?: stringResource(R.string.workout)
                         Text(text = "$where: ${problem.message}", style = MaterialTheme.typography.bodySmall)
                     }
                 }

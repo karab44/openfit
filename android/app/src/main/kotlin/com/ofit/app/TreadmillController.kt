@@ -43,8 +43,7 @@ class TreadmillController(context: Context) {
      */
     private val failureHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, error ->
         android.util.Log.w("ofit-ble", "command failed", error)
-        _message.value = "The treadmill did not confirm that command (${error.message}). " +
-            "If the belt is moving, use Stop, or the treadmill's own STOP button."
+        _message.value = appContext.getString(R.string.ctrl_command_unconfirmed, error.message)
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + failureHandler)
@@ -475,18 +474,18 @@ class TreadmillController(context: Context) {
         appContext.getSharedPreferences(UNLOCK_PREFS, android.content.Context.MODE_PRIVATE)
             .edit().putString(UNLOCK_KEY, hex.trim()).apply()
         FeatureFlags.unlockSupplied = true
-        _message.value = "Unlock saved."
+        _message.value = appContext.getString(R.string.ctrl_unlock_saved)
         return true
     }
 
     /** Start scanning for treadmills. */
     fun startScan() {
         if (!scanner.hasPermission()) {
-            _message.value = "The app needs permission to scan for Bluetooth devices."
+            _message.value = appContext.getString(R.string.ctrl_no_scan_permission)
             return
         }
         if (!scanner.isBluetoothAvailable()) {
-            _message.value = "Bluetooth is switched off."
+            _message.value = appContext.getString(R.string.ctrl_bluetooth_off)
             return
         }
         _scanning.value = true
@@ -504,7 +503,7 @@ class TreadmillController(context: Context) {
                     }
                 }
             } catch (error: SecurityException) {
-                _message.value = "The app needs permission to scan for Bluetooth devices."
+                _message.value = appContext.getString(R.string.ctrl_no_scan_permission)
             } finally {
                 _scanning.value = false
             }
@@ -548,16 +547,16 @@ class TreadmillController(context: Context) {
             // No pairing: an HCI capture of the vendor application on this console (2026-11-23)
             // shows it never pairs. It connects, subscribes, and talks. Asking Android to pair
             // made the console hang up.
-            if (!workouts.preview.value) _message.value = "Connecting to ${device.name}."
+            if (!workouts.preview.value) _message.value = appContext.getString(R.string.ctrl_connecting_to, device.name)
             runCatching { transport.connect(device.address) }
                 .onFailure { error ->
                     // In No treadmill mode a failed background try is not news (the treadmill is
                     // likely off); say nothing rather than leave an error on Home.
-                    _message.value = if (workouts.preview.value) null else "Could not connect: ${error.message}"
+                    _message.value = if (workouts.preview.value) null else appContext.getString(R.string.ctrl_could_not_connect, error.message)
                     holder.update { it.copy(connectionState = ConnectionState.FAILED) }
                 }
                 .onSuccess {
-                    _message.value = "Connected. Discovering the treadmill."
+                    _message.value = appContext.getString(R.string.ctrl_connected_discovering)
                     // The console sometimes refuses the first handshake right after a previous
                     // session ended (it answers `01 00 00 00`, seen live 2026-11-23), so it is
                     // retried a few times before giving up.
@@ -577,9 +576,9 @@ class TreadmillController(context: Context) {
                     result
                         .onSuccess { info ->
                             _message.value = if (info.serialNumber != null) {
-                                "Treadmill found. Serial ${info.serialNumber}."
+                                appContext.getString(R.string.ctrl_treadmill_found_serial, info.serialNumber)
                             } else {
-                                "Treadmill found."
+                                appContext.getString(R.string.ctrl_treadmill_found)
                             }
                             // Remembered, so the next start connects by itself.
                             devicePrefs.edit()
@@ -591,7 +590,7 @@ class TreadmillController(context: Context) {
                             // Bluetooth permission it needs has been granted by this point.
                             TreadmillService.start(appContext)
                         }
-                        .onFailure { _message.value = "Connected, but discovery failed: ${it.message}" }
+                        .onFailure { _message.value = appContext.getString(R.string.ctrl_discovery_failed, it.message) }
                 }
         }
     }
@@ -603,10 +602,10 @@ class TreadmillController(context: Context) {
      */
     private fun connectFtms(device: Scanner.Device) {
         scope.launch {
-            if (!workouts.preview.value) _message.value = "Connecting to ${device.name}."
+            if (!workouts.preview.value) _message.value = appContext.getString(R.string.ctrl_connecting_to, device.name)
             runCatching { ftmsTransport.connect(device.address) }
                 .onFailure { error ->
-                    _message.value = if (workouts.preview.value) null else "Could not connect: ${error.message}"
+                    _message.value = if (workouts.preview.value) null else appContext.getString(R.string.ctrl_could_not_connect, error.message)
                     holder.update { it.copy(connectionState = ConnectionState.FAILED, isFtms = true) }
                 }
                 .onSuccess {
@@ -617,8 +616,7 @@ class TreadmillController(context: Context) {
                     ) {
                         runCatching { ftmsTransport.disconnect() }
                         holder.update { it.copy(connectionState = ConnectionState.FAILED) }
-                        _message.value = "${device.name} advertises standard FTMS but uses Domyos's own protocol, " +
-                            "which OpenFit does not support yet. Please tell us on GitHub (issue #1)."
+                        _message.value = appContext.getString(R.string.ctrl_domyos_unsupported, device.name)
                         return@onSuccess
                     }
                     if (ftmsTransport.machine == com.ofit.protocol.MachineKind.BIKE) {
@@ -646,7 +644,7 @@ class TreadmillController(context: Context) {
                         )
                     }
                     watchFtms()
-                    _message.value = "Treadmill found (FTMS)."
+                    _message.value = appContext.getString(R.string.ctrl_treadmill_found_ftms)
                     devicePrefs.edit()
                         .putString(SAVED_ADDRESS, device.address)
                         .putString(SAVED_NAME, device.name)
@@ -680,12 +678,12 @@ class TreadmillController(context: Context) {
             link.connectionState.collect { state ->
                 if (state == ConnectionState.DISCONNECTED || state == ConnectionState.FAILED) {
                     if (_bike.value === live) _bike.value = null
-                    _message.value = "${device.name} disconnected."
+                    _message.value = appContext.getString(R.string.ctrl_device_disconnected, device.name)
                     bikeJob?.cancel()
                 }
             }
         }
-        _message.value = "Bike connected: ${device.name}. Rides now use it instead of the simulated bike."
+        _message.value = appContext.getString(R.string.ctrl_bike_connected, device.name)
     }
 
     /** Mirror an FTMS treadmill's readings and link into the state, until it disconnects. */
@@ -750,9 +748,9 @@ class TreadmillController(context: Context) {
         if (endedOurRun && workouts.snapshot.value.isActive) {
             workouts.abandon()
             _message.value = when (event) {
-                com.ofit.protocol.Ftms.MachineEvent.STOPPED_BY_SAFETY_KEY -> "The safety key was pulled, so the workout ended."
-                com.ofit.protocol.Ftms.MachineEvent.CONTROL_LOST -> "The treadmill took control back, so the workout ended."
-                else -> "The treadmill was stopped at the console, so the workout ended."
+                com.ofit.protocol.Ftms.MachineEvent.STOPPED_BY_SAFETY_KEY -> appContext.getString(R.string.ctrl_ended_safety_key)
+                com.ofit.protocol.Ftms.MachineEvent.CONTROL_LOST -> appContext.getString(R.string.ctrl_ended_control_lost)
+                else -> appContext.getString(R.string.ctrl_ended_console)
             }
         } else if (event == com.ofit.protocol.Ftms.MachineEvent.PAUSED_BY_USER && workouts.snapshot.value.isActive) {
             workouts.pause()
@@ -768,7 +766,7 @@ class TreadmillController(context: Context) {
         val address = connectedAddress
         val sent = ftmsSentKph
         if (!connectedFtms || address == null || sent == null || holder.state.value.workoutMode != com.ofit.protocol.WorkoutMode.RUNNING) {
-            _message.value = "Start the belt and set a speed first, then compare the two displays."
+            _message.value = appContext.getString(R.string.ctrl_speed_check_first)
             return
         }
         when (val outcome = com.ofit.protocol.SpeedCorrection.from(sent, ftmsReportedKph, displayKph)) {
@@ -886,9 +884,9 @@ class TreadmillController(context: Context) {
             }
             clearLeftRunning()
             _message.value = if (stopped) {
-                "Stopped the treadmill."
+                appContext.getString(R.string.ctrl_stopped_treadmill)
             } else {
-                "The treadmill did not confirm the stop. Use the treadmill's own STOP button or pull the safety key."
+                appContext.getString(R.string.ctrl_stop_unconfirmed)
             }
             delay(3_000)
             if (!connectedFtms) runCatching { session.releaseControl() }
@@ -940,9 +938,9 @@ class TreadmillController(context: Context) {
                         return@launch
                     }
                     _message.value = if (workouts.preview.value) null else if (attempt == 0) {
-                        "Reconnecting to ${device.name}."
+                        appContext.getString(R.string.ctrl_reconnecting_to, device.name)
                     } else {
-                        "Still trying to reach ${device.name}. Is the treadmill switched on?"
+                        appContext.getString(R.string.ctrl_still_trying, device.name)
                     }
                     connect(device)
                     // Give the link and the handshake time to finish before judging it.
@@ -950,7 +948,7 @@ class TreadmillController(context: Context) {
                     if (holder.state.value.connectionState == ConnectionState.CONNECTED) return@launch
                 }
                 if (!workouts.preview.value) {
-                    _message.value = "Could not reach ${device.name}. Switch the treadmill on, then look for it."
+                    _message.value = appContext.getString(R.string.ctrl_could_not_reach_named, device.name)
                 }
             } finally {
                 autoConnecting = false
@@ -1005,7 +1003,7 @@ class TreadmillController(context: Context) {
                     holder.update { demoTreadmill.state.value }
                 }
             }
-            _message.value = "Demo treadmill: the workout screen works as with a real treadmill, but nothing moves."
+            _message.value = appContext.getString(R.string.ctrl_demo_treadmill)
         } else {
             demoJob?.cancel()
             demoJob = null
@@ -1095,7 +1093,7 @@ class TreadmillController(context: Context) {
             if (ok) {
                 kotlinx.coroutines.withContext(Dispatchers.Main) { action() }
             } else {
-                _message.value = "Could not reach the treadmill. Is it switched on?"
+                _message.value = appContext.getString(R.string.ctrl_could_not_reach)
             }
         }
     }
@@ -1123,8 +1121,7 @@ class TreadmillController(context: Context) {
             android.util.Log.i("ofit-ble", "hands off: the treadmill is being used by hand; disconnecting")
             runCatching { session.disconnect() }
             TreadmillService.stop(appContext)
-            _message.value = "Someone is using the treadmill by hand, so OpenFit disconnected and sends nothing. " +
-                "It reconnects when you start a workout in the app."
+            _message.value = appContext.getString(R.string.ctrl_hand_use)
             idleSinceMillis = null
             return
         }
@@ -1141,7 +1138,7 @@ class TreadmillController(context: Context) {
             android.util.Log.i("ofit-ble", "hands off: no workout for ${limit / 1000} s; releasing and disconnecting")
             releaseAndDisconnect()
             TreadmillService.stop(appContext)
-            _message.value = "No workout for 5 minutes, so OpenFit let go of the treadmill. It reconnects when you start one."
+            _message.value = appContext.getString(R.string.ctrl_idle_release)
             idleSinceMillis = null
         }
     }
@@ -1168,20 +1165,20 @@ class TreadmillController(context: Context) {
                     _message.value = null
                     holder.update { it.copy(readiness = MachineReadiness.ARMED) }
                 } else {
-                    _message.value = "The treadmill refused control. Close any other fitness app connected to it."
+                    _message.value = appContext.getString(R.string.ctrl_refused_control)
                 }
                 return@launch
             }
-            _message.value = "Unlocking the treadmill."
+            _message.value = appContext.getString(R.string.ctrl_unlocking)
             val armed = runCatching { session.enterControlMode() }
                 .getOrElse { error ->
                     android.util.Log.i("ofit-ble", "take control failed", error)
-                    _message.value = "Could not unlock the treadmill: ${error.message}"
+                    _message.value = appContext.getString(R.string.ctrl_unlock_failed, error.message)
                     false
                 }
             android.util.Log.i("ofit-ble", "take control: armed=$armed state=${holder.state.value.readiness} error=${holder.state.value.lastError}")
             if (!armed) {
-                _message.value = holder.state.value.lastError ?: "The treadmill is not ready yet."
+                _message.value = holder.state.value.lastError ?: appContext.getString(R.string.ctrl_not_ready)
             }
         }
     }
@@ -1235,7 +1232,7 @@ class TreadmillController(context: Context) {
     /** Stop the workout. */
     fun stopWorkout() {
         if (_demo.value) {
-            scope.launch { demoTreadmill.stopWorkout(); _message.value = "Stopped." }
+            scope.launch { demoTreadmill.stopWorkout(); _message.value = appContext.getString(R.string.ctrl_stopped) }
             return
         }
         scope.launch {
@@ -1250,9 +1247,9 @@ class TreadmillController(context: Context) {
                 }
             }
             _message.value = if (stopped) {
-                "Stopped."
+                appContext.getString(R.string.ctrl_stopped)
             } else {
-                "The treadmill did not confirm the stop. Use the treadmill's own STOP button or pull the safety key."
+                appContext.getString(R.string.ctrl_stop_unconfirmed)
             }
         }
     }
@@ -1264,13 +1261,13 @@ class TreadmillController(context: Context) {
             return
         }
         if (holder.state.value.readiness != MachineReadiness.ARMED) {
-            _message.value = "Take control of the treadmill first."
+            _message.value = appContext.getString(R.string.ctrl_take_control_first)
             return
         }
         val answer = runCatching { sendFtms(payload) }
         _message.value = when {
-            answer.isFailure -> "The treadmill did not answer: ${answer.exceptionOrNull()?.message}"
-            answer.getOrNull()?.accepted == false -> "The treadmill refused that change."
+            answer.isFailure -> appContext.getString(R.string.ctrl_no_answer, answer.exceptionOrNull()?.message)
+            answer.getOrNull()?.accepted == false -> appContext.getString(R.string.ctrl_refused_change)
             else -> null
         }
     }

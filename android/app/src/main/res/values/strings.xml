@@ -1141,9 +1141,9 @@
     <string name="hr_zones_profile_desc">Your age, max heart rate, weight and sex are in your profile (tap your avatar, then Edit profiles).</string>
 
     <!-- Quick start program names -->
-    <string name="quick_start_name_open">Szybki start</string>
-    <string name="quick_start_name_time">Szybki start · %1$d min</string>
-    <string name="quick_start_name_distance">Szybki start · %.1f km</string>
+    <string name="quick_start_name_open">Quick start</string>
+    <string name="quick_start_name_time">Quick start · %1$d min</string>
+    <string name="quick_start_name_distance">Quick start · %.1f km</string>
 
     <!-- Video search -->
     <string name="video_search_subtitle">Any running video can become a workout</string>
@@ -1216,4 +1216,331 @@
     <string name="template_blank_name">Blank</string>
     <string name="template_blank_desc">20 min at one speed, to build from scratch</string>
 
+    <!-- Workout summary (after a workout) -->
+    <string name="summary_time">time</string>
+    <string name="summary_avg_pace">avg pace%1$s</string>
+    <string name="summary_no_charts">No charts for this workout: charts are kept for workouts from now on.</string>
+    <string name="summary_chart_speed">Speed (%1$s)</string>
+    <string name="summary_chart_incline">Incline (%)</string>
+    <string name="summary_chart_heart_rate">Heart rate (bpm)</string>
+    <string name="summary_chart_range">min %1$.0f · max %2$.0f</string>
+    <string name="summary_chart_range_dec">min %1$.1f · max %2$.1f</string>
+    <string name="summary_chart_read_times"> · read %1$d of %2$d times (no reading the rest)</string>
+    <string name="summary_export_saved">Saved. Upload the file to Strava, Garmin Connect or any site that takes TCX.</string>
+    <string name="summary_export_failed">Could not save the file: %1$s</string>
+    <string name="feel_too_easy">Too easy</string>
+    <string name="feel_just_right">Just right</string>
+    <string name="feel_too_hard">Too hard</string>
+
+    <!-- Ride step names (protocol spells them in English; mapped by RideLabels) -->
+    <string name="ride_step_warm_up">Warm-up</string>
+    <string name="ride_step_cool_down">Cool-down</string>
+    <string name="ride_step_push">Push</string>
+    <string name="ride_step_ride">Ride</string>
+
+    <!-- Video rides: built-in YouTube videos -->
+    <string name="ride_video_your_video">Your video</string>
+    <string name="ride_video_pasted_blurb">The video you pasted.</string>
+    <string name="ride_video_your_video_tap">Your video: %1$s  (tap to change)</string>
+    <string name="ride_video_paste_hint">Paste a YouTube link: use any virtual ride</string>
+    <string name="ride_video_allgau_title">Scenic ride in the Allgäu</string>
+    <string name="ride_video_allgau_blurb">Rolling Alpine foothills, meadows and villages.</string>
+    <string name="ride_video_autumn_title">Autumn through Bavaria</string>
+    <string name="ride_video_autumn_blurb">Golden autumn woods and quiet lanes, natural sound.</string>
+    <string name="ride_video_heiligenblut_title">Heiligenblut mountain roads</string>
+    <string name="ride_video_heiligenblut_blurb">Mountain roads under the Grossglockner.</string>
+    <string name="ride_video_england_title">Leafy lanes of central England</string>
+    <string name="ride_video_england_blurb">Hedgerows and country lanes, no music.</string>
+    <string name="ride_video_gravel_title">Gravel ride in Germany</string>
+    <string name="ride_video_gravel_blurb">Gravel tracks through fields and forest.</string>
+    <string name="ride_video_stationary_title">Stationary bike scenery</string>
+    <string name="ride_video_stationary_blurb">A steady scenic ride for the indoor bike.</string>
+    <string name="ride_video_spain_title">Spain interval ride</string>
+    <string name="ride_video_spain_blurb">A training ride on Spanish roads.</string>
+    <string name="ride_video_place_bavaria">Bavaria, Germany</string>
+    <string name="ride_video_place_austria">Austria</string>
+    <string name="ride_video_place_england">Worcestershire, England</string>
+    <string name="ride_video_place_germany">Germany</string>
+    <string name="ride_video_place_scenic_route">Scenic route</string>
+    <string name="ride_video_place_spain">Spain</string>
+
+    <!-- Cycling workouts screen -->
+    <string name="rides_title">Rides</string>
+    <string name="rides_subtitle_with_ftp">%1$d workouts · targets use your FTP of %2$d W</string>
+    <string name="rides_subtitle_no_ftp">%1$d workouts · no FTP set, targets use 200 W</string>
+    <string name="rides_filter_under_40_min">Under 40 min</string>
+    <string name="rides_sort_hardest">Hardest</string>
+    <string name="rides_no_match_filters">No rides match these filters.</string>
+
+    <!-- Unit labels (display only; the protocol always uses km/h and per cent) -->
+    <string name="unit_speed_kmh">km/h</string>
+    <string name="unit_speed_mph">mph</string>
+    <string name="unit_distance_km">km</string>
+    <string name="unit_distance_miles">miles</string>
+    <string name="unit_pace_km">/km</string>
+    <string name="unit_pace_mi">/mi</string>
+    <string name="unit_length_m">m</string>
+    <string name="unit_length_ft">ft</string>
+
+    <!-- Cycling workouts. The protocol builds them in code and keeps their names in English (its tests
+         assert on them), so the app looks each one up by its canonical name and falls back to the
+         protocol value for anything the app did not author. -->
+    <string name="ride_workout_minutes">· %1$d min</string>
+    <string name="ride_w_endurance">Endurance</string>
+    <string name="ride_w_endurance_desc">Steady, comfortable riding: the base of all fitness.</string>
+    <string name="ride_w_tempo">Tempo</string>
+    <string name="ride_w_tempo_desc">Two long blocks just below threshold: comfortably hard.</string>
+    <string name="ride_w_sweet_spot">Sweet spot</string>
+    <string name="ride_w_sweet_spot_desc">Three 10-minute blocks at 90 %: the most training for the tiredness.</string>
+    <string name="ride_w_threshold">Threshold</string>
+    <string name="ride_w_threshold_desc">Two 15-minute blocks at your FTP: raises the power you can hold.</string>
+    <string name="ride_w_vo2">VO2 max</string>
+    <string name="ride_w_vo2_desc">Five hard 3-minute efforts with 3 minutes between: builds your top end.</string>
+    <string name="ride_w_over_unders">Over-unders</string>
+    <string name="ride_w_over_unders_desc">Ride just under and just over threshold, back and forth: teaches your body to clear the effort.</string>
+    <string name="ride_w_climbs">Climbs</string>
+    <string name="ride_w_climbs_desc">Four hill repeats: seated on the slope, standing for the last half minute.</string>
+    <string name="ride_w_pyramid">Pyramid</string>
+    <string name="ride_w_pyramid_desc">Efforts of 1, 2, 3, 4, 3, 2 and 1 minutes, each with an equal rest.</string>
+    <string name="ride_w_recovery_spin">Recovery spin</string>
+    <string name="ride_w_recovery_spin_desc">Very easy: lets the legs recover.</string>
+    <string name="ride_w_ftp_test">FTP test</string>
+    <string name="ride_w_ftp_test_desc">Ride the 20-minute block as hard as you can hold: FTP is 95 % of its average power.</string>
+    <string name="ride_w_ramp_test">Ramp test</string>
+    <string name="ride_w_ramp_test_desc">Every minute a little harder until you cannot continue. Your FTP is about 75 % of your best minute.</string>
+
+    <!-- The ride summary tiles, shown in capitals. -->
+    <string name="ride_stat_time">TIME</string>
+    <string name="ride_stat_avg_power">AVG POWER</string>
+    <string name="ride_stat_normalized">NORMALIZED</string>
+    <string name="ride_stat_max_power">MAX POWER</string>
+    <string name="ride_stat_work">WORK</string>
+    <string name="ride_stat_calories">CALORIES</string>
+    <string name="ride_stat_avg_cadence">AVG CADENCE</string>
+    <string name="ride_stat_training_stress">TRAINING STRESS</string>
+    <string name="ride_stat_vert_gain">VERT GAIN</string>
+    <string name="ride_stat_heart_rate">HEART RATE</string>
+    <string name="ride_zone_minutes">Z%1$d %2$dm</string>
+    <string name="ride_hr_avg_max">%1$d avg · %2$d max</string>
+    <string name="ride_ftp_from_best_minute">Estimated FTP from your best minute: %1$d W</string>
+    <string name="ride_ftp_from_twenty">Estimated FTP from your 20-minute block: %1$d W</string>
+    <string name="save_as_my_ftp">Save as my FTP</string>
+
+    <!-- The run HUD: manual override, music and coach sound. -->
+    <string name="hud_you_set_the_speed">You set the speed</string>
+    <string name="hud_program_speed">Program %.1f</string>
+    <string name="hud_music_controls_hint">where are music/volume controls?</string>
+    <string name="hud_prev_track">Previous track</string>
+    <string name="hud_music_play_pause">Play or pause your music</string>
+    <string name="hud_next_track">Next track</string>
+    <string name="hud_unmute_coach">Unmute the coach</string>
+    <string name="hud_mute_coach">Mute the coach</string>
+    <string name="hud_coach_voice_muted">Coach voice muted</string>
+    <string name="hud_unmute_music">Unmute music</string>
+    <string name="hud_mute_music">Mute music</string>
+    <string name="hud_video_sound_on">Turn the video\'s sound on</string>
+    <string name="hud_mute_video">Mute the video</string>
+    <string name="hud_video_sound_off">Video sound off</string>
+    <string name="hud_video_sound_hint">tap the speaker to hear the video instead (Android then pauses your music).</string>
+    <string name="hud_no_music_app">No music app found</string>
+    <string name="hud_open_music_app">Open a music app</string>
+    <string name="hud_auto_speed_on_desc">Automatic speed: on</string>
+    <string name="hud_auto_speed_off_desc">Automatic speed: off</string>
+    <string name="hud_auto_speed_hint_match_off">you set the speed; turning it on takes the belt to the workout\'s speed</string>
+    <string name="hud_auto_speed_hint_off">you set the speed; the workout sets only the incline</string>
+    <string name="hud_auto_speed_hint_on">the workout sets the belt\'s speed; turn it off to set your own</string>
+    <string name="hud_target_speed">Target %1$s</string>
+    <string name="hud_program_zero">Program 0.0</string>
+    <string name="hud_next_speed_incline">Next: %1$s · %2$.1f%%</string>
+    <string name="hud_video_sound_muted_music">Video sound %1$d %%: muted while your music plays</string>
+    <string name="hud_video_sound_level">Video sound %1$d %%</string>
+    <string name="hud_sound_explanation_muted">Your music has the sound. The slider sets the video\'s level for when the music stops; tap the speaker to hear the video instead (Android then pauses your music).</string>
+    <string name="hud_sound_explanation">Android plays one app\'s sound at a time: while your music plays, the video runs muted. The coach\'s voice plays over both.</string>
+    <string name="hud_target_incline">Target %.1f%%</string>
+    <string name="hud_program_zero_incline">Program 0.0%</string>
+
+    <!-- Bike simulator: readings, stats, controls and the seven power zones. -->
+    <string name="ride_stat_distance">DISTANCE</string>
+    <string name="bike_power">POWER</string>
+    <string name="bike_watts">watts</string>
+    <string name="bike_cadence">CADENCE</string>
+    <string name="bike_rpm">rpm</string>
+    <string name="bike_speed">SPEED</string>
+    <string name="bike_not_pedalling">not pedalling</string>
+    <string name="bike_zone_of_ftp">Zone %1$d · %2$s\n%3$d %% of FTP</string>
+    <string name="bike_w_per_kg">W / KG</string>
+    <string name="bike_distance_value">%1$.2f %2$s</string>
+    <string name="bike_watts_value">%1$d W</string>
+    <string name="bike_kj_value">%1$.0f kJ</string>
+    <string name="bike_coach_prefix">Coach: %1$s</string>
+    <string name="bike_coach_placeholder">The coach speaks here as you ride.</string>
+    <string name="bike_disclaimer">Not a real bike: a made-up one, to try the cyclist\'s screens and coach. FTP %1$d W.</string>
+    <string name="bike_disclaimer_unset">Not a real bike: a made-up one, to try the cyclist\'s screens and coach. FTP %1$d W (not set: edit it in your profile).</string>
+    <string name="bike_label_effort">EFFORT  %1$d W</string>
+    <string name="bike_label_cadence">CADENCE  %1$d rpm</string>
+    <string name="bike_label_road">ROAD  %1$s %%</string>
+    <string name="bike_road_grade">road %1$s %%</string>
+    <string name="bike_pause">Pause</string>
+    <string name="bike_start">Start</string>
+    <string name="bike_pedal">Pedal</string>
+    <string name="bike_coast">Coast</string>
+    <string name="bike_demo_intervals">Demo intervals</string>
+    <string name="bike_reset">Reset</string>
+    <string name="power_zone_1">Active recovery</string>
+    <string name="power_zone_2">Endurance</string>
+    <string name="power_zone_3">Tempo</string>
+    <string name="power_zone_4">Threshold</string>
+    <string name="power_zone_5">VO2 max</string>
+    <string name="power_zone_6">Anaerobic</string>
+    <string name="power_zone_7">Neuromuscular</string>
+
+
+    <!-- Community library -->
+    <string name="library_title">Community workouts</string>
+    <string name="library_empty">Nothing has been shared yet. Make a workout from a video, or share one of yours from My workouts, and it shows up here.</string>
+    <string name="library_play">Play</string>
+    <string name="library_report_adult">Sexual or adult content</string>
+    <string name="library_report_violent">Violent or shocking</string>
+    <string name="library_report_hateful">Hateful or abusive</string>
+    <string name="library_report_illegal">Illegal or dangerous</string>
+    <string name="library_report_spam">Spam or a scam</string>
+    <string name="library_report_broken">The video does not play</string>
+    <string name="library_report_other">Something else</string>
+
+    <plurals name="library_shared_count">
+        <item quantity="one">%d workout shared by other runners</item>
+        <item quantity="other">%d workouts shared by other runners</item>
+    </plurals>
+
+    <!-- Remaining hardcoded copy: OfitApp, video search, visual editor -->
+    <string name="end_workout_body_auto">A 10-minute cool-down starts: the treadmill goes flat, you slow down yourself, and the belt stops at the end. For an instant stop, use E-STOP.</string>
+    <string name="not_reported">not reported</string>
+    <string name="time">Time</string>
+    <string name="speed_check">Speed check</string>
+    <string name="speed_check_body">Does the treadmill run faster than OpenFit asks? Start the belt at a walk, wait until it is steady, and enter the speed on the treadmill\'s own display, in %1$s. OpenFit then corrects every speed it sends to this treadmill. It can only slow the belt down.</string>
+    <string name="speed_check_corrected">Corrected: this treadmill ran %1$.2f times as fast as it was told.</string>
+    <string name="speed_check_shows">Treadmill shows (%1$s)</string>
+    <string name="action_correct">Correct</string>
+
+    <string name="video_needs_2_to_60">Needs 2 to 60 minutes</string>
+    <string name="video_make_workout_ai">Make a workout (AI)</string>
+    <string name="hide_preview">Hide preview</string>
+    <string name="preview_video">Preview video</string>
+
+    <string name="visual_editor_change_video">Change video file</string>
+    <string name="visual_editor_pick_video">Video file…</string>
+    <string name="visual_editor_at_start">at 0:00</string>
+    <string name="visual_editor_at_end">at the end</string>
+    <string name="visual_editor_run_hint">Move the playhead to where the run starts or ends and tap the button to set it there. Intros and outros are skipped when the workout runs, unless you turn that off.</string>
+
+    <!-- Heart rate, profiles -->
+    <string name="hr_stop_looking">Stop looking</string>
+    <string name="weight_lb">Weight (lb)</string>
+    <string name="weight_kg">Weight (kg)</string>
+    <string name="sex_female">Female</string>
+    <string name="sex_male">Male</string>
+    <string name="sex_not_given">Not given</string>
+    <string name="profile_about_calories_body">Calories are estimated from speed, incline and your weight. With a heart-rate strap, age, sex and weight set, your heart rate is used too, which is closer for most people. Without a weight, 70 kg is assumed. All of it stays on this device.</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_new">New profile</string>    <!-- History: personal bests and totals -->
+    <string name="history_best_longest">longest</string>
+    <string name="history_best_farthest">farthest (%1$s)</string>
+    <string name="history_best_climb_ft">most climb (ft)</string>
+    <string name="history_best_climb_m">most climb (m)</string>
+    <string name="history_best_cals">most cals (est)</string>
+    <string name="history_totals_cals">cals (est)</string>
+    <string name="history_totals_climb_ft">ft climbed</string>
+    <string name="history_totals_climb_m">m climbed</string>
+
+    <plurals name="history_week_streak">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="history_totals_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+
+    <!-- Series: share, keep, report -->
+    <string name="series_sharing">Sharing…</string>
+    <string name="series_shared_toast">Shared with the community.</string>
+    <string name="series_kept_toast">Kept on this tablet.</string>
+    <string name="series_delete_body">It is taken off this tablet. Your History keeps the workouts you did.</string>
+    <string name="series_delete_body_shared">It is taken off this tablet. Your History keeps the workouts you did. The shared copy stays in the community library.</string>
+    <string name="series_report_videos_dont_play">Videos don\'t play</string>
+    <string name="series_report_spam">Spam</string>
+    <string name="series_report_adult">Adult content</string>
+    <string name="series_report_violent">Violent</string>
+    <string name="series_report_hateful">Hateful</string>
+    <string name="series_report_hidden">Thanks. It is now hidden.</string>
+    <string name="series_report_thanks">Thanks for the report.</string>
+
+    <!-- Ride: resistance and grade footers -->
+    <string name="ride_resistance_trimmed">%1$d from workout</string>
+    <string name="ride_resistance_as_asked">As the workout asks</string>
+    <string name="ride_grade_workout">workout %1$+.1f %%</string>
+    <string name="ride_grade_course">Course hills</string>
+
+    <!-- Workout editor -->
+    <string name="workout_editor_edit">Edit workout</string>
+    <string name="workout_cannot_run">This workout cannot run yet:</string>
+    <string name="workout_problem_step">Step %1$d</string>
+
+    <!-- Legal: donation -->
+    <string name="coin_address_copied">%1$s address copied</string>
+    <string name="coin_no_wallet">No %1$s wallet app found; copy the address instead.</string>
+
+    <plurals name="browse_rating_line">
+        <item quantity="one">" %1$.1f (%2$d) · %3$d min · %4$d step"</item>
+        <item quantity="other">" %1$.1f (%2$d) · %3$d min · %4$d steps"</item>
+    </plurals>
+
+    <!-- Notification channel -->
+    <string name="notif_channel_treadmill">Treadmill connection</string>
+    <string name="notif_channel_treadmill_desc">Keeps the connection to the treadmill alive while you work out.</string>
+
+    <!-- Training reminders -->
+    <string name="plans_no_reminder">No reminder</string>
+    <string name="plans_reminder_at">At %1$s, only if the session is still to do</string>
+
+    <plurals name="workout_list_steps_summary">
+        <item quantity="one">%1$d step · up to %2$s · %3$s</item>
+        <item quantity="other">%1$d steps · up to %2$s · %3$s</item>
+    </plurals>
+    <!-- TreadmillController: connection, control and safety messages -->
+    <string name="ctrl_command_unconfirmed">The treadmill did not confirm that command (%1$s). If the belt is moving, use Stop, or the treadmill\'s own STOP button.</string>
+    <string name="ctrl_unlock_saved">Unlock saved.</string>
+    <string name="ctrl_no_scan_permission">The app needs permission to scan for Bluetooth devices.</string>
+    <string name="ctrl_bluetooth_off">Bluetooth is switched off.</string>
+    <string name="ctrl_connecting_to">Connecting to %1$s.</string>
+    <string name="ctrl_could_not_connect">Could not connect: %1$s</string>
+    <string name="ctrl_connected_discovering">Connected. Discovering the treadmill.</string>
+    <string name="ctrl_discovery_failed">Connected, but discovery failed: %1$s</string>
+    <string name="ctrl_domyos_unsupported">%1$s advertises standard FTMS but uses Domyos\'s own protocol, which OpenFit does not support yet. Please tell us on GitHub (issue #1).</string>
+    <string name="ctrl_treadmill_found">Treadmill found.</string>
+    <string name="ctrl_treadmill_found_serial">Treadmill found. Serial %1$s.</string>
+    <string name="ctrl_treadmill_found_ftms">Treadmill found (FTMS).</string>
+    <string name="ctrl_device_disconnected">%1$s disconnected.</string>
+    <string name="ctrl_bike_connected">Bike connected: %1$s. Rides now use it instead of the simulated bike.</string>
+    <string name="ctrl_speed_check_first">Start the belt and set a speed first, then compare the two displays.</string>
+    <string name="ctrl_ended_safety_key">The safety key was pulled, so the workout ended.</string>
+    <string name="ctrl_ended_control_lost">The treadmill took control back, so the workout ended.</string>
+    <string name="ctrl_ended_console">The treadmill was stopped at the console, so the workout ended.</string>
+    <string name="ctrl_stopped_treadmill">Stopped the treadmill.</string>
+    <string name="ctrl_stop_unconfirmed">The treadmill did not confirm the stop. Use the treadmill\'s own STOP button or pull the safety key.</string>
+    <string name="ctrl_reconnecting_to">Reconnecting to %1$s.</string>
+    <string name="ctrl_still_trying">Still trying to reach %1$s. Is the treadmill switched on?</string>
+    <string name="ctrl_could_not_reach_named">Could not reach %1$s. Switch the treadmill on, then look for it.</string>
+    <string name="ctrl_demo_treadmill">Demo treadmill: the workout screen works as with a real treadmill, but nothing moves.</string>
+    <string name="ctrl_could_not_reach">Could not reach the treadmill. Is it switched on?</string>
+    <string name="ctrl_hand_use">Someone is using the treadmill by hand, so OpenFit disconnected and sends nothing. It reconnects when you start a workout in the app.</string>
+    <string name="ctrl_idle_release">No workout for 5 minutes, so OpenFit let go of the treadmill. It reconnects when you start one.</string>
+    <string name="ctrl_refused_control">The treadmill refused control. Close any other fitness app connected to it.</string>
+    <string name="ctrl_unlocking">Unlocking the treadmill.</string>
+    <string name="ctrl_unlock_failed">Could not unlock the treadmill: %1$s</string>
+    <string name="ctrl_not_ready">The treadmill is not ready yet.</string>
+    <string name="ctrl_stopped">Stopped.</string>
+    <string name="ctrl_take_control_first">Take control of the treadmill first.</string>
+    <string name="ctrl_no_answer">The treadmill did not answer: %1$s</string>
+    <string name="ctrl_refused_change">The treadmill refused that change.</string>
 </resources>

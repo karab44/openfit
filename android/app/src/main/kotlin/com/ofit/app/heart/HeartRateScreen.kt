@@ -250,7 +250,7 @@ fun HeartRateScreen(manager: HeartRateManager, onBack: () -> Unit, embedded: Boo
                 },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = { if (scanning) manager.stopScan() else manager.startScan() }) {
-                        Text(if (scanning) "Stop looking" else "Look again")
+                        Text(stringResource(if (scanning) R.string.hr_stop_looking else R.string.look_again))
                     }
                 },
                 dismissButton = { androidx.compose.material3.TextButton(onClick = { picking = false; manager.stopScan() }) { Text(stringResource(R.string.close)) } },
@@ -273,9 +273,7 @@ private fun AboutYouCard(manager: HeartRateManager) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.profile_about_calories), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Calories are estimated from speed, incline and your weight. With a heart-rate strap, age, sex " +
-                    "and weight set, your heart rate is used too, which is closer for most people. Without a weight, " +
-                    "70 kg is assumed. All of it stays on this device.",
+                stringResource(R.string.profile_about_calories_body),
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(8.dp))
@@ -287,17 +285,21 @@ private fun AboutYouCard(manager: HeartRateManager) {
                         val entered = weightText.toDoubleOrNull()
                         manager.setWeightKg(entered?.let { w -> if (imperial) w / 2.20462 else w })
                     },
-                    label = { Text(if (imperial) "Weight (lb)" else "Weight (kg)") },
+                    label = { Text(stringResource(if (imperial) R.string.weight_lb else R.string.weight_kg)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.width(150.dp).remoteTextField(),
                 )
-                listOf(com.ofit.protocol.Sex.FEMALE to "Female", com.ofit.protocol.Sex.MALE to "Male", null to "Not given")
-                    .forEach { (option, label) ->
+                listOf(
+                    com.ofit.protocol.Sex.FEMALE to R.string.sex_female,
+                    com.ofit.protocol.Sex.MALE to R.string.sex_male,
+                    null to R.string.sex_not_given,
+                )
+                    .forEach { (option, labelRes) ->
                         androidx.compose.material3.FilterChip(
                             selected = sex == option,
                             onClick = { manager.setSex(option) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(labelRes)) },
                         )
                     }
             }

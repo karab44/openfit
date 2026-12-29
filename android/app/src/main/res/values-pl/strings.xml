@@ -1215,4 +1215,341 @@
     <string name="template_blank_name">Pusty</string>
     <string name="template_blank_desc">20 min w jednym tempie, do zbudowania od zera</string>
 
+    <!-- Podsumowanie treningu (po treningu) -->
+    <string name="summary_time">czas</string>
+    <string name="summary_avg_pace">śr. tempo%1$s</string>
+    <string name="summary_no_charts">Brak wykresów dla tego treningu: wykresy są zapisywane dla treningów wykonywanych od teraz.</string>
+    <string name="summary_chart_speed">Prędkość (%1$s)</string>
+    <string name="summary_chart_incline">Nachylenie (%)</string>
+    <string name="summary_chart_heart_rate">Tętno (bpm)</string>
+    <string name="summary_chart_range">min %1$.0f · maks. %2$.0f</string>
+    <string name="summary_chart_range_dec">min %1$.1f · maks. %2$.1f</string>
+    <string name="summary_chart_read_times"> · odczytano %1$d z %2$d pomiarów (brak odczytu pozostałych)</string>
+    <string name="summary_export_saved">Zapisano. Wyślij plik do Strava, Garmin Connect lub dowolnego serwisu obsługującego TCX.</string>
+    <string name="summary_export_failed">Nie udało się zapisać pliku: %1$s</string>
+    <string name="feel_too_easy">Za łatwe</string>
+    <string name="feel_just_right">Idealne</string>
+    <string name="feel_too_hard">Za trudne</string>
+
+    <!-- Nazwy etapów jazdy (protokół zapisuje je po angielsku; mapowane przez RideLabels) -->
+    <string name="ride_step_warm_up">Rozgrzewka</string>
+    <string name="ride_step_cool_down">Studzenie</string>
+    <string name="ride_step_push">Podkręć</string>
+    <string name="ride_step_ride">Jazda</string>
+
+    <!-- Przejażdżki wideo: wbudowane filmy z YouTube -->
+    <string name="ride_video_your_video">Twoje wideo</string>
+    <string name="ride_video_pasted_blurb">Wideo, które wkleiłeś.</string>
+    <string name="ride_video_your_video_tap">Twoje wideo: %1$s  (dotknij, aby zmienić)</string>
+    <string name="ride_video_paste_hint">Wklej link do YouTube: użyj dowolnej wirtualnej przejażdżki</string>
+    <string name="ride_video_allgau_title">Widokowa przejażdżka w Allgäu</string>
+    <string name="ride_video_allgau_blurb">Pofalowane przedgórza alpejskie, łąki i wsie.</string>
+    <string name="ride_video_autumn_title">Jesień w Bawarii</string>
+    <string name="ride_video_autumn_blurb">Złote jesienne lasy i ciche drogi, naturalny dźwięk.</string>
+    <string name="ride_video_heiligenblut_title">Górskie drogi w Heiligenblut</string>
+    <string name="ride_video_heiligenblut_blurb">Górskie drogi pod Grossglocknerem.</string>
+    <string name="ride_video_england_title">Zielone drogi centralnej Anglii</string>
+    <string name="ride_video_england_blurb">Żywoplety i wiejskie drogi, bez muzyki.</string>
+    <string name="ride_video_gravel_title">Przejażdżka szutrowa w Niemczech</string>
+    <string name="ride_video_gravel_blurb">Szutrowe trasy przez pola i lasy.</string>
+    <string name="ride_video_stationary_title">Krajobrazy na rower stacjonarny</string>
+    <string name="ride_video_stationary_blurb">Stabilna widokowa przejażdżka na rower domowy.</string>
+    <string name="ride_video_spain_title">Przejażdżka interwałowa w Hiszpanii</string>
+    <string name="ride_video_spain_blurb">Treningowa przejażdżka po hiszpańskich drogach.</string>
+    <string name="ride_video_place_bavaria">Bawaria, Niemcy</string>
+    <string name="ride_video_place_austria">Austria</string>
+    <string name="ride_video_place_england">Worcestershire, Anglia</string>
+    <string name="ride_video_place_germany">Niemcy</string>
+    <string name="ride_video_place_scenic_route">Trasa widokowa</string>
+    <string name="ride_video_place_spain">Hiszpania</string>
+
+    <!-- Ekran treningów rowerowych -->
+    <string name="rides_title">Przejażdżki</string>
+    <string name="rides_subtitle_with_ftp">%1$d treningów · cele używają Twojego FTP %2$d W</string>
+    <string name="rides_subtitle_no_ftp">%1$d treningów · brak FTP, cele używają 200 W</string>
+    <string name="rides_filter_under_40_min">Poniżej 40 min</string>
+    <string name="rides_sort_hardest">Najtrudniejsze</string>
+    <string name="rides_no_match_filters">Żadne przejażdżki nie pasują do tych filtrów.</string>
+
+    <!-- Etykiety jednostek (tylko wyświetlanie; protokół zawsze używa km/h i procentów) -->
+    <string name="unit_speed_kmh">km/h</string>
+    <string name="unit_speed_mph">mph</string>
+    <string name="unit_distance_km">km</string>
+    <string name="unit_distance_miles">mil</string>
+    <string name="unit_pace_km">/km</string>
+    <string name="unit_pace_mi">/mi</string>
+    <string name="unit_length_m">m</string>
+    <string name="unit_length_ft">ft</string>
+
+    <!-- Treningi rowerowe. Protokół buduje je w kodzie i trzyma ich nazwy po angielsku (testy na nich
+         opierają), więc aplikacja wyszukuje każdy po kanonicznej nazwie i dla czegoś, czego sama nie
+         zautoryzowała, pokazuje wartość z protokołu. -->
+    <string name="ride_workout_minutes">· %1$d min</string>
+    <string name="ride_w_endurance">Wytrzymałość</string>
+    <string name="ride_w_endurance_desc">Równomierna, komfortowa jazda: podstawa całej formy.</string>
+    <string name="ride_w_tempo">Tempo</string>
+    <string name="ride_w_tempo_desc">Dwa długie bloki tuż poniżej progu: komfortowo ciężko.</string>
+    <string name="ride_w_sweet_spot">Sweet spot</string>
+    <string name="ride_w_sweet_spot_desc">Trzy 10-minutowe bloki przy 90 %: najwięcej treningu na jednostkę zmęczenia.</string>
+    <string name="ride_w_threshold">Próg</string>
+    <string name="ride_w_threshold_desc">Dwa 15-minutowe bloki przy Twoim FTP: podnoszą moc, którą jesteś w stanie utrzymać.</string>
+    <string name="ride_w_vo2">VO2 max</string>
+    <string name="ride_w_vo2_desc">Pięć mocnych 3-minutowych prób z 3 minutami przerwy: buduje górną granicę wydolności.</string>
+    <string name="ride_w_over_unders">Over-unders</string>
+    <string name="ride_w_over_unders_desc">Jazda tuż pod progiem i tuż nad progiem, w obie strony: uczy organizm usuwać zmęczenie.</string>
+    <string name="ride_w_climbs">Podjazdy</string>
+    <string name="ride_w_climbs_desc">Cztery powtórki na podjazdach: w siadle na pochyłości, na stojąco przez ostatnie pół minuty.</string>
+    <string name="ride_w_pyramid">Piramida</string>
+    <string name="ride_w_pyramid_desc">Próby po 1, 2, 3, 4, 3, 2 i 1 minucie, każda z równym odpoczynkiem.</string>
+    <string name="ride_w_recovery_spin">Rozkręcanie</string>
+    <string name="ride_w_recovery_spin_desc">Bardzo lekko: pozwala nogom się zregenerować.</string>
+    <string name="ride_w_ftp_test">Test FTP</string>
+    <string name="ride_w_ftp_test_desc">Jedź 20-minutowy blok tak ciężko, jak potrafisz utrzymać: FTP to 95 % jego średniej mocy.</string>
+    <string name="ride_w_ramp_test">Test rampowy</string>
+    <string name="ride_w_ramp_test_desc">Z każdą minutą odrobinę ciężej, dopóki nie możesz jechać dalej. Twoje FTP to około 75 % Twojej najlepszej minuty.</string>
+
+    <!-- Kafle podsumowania jazdy, wyświetlane wielkimi literami. -->
+    <string name="ride_stat_time">CZAS</string>
+    <string name="ride_stat_avg_power">ŚR. MOC</string>
+    <string name="ride_stat_normalized">MOC NORMALIZOWANA</string>
+    <string name="ride_stat_max_power">MAKS. MOC</string>
+    <string name="ride_stat_work">PRACA</string>
+    <string name="ride_stat_calories">KALORIE</string>
+    <string name="ride_stat_avg_cadence">ŚR. KADENCJA</string>
+    <string name="ride_stat_training_stress">STRES TRENINGOWY</string>
+    <string name="ride_stat_vert_gain">PRZEWYŻSZENIA</string>
+    <string name="ride_stat_heart_rate">TĘTNO</string>
+    <string name="ride_zone_minutes">Z%1$d %2$dm</string>
+    <string name="ride_hr_avg_max">%1$d śr. · %2$d maks.</string>
+    <string name="ride_ftp_from_best_minute">Szacowane FTP z Twojej najlepszej minuty: %1$d W</string>
+    <string name="ride_ftp_from_twenty">Szacowane FTP z 20-minutowego bloku: %1$d W</string>
+    <string name="save_as_my_ftp">Zapisz jako moje FTP</string>
+
+    <!-- HUD biegu: ręczne nadpisanie, dźwięk muzyki i trenera. -->
+    <string name="hud_you_set_the_speed">Prędkość ustawiasz sam</string>
+    <string name="hud_program_speed">Program %.1f</string>
+    <string name="hud_music_controls_hint">gdzie jest sterowanie muzyką i głośnością?</string>
+    <string name="hud_prev_track">Poprzedni utwór</string>
+    <string name="hud_music_play_pause">Odtwórz lub pauzuj muzykę</string>
+    <string name="hud_next_track">Następny utwór</string>
+    <string name="hud_unmute_coach">Włącz dźwięk trenera</string>
+    <string name="hud_mute_coach">Wycisz trenera</string>
+    <string name="hud_coach_voice_muted">Głos trenera wyciszony</string>
+    <string name="hud_unmute_music">Włącz dźwięk muzyki</string>
+    <string name="hud_mute_music">Wycisz muzykę</string>
+    <string name="hud_video_sound_on">Włącz dźwięk wideo</string>
+    <string name="hud_mute_video">Wycisz wideo</string>
+    <string name="hud_video_sound_off">Dźwięk wideo wyłączony</string>
+    <string name="hud_video_sound_hint">dotknij głośnika, żeby słyszeć wideo (Android wtedy pauzuje muzykę).</string>
+    <string name="hud_no_music_app">Nie znaleziono aplikacji muzycznej</string>
+    <string name="hud_open_music_app">Otwórz aplikację muzyczną</string>
+    <string name="hud_auto_speed_on_desc">Automatyczna prędkość: włączona</string>
+    <string name="hud_auto_speed_off_desc">Automatyczna prędkość: wyłączona</string>
+    <string name="hud_auto_speed_hint_match_off">prędkość ustawiasz sam; włączenie przywraca pas do prędkości z treningu</string>
+    <string name="hud_auto_speed_hint_off">prędkość ustawiasz sam; trening ustawia tylko nachylenie</string>
+    <string name="hud_auto_speed_hint_on">trening ustawia prędkość pasa; wyłącz, żeby ustawić własną</string>
+    <string name="hud_target_speed">Cel %1$s</string>
+    <string name="hud_program_zero">Program 0.0</string>
+    <string name="hud_next_speed_incline">Następnie: %1$s · %2$.1f%%</string>
+    <string name="hud_video_sound_muted_music">Dźwięk wideo %1$d %%: wyciszony, gdy gra muzyka</string>
+    <string name="hud_video_sound_level">Dźwięk wideo %1$d %%</string>
+    <string name="hud_sound_explanation_muted">Dźwięk ma muzyka. Suwak ustawia poziom wideo na moment, gdy muzyka przestanie grać; dotknij głośnika, żeby słyszeć wideo (Android wtedy pauzuje muzykę).</string>
+    <string name="hud_sound_explanation">Android odtwarza dźwięk tylko jednej aplikacji na raz: gdy gra muzyka, wideo działa bez dźwięku. Głos trenera słychać ponad obiema.</string>
+    <string name="hud_target_incline">Cel %.1f%%</string>
+    <string name="hud_program_zero_incline">Program 0.0%</string>
+
+    <!-- Symulator roweru: odczyty, statystyki, sterowanie i siedem stref mocy. -->
+    <string name="ride_stat_distance">DYSTANS</string>
+    <string name="bike_power">MOC</string>
+    <string name="bike_watts">waty</string>
+    <string name="bike_cadence">KADENS</string>
+    <string name="bike_rpm">obr/min</string>
+    <string name="bike_speed">PRĘDKOŚĆ</string>
+    <string name="bike_not_pedalling">bez kręcenia</string>
+    <string name="bike_zone_of_ftp">Strefa %1$d · %2$s\n%3$d %% FTP</string>
+    <string name="bike_w_per_kg">W / KG</string>
+    <string name="bike_distance_value">%1$.2f %2$s</string>
+    <string name="bike_watts_value">%1$d W</string>
+    <string name="bike_kj_value">%1$.0f kJ</string>
+    <string name="bike_coach_prefix">Trener: %1$s</string>
+    <string name="bike_coach_placeholder">Trener mówi tu, gdy jedziesz.</string>
+    <string name="bike_disclaimer">To nie prawdziwy rower: wymyślony, do przymierzenia ekranów kolarza i trenera. FTP %1$d W.</string>
+    <string name="bike_disclaimer_unset">To nie prawdziwy rower: wymyślony, do przymierzenia ekranów kolarza i trenera. FTP %1$d W (nie ustawione: zmień w profilu).</string>
+    <string name="bike_label_effort">WYSIŁEK  %1$d W</string>
+    <string name="bike_label_cadence">KADENS  %1$d obr/min</string>
+    <string name="bike_label_road">NACHYLENIE  %1$s %%</string>
+    <string name="bike_road_grade">podjazd %1$s %%</string>
+    <string name="bike_pause">Pauza</string>
+    <string name="bike_start">Start</string>
+    <string name="bike_pedal">Kręć</string>
+    <string name="bike_coast">Luz</string>
+    <string name="bike_demo_intervals">Interwały demo</string>
+    <string name="bike_reset">Reset</string>
+    <string name="power_zone_1">Aktywna regeneracja</string>
+    <string name="power_zone_2">Wytrzymałość</string>
+    <string name="power_zone_3">Tempo</string>
+    <string name="power_zone_4">Próg</string>
+    <string name="power_zone_5">VO2 max</string>
+    <string name="power_zone_6">Beztlenowa</string>
+    <string name="power_zone_7">Nerwowo-mięśniowa</string>
+
+
+    <!-- Biblioteka społeczności -->
+    <string name="library_title">Treningi ze społeczności</string>
+    <string name="library_empty">Nie udostępniono jeszcze żadnego treningu. Stwórz trening z filmu albo udostępnij własny w Moje treningi - i pojawi się tu.</string>
+    <string name="library_play">Odtwórz</string>
+    <string name="library_report_adult">Treści erotyczne lub dla dorosłych</string>
+    <string name="library_report_violent">Przemoc lub wstrząsające treści</string>
+    <string name="library_report_hateful">Nienawiść lub wyzwiska</string>
+    <string name="library_report_illegal">Nielegalne lub niebezpieczne</string>
+    <string name="library_report_spam">Spam lub oszustwo</string>
+    <string name="library_report_broken">Film się nie odtwarza</string>
+    <string name="library_report_other">Coś innego</string>
+
+    <plurals name="library_shared_count">
+        <item quantity="one">%d trening udostępniony przez innych biegaczy</item>
+        <item quantity="few">%d treningi udostępnione przez innych biegaczy</item>
+        <item quantity="many">%d treningów udostępnionych przez innych biegaczy</item>
+        <item quantity="other">%d treningów udostępnionych przez innych biegaczy</item>
+    </plurals>
+
+    <!-- Pozostałe zaszyte napisy: OfitApp, wyszukiwanie wideo, edytor wizualny -->
+    <string name="end_workout_body_auto">Rozpocznie się 10-minutowe schładzanie: bieżnia się wypoziomuje, sam zwolnisz, a na końcu zatrzyma się. Aby zatrzymać ją natychmiast, użyj E-STOP.</string>
+    <string name="not_reported">brak danych</string>
+    <string name="time">Czas</string>
+    <string name="speed_check">Sprawdzenie prędkości</string>
+    <string name="speed_check_body">Czy bieżnia jedzie szybciej, niż prosi OpenFit? Uruchom pas w marszu, poczekaj, aż prędkość się uspokoi, i wpisz prędkość widoczną na własnym wyświetlaczu bieżni, w %1$s. OpenFit następnie skoryguje każdą prędkość, którą wyśle do tej bieżni. Może tylko zwalniać pas.</string>
+    <string name="speed_check_corrected">Skorygowano: ta bieżnia jechała %1$.2f raza szybciej, niż jej kazano.</string>
+    <string name="speed_check_shows">Bieżnia pokazuje (%1$s)</string>
+    <string name="action_correct">Popraw</string>
+
+    <string name="video_needs_2_to_60">Wymaga 2 do 60 minut</string>
+    <string name="video_make_workout_ai">Utwórz trening (AI)</string>
+    <string name="hide_preview">Ukryj podgląd</string>
+    <string name="preview_video">Podgląd wideo</string>
+
+    <string name="visual_editor_change_video">Zmień plik wideo</string>
+    <string name="visual_editor_pick_video">Plik wideo…</string>
+    <string name="visual_editor_at_start">na 0:00</string>
+    <string name="visual_editor_at_end">na końcu</string>
+    <string name="visual_editor_run_hint">Przesuń głowicę odtwarzania w miejsce, w którym bieg się zaczyna lub kończy, i dotknij przycisku, aby to ustawić. Wstępy i zakończenia są pomijane podczas treningu, chyba że to wyłączysz.</string>
+
+    <!-- Tętno, profile -->
+    <string name="hr_stop_looking">Przestań szukać</string>
+    <string name="weight_lb">Waga (lb)</string>
+    <string name="weight_kg">Waga (kg)</string>
+    <string name="sex_female">Kobieta</string>
+    <string name="sex_male">Mężczyzna</string>
+    <string name="sex_not_given">Nie podano</string>
+    <string name="profile_about_calories_body">Kalorie są szacowane na podstawie prędkości, nachylenia i Twojej wagi. Z pasem tętna oraz ustawionym wiekiem, płcią i wagą używane jest też Twoje tętno, co dla większości osób jest bliższe prawdzie. Bez wagi przyjmuje się 70 kg. Wszystko zostaje na tym urządzeniu.</string>
+    <string name="profile_edit">Edytuj profil</string>
+    <string name="profile_new">Nowy profil</string>    <!-- Historia: rekordy osobiste i sumy -->
+    <string name="history_best_longest">najdłuższy</string>
+    <string name="history_best_farthest">najdłuższy dystans (%1$s)</string>
+    <string name="history_best_climb_ft">najwięcej wzniosu (ft)</string>
+    <string name="history_best_climb_m">najwięcej wzniosu (m)</string>
+    <string name="history_best_cals">najwięcej kalorii (szac.)</string>
+    <string name="history_totals_cals">kalorie (szac.)</string>
+    <string name="history_totals_climb_ft">ft wzniosu</string>
+    <string name="history_totals_climb_m">m wzniosu</string>
+
+    <plurals name="history_week_streak">
+        <item quantity="one">%d tydzień</item>
+        <item quantity="few">%d tygodnie</item>
+        <item quantity="many">%d tygodni</item>
+        <item quantity="other">%d tygodni</item>
+    </plurals>
+    <plurals name="history_totals_workouts">
+        <item quantity="one">%d trening</item>
+        <item quantity="few">%d treningi</item>
+        <item quantity="many">%d treningów</item>
+        <item quantity="other">%d treningów</item>
+    </plurals>
+
+    <!-- Seria: udostępnianie, zachowanie, zgłoszenie -->
+    <string name="series_sharing">Udostępnianie…</string>
+    <string name="series_shared_toast">Udostępniono społeczności.</string>
+    <string name="series_kept_toast">Zachowano na tym tablecie.</string>
+    <string name="series_delete_body">Zostaje usunięty z tego tabletu. Historia zachowa treningi, które zrobiłeś.</string>
+    <string name="series_delete_body_shared">Zostaje usunięty z tego tabletu. Historia zachowa treningi, które zrobiłeś. Kopia udostępniona zostaje w bibliotece społeczności.</string>
+    <string name="series_report_videos_dont_play">Wideo się nie odtwarza</string>
+    <string name="series_report_spam">Spam</string>
+    <string name="series_report_adult">Treści dla dorosłych</string>
+    <string name="series_report_violent">Przemoc</string>
+    <string name="series_report_hateful">Nienawiść</string>
+    <string name="series_report_hidden">Dziękujemy. Zostało już ukryte.</string>
+    <string name="series_report_thanks">Dziękujemy za zgłoszenie.</string>
+
+    <!-- Jazda: stopki oporu i nachylenia -->
+    <string name="ride_resistance_trimmed">%1$d względem treningu</string>
+    <string name="ride_resistance_as_asked">Zgodnie z treningiem</string>
+    <string name="ride_grade_workout">trening %1$+.1f %%</string>
+    <string name="ride_grade_course">Wzgórza na trasie</string>
+
+    <!-- Edytor treningu -->
+    <string name="workout_editor_edit">Edytuj trening</string>
+    <string name="workout_cannot_run">Ten trening nie może jeszcze działać:</string>
+    <string name="workout_problem_step">Krok %1$d</string>
+
+    <!-- Prawne: darowizna -->
+    <string name="coin_address_copied">Skopiowano adres %1$s</string>
+    <string name="coin_no_wallet">Nie znaleziono aplikacji portfela %1$s; skopiuj adres zamiast tego.</string>
+
+    <plurals name="browse_rating_line">
+        <item quantity="one">" %1$.1f (%2$d) · %3$d min · %4$d krok"</item>
+        <item quantity="few">" %1$.1f (%2$d) · %3$d min · %4$d kroki"</item>
+        <item quantity="many">" %1$.1f (%2$d) · %3$d min · %4$d kroków"</item>
+        <item quantity="other">" %1$.1f (%2$d) · %3$d min · %4$d kroków"</item>
+    </plurals>
+
+    <!-- Kanał powiadomień -->
+    <string name="notif_channel_treadmill">Połączenie z bieżnią</string>
+    <string name="notif_channel_treadmill_desc">Utrzymuje połączenie z bieżnią podczas treningu.</string>
+
+    <!-- Przypomnienia o treningach -->
+    <string name="plans_no_reminder">Bez przypomnienia</string>
+    <string name="plans_reminder_at">O %1$s, tylko jeśli trening nadal do zrobienia</string>
+
+    <plurals name="workout_list_steps_summary">
+        <item quantity="one">%1$d krok · do %2$s · %3$s</item>
+        <item quantity="few">%1$d kroki · do %2$s · %3$s</item>
+        <item quantity="many">%1$d kroków · do %2$s · %3$s</item>
+        <item quantity="other">%1$d kroków · do %2$s · %3$s</item>
+    </plurals>
+    <!-- TreadmillController: komunikacje lacznosci, sterowania i bezpieczenstwa -->
+    <string name="ctrl_command_unconfirmed">Bieżnia nie potwierdziła tego polecenia (%1$s). Jeśli pas się porusza, użyj Stop albo własnego przycisku STOP na bieżni.</string>
+    <string name="ctrl_unlock_saved">Odblokowanie zapisane.</string>
+    <string name="ctrl_no_scan_permission">Aplikacja potrzebuje uprawnienia do skanowania urządzeń Bluetooth.</string>
+    <string name="ctrl_bluetooth_off">Bluetooth jest wyłączony.</string>
+    <string name="ctrl_connecting_to">Łączę z %1$s.</string>
+    <string name="ctrl_could_not_connect">Nie udało się połączyć: %1$s</string>
+    <string name="ctrl_connected_discovering">Połączono. Odkrywam bieżnię.</string>
+    <string name="ctrl_discovery_failed">Połączono, ale odkrywanie nie powiodło się: %1$s</string>
+    <string name="ctrl_domyos_unsupported">%1$s ogłasza standard FTMS, ale używa własnego protokołu Domyos, którego OpenFit jeszcze nie obsługuje. Prosimy o zgłoszenie na GitHubie (issue #1).</string>
+    <string name="ctrl_treadmill_found">Znaleziono bieżnię.</string>
+    <string name="ctrl_treadmill_found_serial">Znaleziono bieżnię. Numer seryjny %1$s.</string>
+    <string name="ctrl_treadmill_found_ftms">Znaleziono bieżnię (FTMS).</string>
+    <string name="ctrl_device_disconnected">%1$s rozłączono.</string>
+    <string name="ctrl_bike_connected">Połączono rower: %1$s. Jazdy będą go używać zamiast symulowanego roweru.</string>
+    <string name="ctrl_speed_check_first">Najpierw uruchom pas i ustaw prędkość, a potem porównaj oba wyświetlacze.</string>
+    <string name="ctrl_ended_safety_key">Wyciągnięto klucz bezpieczeństwa, więc trening się zakończył.</string>
+    <string name="ctrl_ended_control_lost">Bieżnia przejęła sterowanie z powrotem, więc trening się zakończył.</string>
+    <string name="ctrl_ended_console">Bieżnia została zatrzymana na konsoli, więc trening się zakończył.</string>
+    <string name="ctrl_stopped_treadmill">Zatrzymano bieżnię.</string>
+    <string name="ctrl_stop_unconfirmed">Bieżnia nie potwierdziła zatrzymania. Użyj własnego przycisku STOP na bieżni albo wyciągnij klucz bezpieczeństwa.</string>
+    <string name="ctrl_reconnecting_to">Ponownie łączę z %1$s.</string>
+    <string name="ctrl_still_trying">Wciąż próbuję dotrzeć do %1$s. Czy bieżnia jest włączona?</string>
+    <string name="ctrl_could_not_reach_named">Nie udało się dotrzeć do %1$s. Włącz bieżnię, a potem ją wyszukaj.</string>
+    <string name="ctrl_demo_treadmill">Bieżnia demonstracyjna: ekran treningu działa jak przy prawdziwej bieżni, ale nic się nie porusza.</string>
+    <string name="ctrl_could_not_reach">Nie udało się dotrzeć do bieżni. Czy jest włączona?</string>
+    <string name="ctrl_hand_use">Ktoś używa bieżni ręcznie, więc OpenFit się rozłączył i nic nie wysyła. Połączy się ponownie, gdy uruchomisz trening w aplikacji.</string>
+    <string name="ctrl_idle_release">Brak treningu przez 5 minut, więc OpenFit puścił bieżnię. Połączy się ponownie, gdy ją uruchomisz.</string>
+    <string name="ctrl_refused_control">Bieżnia odrzuciła sterowanie. Zamknij inne aplikacje fitness połączone z bieżnią.</string>
+    <string name="ctrl_unlocking">Odblokowuję bieżnię.</string>
+    <string name="ctrl_unlock_failed">Nie udało się odblokować bieżni: %1$s</string>
+    <string name="ctrl_not_ready">Bieżnia nie jest jeszcze gotowa.</string>
+    <string name="ctrl_stopped">Zatrzymano.</string>
+    <string name="ctrl_take_control_first">Najpierw przejmij sterowanie bieżnią.</string>
+    <string name="ctrl_no_answer">Bieżnia nie odpowiedziała: %1$s</string>
+    <string name="ctrl_refused_change">Bieżnia odrzuciła tę zmianę.</string>
 </resources>
