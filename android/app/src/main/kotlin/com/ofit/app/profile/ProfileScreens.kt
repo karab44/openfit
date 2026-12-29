@@ -131,7 +131,7 @@ fun ProfileSelectionScreen(
         Text(stringResource(R.string.misc_openfit), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
         Text(
-            if (editMode) "Edit profiles" else "Who's running?",
+            if (editMode) stringResource(R.string.profile_edit_profiles) else stringResource(R.string.profile_who_running),
             fontSize = 56.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -154,7 +154,7 @@ fun ProfileSelectionScreen(
         }
         Spacer(Modifier.height(48.dp))
         Text(
-            if (editMode) "Done" else "Edit profiles",
+            if (editMode) stringResource(R.string.done) else stringResource(R.string.profile_edit_profiles),
             color = if (editMode) MaterialTheme.colorScheme.primary else Color(0xCCFFFFFF),
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier

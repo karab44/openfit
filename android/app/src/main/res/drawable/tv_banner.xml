@@ -1,19 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Android TV home-screen banner (issue #2): 320x180 dp, the treadmill glyph on the launcher's
-  own background colour. The TV shows the app's name under it.
+  The Android TV home-screen banner (issue #2).
+
+  Google TV's Apps grid lays every tile out as a 16:9 card and fills it from the app's
+  banner, so this is one 320x180 vector rather than a layer-list: a single vector
+  rasterises the same way on every launcher, while a layer-list's per-item width and
+  gravity are honoured inconsistently. The glyph is the launcher icon's own treadmill,
+  scaled 2.4x about the origin and shifted so it lands centred on the 320x180 frame
+  (x 80.8..239.2, y 28.8..151.2 - equal margins top and bottom).
 -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android"
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp"
-    android:height="180dp">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/ic_launcher_background" />
-        </shape>
-    </item>
-    <item
-        android:width="180dp"
-        android:height="180dp"
-        android:gravity="center"
-        android:drawable="@drawable/ic_launcher_foreground" />
-</layer-list>
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- full-bleed background, the adaptive icon's own colour -->
+    <path
+        android:fillColor="@color/ic_launcher_background"
+        android:pathData="M0,0 L320,0 L320,180 L0,180 Z" />
+
+    <group
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="2.4"
+        android:scaleY="2.4"
+        android:translateX="23.2"
+        android:translateY="-28.8">
+
+        <!-- deck -->
+        <path
+            android:fillColor="#E8F1F8"
+            android:pathData="M24,68 L74,68 L74,75 L24,75 Z" />
+
+        <!-- rear roller -->
+        <path
+            android:fillColor="#7FD3F7"
+            android:pathData="M64,58 L74,58 L74,68 L64,68 Z" />
+
+        <!-- upright, leaning forward -->
+        <path
+            android:fillColor="#E8F1F8"
+            android:pathData="M71,68 L77,68 L85,36 L79,36 Z" />
+
+        <!-- console -->
+        <path
+            android:fillColor="#7FD3F7"
+            android:pathData="M68,24 L90,24 L90,36 L68,36 Z" />
+
+        <!-- handle -->
+        <path
+            android:fillColor="#E8F1F8"
+            android:pathData="M50,30 L72,30 L72,35 L50,35 Z" />
+    </group>
+</vector>

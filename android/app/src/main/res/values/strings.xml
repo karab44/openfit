@@ -1456,6 +1456,8 @@
     <string name="sex_male">Male</string>
     <string name="sex_not_given">Not given</string>
     <string name="profile_about_calories_body">Calories are estimated from speed, incline and your weight. With a heart-rate strap, age, sex and weight set, your heart rate is used too, which is closer for most people. Without a weight, 70 kg is assumed. All of it stays on this device.</string>
+    <string name="profile_edit_profiles">Edit profiles</string>
+    <string name="profile_who_running">Who\'s running?</string>
     <string name="profile_edit">Edit profile</string>
     <string name="profile_new">New profile</string>    <!-- History: personal bests and totals -->
     <string name="history_best_longest">longest</string>

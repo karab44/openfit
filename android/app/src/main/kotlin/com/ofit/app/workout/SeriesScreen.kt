@@ -234,7 +234,7 @@ private fun SeriesMenu(
             placeholder = { Text(stringResource(R.string.series_search)) },
             shape = RoundedCornerShape(20.dp),
         )
-        SquareAction(Icons.Filled.Add, "New series", filled = true, onClick = onNew)
+        SquareAction(Icons.Filled.Add, stringResource(R.string.new_series), filled = true, onClick = onNew)
     }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(KIND_CHOICES) { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(if (k != null) seriesKindLabelRes(k) else R.string.all_types)) }) }
@@ -614,7 +614,7 @@ private fun SeriesCreator(saved: List<SavedWorkout>, onSave: (Series.Show) -> Un
             )
             val ready = name.isNotBlank() && picked.isNotEmpty() && picked.size <= com.ofit.protocol.SeriesCodec.MAX_WORKOUTS
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                SquareAction(Icons.Filled.Check, "Save", filled = ready, enabled = ready) {
+                SquareAction(Icons.Filled.Check, stringResource(R.string.action_save), filled = ready, enabled = ready) {
                     val items = picked.mapNotNull { byId[it] }.map { w ->
                         val rating = WorkoutRating.of(w.program)
                         Series.Item(

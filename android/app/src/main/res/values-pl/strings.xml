@@ -1457,6 +1457,8 @@
     <string name="sex_male">Mężczyzna</string>
     <string name="sex_not_given">Nie podano</string>
     <string name="profile_about_calories_body">Kalorie są szacowane na podstawie prędkości, nachylenia i Twojej wagi. Z pasem tętna oraz ustawionym wiekiem, płcią i wagą używane jest też Twoje tętno, co dla większości osób jest bliższe prawdzie. Bez wagi przyjmuje się 70 kg. Wszystko zostaje na tym urządzeniu.</string>
+    <string name="profile_edit_profiles">Edytuj profile</string>
+    <string name="profile_who_running">Kto trenuje?</string>
     <string name="profile_edit">Edytuj profil</string>
     <string name="profile_new">Nowy profil</string>    <!-- Historia: rekordy osobiste i sumy -->
     <string name="history_best_longest">najdłuższy</string>
