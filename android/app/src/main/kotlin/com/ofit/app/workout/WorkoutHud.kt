@@ -1,5 +1,6 @@
 package com.ofit.app.workout
 
+import com.ofit.app.ui.theme.remoteSlider
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.input.key.key
@@ -168,6 +169,9 @@ fun WorkoutHud(
     chosenRate: Float = playbackRate,
     matchSpeed: Boolean = false,
     onMatchSpeed: (Boolean) -> Unit = {},
+    /** Whether the workout sets the belt's speed; off, only its incline (issue #7). */
+    autoSpeed: Boolean = true,
+    onAutoSpeed: (Boolean) -> Unit = {},
     /** Skip intro and outro: null when the workout has no suggested start or end. */
     skipIntro: Boolean? = null,
     onSkipIntro: (Boolean) -> Unit = {},
@@ -353,6 +357,7 @@ fun WorkoutHud(
                             onReset = onResetSpeed,
                             onClickValue = null, // no pop-up editor: the +/- buttons only (user request 2026-11-25)
                             coachOn = coachStatus != null,
+                            autoSpeed = autoSpeed,
                         )
                     }
 
@@ -512,6 +517,8 @@ fun WorkoutHud(
                     chosenRate = chosenRate,
                     matchSpeed = matchSpeed,
                     onMatchSpeed = onMatchSpeed,
+                    autoSpeed = autoSpeed,
+                    onAutoSpeed = onAutoSpeed,
                     skipIntro = skipIntro,
                     onSkipIntro = onSkipIntro,
                     volume = volume,
@@ -565,6 +572,7 @@ fun WorkoutHud(
                         onReset = onResetSpeed,
                         onClickValue = null, // no pop-up editor: the +/- buttons only (user request 2026-11-25)
                             coachOn = coachStatus != null,
+                        autoSpeed = autoSpeed,
                         modifier = Modifier.weight(1f),
                     )
 
@@ -623,6 +631,7 @@ fun WorkoutHud(
                         onReset = onResetSpeed,
                         onClickValue = null, // no pop-up editor: the +/- buttons only (user request 2026-11-25)
                             coachOn = coachStatus != null,
+                        autoSpeed = autoSpeed,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -654,6 +663,8 @@ fun WorkoutHud(
                 onSelectVideo = onSelectVideo,
                 onTogglePreview = onTogglePreview,
                 onEmergencyStop = onEmergencyStop,
+                autoSpeed = autoSpeed,
+                onAutoSpeed = onAutoSpeed,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -667,7 +678,7 @@ fun WorkoutHud(
             min = units.speedFromKph(limits.machineMinSpeedKph ?: 0.0),
             max = units.speedFromKph(limits.effectiveMaxSpeedKph),
             deltas = listOf(-0.5, -0.1, 0.1, 0.5),
-            manualOverride = snapshot.speedOverride,
+            manualOverride = snapshot.speedOverride && autoSpeed,
             onApply = { shown ->
                 // Back to km/h, held inside the ceilings so rounding can never ask for more.
                 onOverrideSpeed(
@@ -1212,6 +1223,8 @@ private fun HudSpeedCard(
     onClickValue: (() -> Unit)?,
     modifier: Modifier = Modifier,
     coachOn: Boolean = false,
+    /** Off: every speed is the runner's own, so there is no program speed to rejoin or aim for. */
+    autoSpeed: Boolean = true,
 ) {
     val units = LocalUnits.current
     val displayValue = speed?.let { "%.1f".format(units.speedFromKph(it)) } ?: "--"
@@ -1303,7 +1316,9 @@ private fun HudSpeedCard(
 
         // Footer: always the same slot, holding the target or the Rejoin button.
         Box(Modifier.fillMaxWidth().height(HUD_FOOTER_HEIGHT), contentAlignment = Alignment.Center) {
-            if (manualOverride) {
+            if (!autoSpeed) {
+                Text("You set the speed", fontSize = 11.sp, color = Color(0x99FFFFFF), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            } else if (manualOverride) {
                 // The manual value holds across steps until this is tapped (user request 2026-11-24).
                 Text(
                     if (coachOn) stringResource(R.string.hud_coach_rejoin) else stringResource(R.string.hud_rejoin_program),
@@ -1655,7 +1670,8 @@ internal fun SoundMenuButton(
                 )
                 if (nowPlaying != null) {
                     NowPlayingCard(nowPlaying, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(420.dp))
-                } else if (!OutsideMusic.hasAccess(context)) {
+                } else if (!OutsideMusic.hasAccess(context) && OutsideMusic.canAskForAccess(context)) {
+                    // Not offered where Android has no page to allow it (most TVs, issue #5).
                     com.ofit.app.ui.theme.OfitMenuItem(
                         text = stringResource(R.string.hud_menu_show_song),
                         icon = Icons.Filled.MusicNote,
@@ -1709,6 +1725,7 @@ internal fun SoundMenuButton(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             androidx.compose.material3.Slider(
+                                modifier = Modifier.remoteSlider(),
                                 value = coachVolume,
                                 onValueChange = { onCoachVolume((Math.round(it * 20) / 20f).coerceIn(0f, CoachVoice.MAX_VOLUME)) },
                                 valueRange = 0f..CoachVoice.MAX_VOLUME,
@@ -1742,6 +1759,7 @@ internal fun SoundMenuButton(
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.hud_music_volume, (musicVolume * 100).toInt()), color = Color.White, fontWeight = FontWeight.SemiBold)
                         androidx.compose.material3.Slider(
+                            modifier = Modifier.remoteSlider(),
                             value = musicVolume,
                             onValueChange = {
                                 musicVolume = it
@@ -1781,6 +1799,7 @@ internal fun SoundMenuButton(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             androidx.compose.material3.Slider(
+                                modifier = Modifier.remoteSlider(),
                                 value = volume / 100f,
                                 onValueChange = { onVolume((it * 100).toInt()) },
                             )
@@ -1928,6 +1947,7 @@ internal fun CoachMenuButton(
                         )
                         Text(stringResource(R.string.hud_coach_voice_sub), color = Color(0x99FFFFFF), fontSize = 12.sp)
                         androidx.compose.material3.Slider(
+                            modifier = Modifier.remoteSlider(),
                             value = coachVolume,
                             onValueChange = { onCoachVolume((Math.round(it * 20) / 20f).coerceIn(0f, CoachVoice.MAX_VOLUME)) },
                             valueRange = 0f..CoachVoice.MAX_VOLUME,
@@ -1946,6 +1966,7 @@ internal fun CoachMenuButton(
                             )
                             Text(paceDetailText, color = Color(0x99FFFFFF), fontSize = 12.sp)
                             androidx.compose.material3.Slider(
+                                modifier = Modifier.remoteSlider(),
                                 value = coachPace,
                                 onValueChange = { adjustingCoach = true; onCoachPace((Math.round(it * 20) / 20f).coerceIn(0.5f, 2f)) },
                                 onValueChangeFinished = { adjustingCoach = false },
@@ -1958,6 +1979,7 @@ internal fun CoachMenuButton(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             androidx.compose.material3.Slider(
+                                modifier = Modifier.remoteSlider(),
                                 value = coachSize,
                                 onValueChange = { adjustingCoach = true; onCoachSize((Math.round(it * 20) / 20f).coerceIn(0.6f, 1.6f)) },
                                 onValueChangeFinished = { adjustingCoach = false },
@@ -2054,6 +2076,9 @@ private fun HudBottomControls(
     chosenRate: Float = playbackRate,
     matchSpeed: Boolean = false,
     onMatchSpeed: (Boolean) -> Unit = {},
+    /** Whether the workout sets the belt's speed; off, only its incline (issue #7). */
+    autoSpeed: Boolean = true,
+    onAutoSpeed: (Boolean) -> Unit = {},
     /** Skip intro and outro: null when the workout has no suggested start or end. */
     skipIntro: Boolean? = null,
     onSkipIntro: (Boolean) -> Unit = {},
@@ -2068,14 +2093,17 @@ private fun HudBottomControls(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Row(
+    // One row where it fits. Where it does not (a phone held upright), the right-hand group, which has
+    // Start, End and E-STOP, moves to a row of its own instead of off the edge of the screen.
+    androidx.compose.foundation.layout.FlowRow(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(HudColors.glassPanel)
             .border(BorderStroke(1.dp, HudColors.glassBorder), RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         // Left side: hide the overlay (R9a), then video and preview.
         Row(
@@ -2224,6 +2252,21 @@ private fun HudBottomControls(
                         rateOpen = false
                     },
                 )
+                if (!preview) {
+                    com.ofit.app.ui.theme.OfitMenuItem(
+                        text = if (autoSpeed) "Automatic speed: on" else "Automatic speed: off",
+                        detail = when {
+                            !autoSpeed && snapshot.isActive -> "you set the speed; turning it on takes the belt to the workout's speed"
+                            !autoSpeed -> "you set the speed; the workout sets only the incline"
+                            else -> "the workout sets the belt's speed; turn it off to set your own"
+                        },
+                        icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                        onClick = {
+                            onAutoSpeed(!autoSpeed)
+                            rateOpen = false
+                        },
+                    )
+                }
                 if (skipIntro != null) {
                     com.ofit.app.ui.theme.OfitMenuItem(
                         text = if (skipIntro) context.getString(R.string.hud_skip_intro_on) else context.getString(R.string.hud_skip_intro_off),

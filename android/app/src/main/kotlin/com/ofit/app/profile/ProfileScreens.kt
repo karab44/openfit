@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.verticalScroll
 import com.ofit.app.ui.theme.OfitAccent
@@ -104,7 +105,8 @@ fun ProfileSelectionScreen(
             .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(glow.copy(alpha = 0.20f), Color.Transparent), radius = 1400f)),
     ) {
     androidx.compose.foundation.layout.Row(
-        Modifier.statusBarsPadding().padding(16.dp),
+        // On top of the picker, which scrolls and would otherwise take these buttons' taps.
+        Modifier.zIndex(1f).statusBarsPadding().padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -114,7 +116,9 @@ fun ProfileSelectionScreen(
         else onBack?.let { com.ofit.app.ui.BackButton(onClick = it) }
     }
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
+        // Scrolls where it does not fit: on a phone on its side "Edit profiles" was out of reach (issue #6).
+        modifier = Modifier.fillMaxSize().statusBarsPadding()
+            .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

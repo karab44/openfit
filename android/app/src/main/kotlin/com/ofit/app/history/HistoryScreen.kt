@@ -92,55 +92,61 @@ fun HistoryScreen(
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
         com.ofit.app.ui.ScreenHeader(stringResource(R.string.screen_history), stringResource(R.string.screen_history_sub), onBack = onBack)
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TotalsCard("This week", thisWeek, units, Modifier.weight(1f))
-            TotalsCard("All time", allTime, units, Modifier.weight(1f))
-        }
-        if (entries.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            val bests = remember(entries) { com.ofit.protocol.PersonalBests.of(entries) }
-            BestsCard(bests, units, onOpen = { opened = it })
-            Spacer(Modifier.height(12.dp))
-            AchievementsCard(entries, bests.bestWeekStreak, units)
-        }
-        Spacer(Modifier.height(12.dp))
-        if (entries.isEmpty()) {
-            Text(
-                "No workouts yet. Every workout that runs for at least a minute is kept here.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
         // Search and filters (user request): name search, what to show, and the order.
         var query by remember { mutableStateOf("") }
         var show by remember { mutableStateOf(com.ofit.protocol.HistoryFilter.Show.ALL) }
         var sort by remember { mutableStateOf(com.ofit.protocol.HistoryFilter.Sort.NEWEST) }
-        if (entries.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.workout_list_search)) },
-                    singleLine = true,
-                    leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, contentDescription = null) },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    modifier = Modifier.width(280.dp).remoteTextField(),
-                )
-                com.ofit.protocol.HistoryFilter.Show.entries.forEach { option ->
-                    androidx.compose.material3.FilterChip(selected = show == option, onClick = { show = option }, label = { Text(stringResource(com.ofit.app.workout.historyShowFilterLabelRes(option.label))) })
+        val shown = remember(entries, query, show, sort) { com.ofit.protocol.HistoryFilter.apply(entries, query, show, sort) }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The totals and filters scroll with the list: on a phone on its side they left it no
+            // room at all (issue #6).
+            item(key = "summary") {
+                Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TotalsCard(stringResource(R.string.this_week), thisWeek, units, Modifier.weight(1f))
+                    TotalsCard(stringResource(R.string.all_time), allTime, units, Modifier.weight(1f))
                 }
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
-                com.ofit.protocol.HistoryFilter.Sort.entries.forEach { option ->
-                    androidx.compose.material3.FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(stringResource(com.ofit.app.workout.historySortFilterLabelRes(option.label))) })
+                if (entries.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    val bests = remember(entries) { com.ofit.protocol.PersonalBests.of(entries) }
+                    BestsCard(bests, units, onOpen = { opened = it })
+                    Spacer(Modifier.height(12.dp))
+                    AchievementsCard(entries, bests.bestWeekStreak, units)
+                }
+                Spacer(Modifier.height(12.dp))
+                if (entries.isEmpty()) {
+                    Text(
+                        stringResource(R.string.history_no_workouts_yet),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                if (entries.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text(stringResource(R.string.workout_list_search)) },
+                            singleLine = true,
+                            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, contentDescription = null) },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                            modifier = Modifier.width(280.dp).remoteTextField(),
+                        )
+                        com.ofit.protocol.HistoryFilter.Show.entries.forEach { option ->
+                            androidx.compose.material3.FilterChip(selected = show == option, onClick = { show = option }, label = { Text(stringResource(com.ofit.app.workout.historyShowFilterLabelRes(option.label))) })
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(stringResource(R.string.action_sort), style = MaterialTheme.typography.labelLarge)
+                        com.ofit.protocol.HistoryFilter.Sort.entries.forEach { option ->
+                            androidx.compose.material3.FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(stringResource(com.ofit.app.workout.historySortFilterLabelRes(option.label))) })
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (entries.isNotEmpty() && shown.isEmpty()) {
+                    Text(stringResource(R.string.workout_list_no_match), style = MaterialTheme.typography.bodyLarge, color = Color(0x99FFFFFF))
+                }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-        }
-        val shown = remember(entries, query, show, sort) { com.ofit.protocol.HistoryFilter.apply(entries, query, show, sort) }
-        if (entries.isNotEmpty() && shown.isEmpty()) {
-            Text(stringResource(R.string.workout_list_no_match), style = MaterialTheme.typography.bodyLarge, color = Color(0x99FFFFFF))
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(shown, key = { it.startedAtMillis }) { entry ->
                 val saved = workoutOf(entry)
                 EntryCard(
@@ -214,7 +220,10 @@ private fun TotalsCard(title: String, totals: HistoryTotals, units: UnitSystem, 
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            // Wraps on a phone, where one line squeezed the last figure to a letter a line.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Stat(totals.workouts.toString(), if (totals.workouts == 1) "workout" else "workouts")
                 Stat(hoursMinutes(totals.durationSeconds), "time")
                 Stat(units.distanceValueText(totals.distanceMeters), units.distanceUnitLong)

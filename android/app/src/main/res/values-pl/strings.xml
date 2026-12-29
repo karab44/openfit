@@ -27,6 +27,9 @@
     <string name="section_settings">Ustawienia</string>
     <string name="fullscreen">Pełny ekran</string>
     <string name="fullscreen_description">Ukryj pasek stanu i pasek zadań</string>
+    <string name="automatic_speed">Automatyczna prędkość</string>
+    <string name="automatic_speed_on">Treningi ustawiają prędkość i nachylenie pasa</string>
+    <string name="automatic_speed_off">Prędkość ustawiasz sam; treningi ustawiają tylko nachylenie</string>
     <string name="back">Wstecz</string>
     <string name="menu">Menu</string>
 
@@ -71,12 +74,14 @@
     <string name="today">Dzisiaj</string>
     <string name="yesterday">Wczoraj</string>
     <string name="this_week">Ten tydzień</string>
+    <string name="all_time">Łącznie</string>
     <string name="last_week">Ostatni tydzień</string>
     <string name="this_month">Ten miesiąc</string>
     <string name="last_month">Ostatni miesiąc</string>
     <string name="earlier">Wcześniejsze</string>
     <string name="no_workouts_yet">Brak treningów</string>
     <string name="no_workouts_yet_body">Rozpocznij pierwszy trening, a pojawi się tutaj.</string>
+    <string name="history_no_workouts_yet">Brak treningów. Każdy trening trwający co najmniej minutę jest tutaj zapisywany.</string>
     <string name="start_a_workout">Rozpocznij trening</string>
     <string name="browse_workouts">Przeglądaj treningi</string>
     <string name="this_week_in_numbers">TEN TYDZIEŃ W LICZBACH</string>

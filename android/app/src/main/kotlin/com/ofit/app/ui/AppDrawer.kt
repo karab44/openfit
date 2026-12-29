@@ -86,6 +86,9 @@ fun AppDrawerContent(
     onGo: (AppScreen) -> Unit,
     onUnits: (UnitSystem) -> Unit,
     onFullscreen: (Boolean) -> Unit,
+    /** Whether workouts set the belt's speed (issue #7). */
+    autoSpeed: Boolean = true,
+    onAutoSpeed: (Boolean) -> Unit = {},
     /** Whether the menu is open: a TV remote's focus moves into it, and back out when it shuts. */
     open: Boolean = false,
 ) {
@@ -168,27 +171,38 @@ fun AppDrawerContent(
             BackupItems()
             HealthConnectItem()
             // Units (km/h or mph) are part of each profile now: Profiles, then edit (user request, 2026-11-24).
-            Row(
-                Modifier.padding(start = 24.dp, end = 20.dp, top = 6.dp, bottom = 24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.fullscreen), color = OfitMenuColors.text, fontSize = 15.sp)
-                    Text(stringResource(R.string.fullscreen_description), color = OfitMenuColors.muted, fontSize = 12.sp)
-                }
-                Switch(
-                    checked = fullscreen,
-                    onCheckedChange = onFullscreen,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color(0xFF111111),
-                        checkedTrackColor = accent,
-                        uncheckedThumbColor = OfitMenuColors.muted,
-                        uncheckedTrackColor = Color(0x22FFFFFF),
-                        uncheckedBorderColor = Color(0x33FFFFFF),
-                    ),
-                )
-            }
+            SettingSwitch(
+                stringResource(R.string.automatic_speed),
+                stringResource(if (autoSpeed) R.string.automatic_speed_on else R.string.automatic_speed_off),
+                autoSpeed, onAutoSpeed,
+            )
+            SettingSwitch(stringResource(R.string.fullscreen), stringResource(R.string.fullscreen_description), fullscreen, onFullscreen)
+            Spacer(Modifier.height(18.dp))
         }
+    }
+}
+
+@Composable
+private fun SettingSwitch(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.padding(start = 24.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = OfitMenuColors.text, fontSize = 15.sp)
+            Text(detail, color = OfitMenuColors.muted, fontSize = 12.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color(0xFF111111),
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                uncheckedThumbColor = OfitMenuColors.muted,
+                uncheckedTrackColor = Color(0x22FFFFFF),
+                uncheckedBorderColor = Color(0x33FFFFFF),
+            ),
+        )
     }
 }
 

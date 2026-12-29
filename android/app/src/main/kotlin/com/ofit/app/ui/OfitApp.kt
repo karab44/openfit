@@ -1,7 +1,7 @@
 package com.ofit.app.ui
 
-import com.ofit.app.ui.theme.FocusScrollColumn
 import com.ofit.app.ui.theme.focusScrollReporter
+import com.ofit.app.ui.theme.remoteSlider
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.material3.Icon
 
@@ -57,6 +57,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -117,6 +120,7 @@ fun OfitApp(
     val playbackRate by controller.workouts.effectiveRate.collectAsStateWithLifecycle()
     val chosenRate by controller.workouts.playbackRate.collectAsStateWithLifecycle()
     val matchSpeed by controller.workouts.matchSpeed.collectAsStateWithLifecycle()
+    val autoSpeed by controller.settings.autoSpeed.collectAsStateWithLifecycle()
     val heartSummary = heartSummaryOnly.copy(calories = estimatedCalories)
     val hudTiles by controller.settings.hudTiles.collectAsStateWithLifecycle()
     val hudSwapped by controller.settings.hudSwapped.collectAsStateWithLifecycle()
@@ -259,6 +263,10 @@ fun OfitApp(
     // The menu is on every screen (user request). From a running workout, leaving asks first.
     val menuAllowed = true
     val openMenu: (() -> Unit)? = if (menuAllowed) ({ drawerScope.launch { drawerState.open() } }) else null
+    // Back closes the open menu; on Home it left the app instead (a TV remote's Back, issue #4).
+    BackHandler(enabled = drawerState.targetValue == androidx.compose.material3.DrawerValue.Open) {
+        drawerScope.launch { drawerState.close() }
+    }
     // A menu left open while going to the workout screen (which has no menu) drew nothing but still
     // caught every tap, so Start, the menu and Hide did nothing. Shut it whenever the screen changes.
     androidx.compose.runtime.LaunchedEffect(screen) {
@@ -276,6 +284,8 @@ fun OfitApp(
                     profile = currentProfile,
                     units = units,
                     fullscreen = fullscreenSetting,
+                    autoSpeed = autoSpeed,
+                    onAutoSpeed = controller.workouts::setAutoSpeed,
                     onGo = { destination ->
                         drawerScope.launch { drawerState.close() }
                         when {
@@ -299,7 +309,27 @@ fun OfitApp(
         },
     ) {
     CompositionLocalProvider(LocalOpenMenu provides openMenu) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    // A TV remote needs somewhere to start (issue #4). When the screen changes, the button that had
+    // focus goes with it, and from nothing focused Up and Down did nothing (only Left and Right found
+    // the new screen), so the remote looked dead. With the remote in use (never with touch), a screen
+    // that opens with nothing focused hands focus to its own first control: on the workout screen that
+    // is the menu button, never Start. Asked of the screen, not the window, so it cannot land in the
+    // closed menu, whose items stay composed off to the side.
+    val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
+    var screenHasFocus by remember { mutableStateOf(false) }
+    val screenFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(screen) {
+        if (inputModes.inputMode != androidx.compose.ui.input.InputMode.Keyboard) return@LaunchedEffect
+        // Let the new screen compose and lay out first.
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        if (!screenHasFocus) screenFocus.requestFocus()
+    }
+    Surface(
+        modifier = Modifier.fillMaxSize()
+            .onFocusChanged { screenHasFocus = it.hasFocus }
+            .focusRequester(screenFocus)
+            .focusGroup(),
+    ) {
         when (screen) {
             AppScreen.Home -> HomeScreen(
                 state = state,
@@ -394,7 +424,7 @@ fun OfitApp(
                 onBack = { onNavigate(AppScreen.Home) },
             )
 
-            is AppScreen.Ride -> com.ofit.app.workout.RideScreen(
+            is AppScreen.Ride -> FitWorkoutScreen { com.ofit.app.workout.RideScreen(
                 program = screen.program,
                 ftpWatts = heartFtp,
                 weightKg = heartWeight,
@@ -404,7 +434,7 @@ fun OfitApp(
                 land = screen.land,
                 onBack = { onNavigate(if (screen.youtubeId != null) AppScreen.RideVideos else if (screen.land != null) AppScreen.RideTrails else AppScreen.Workouts) },
                 youtubeId = screen.youtubeId,
-            )
+            ) }
 
             AppScreen.RideVideos -> com.ofit.app.workout.RideVideosScreen(
                 ftpWatts = heartFtp,
@@ -703,6 +733,8 @@ fun OfitApp(
                             Text(
                                 when {
                                     engine.isCoolingDown -> "The belt stops now. The workout is saved to History."
+                                    engine.isRunning && !preview && !autoSpeed -> "A 10-minute cool-down starts: the treadmill goes flat, you slow down " +
+                                        "yourself, and the belt stops at the end. For an instant stop, use E-STOP."
                                     engine.isRunning && !preview -> "A 10-minute cool-down starts: the belt slows to an easy walk, then stops. " +
                                         "For an instant stop, use E-STOP."
                                     else -> "The workout ends here and is saved to History if it ran at least a minute."
@@ -763,7 +795,7 @@ fun OfitApp(
                     // (user 2026-11-25), whatever its length; the engine adds no second one after it.
                     if (controller.workouts.youtubeIdFor(base.id) != null) base.copy(program = com.ofit.protocol.CoolDown.withTail(base.program, limits)) else base
                 }
-                WorkoutRunScreen(
+                FitWorkoutScreen { WorkoutRunScreen(
                 saved = runSaved,
                 intensity = intensity,
                 intensitySuggestion = intensitySuggestion,
@@ -799,6 +831,8 @@ fun OfitApp(
                 chosenRate = chosenRate,
                 matchSpeed = matchSpeed,
                 onMatchSpeed = controller.workouts::setMatchSpeed,
+                autoSpeed = autoSpeed,
+                onAutoSpeed = controller.workouts::setAutoSpeed,
                 onOverrideSpeed = controller.workouts::overrideSpeed,
                 onOverrideIncline = controller.workouts::overrideIncline,
                 onResetToProgram = controller.workouts::resetToProgram,
@@ -824,7 +858,7 @@ fun OfitApp(
                 onCoachLevel = { level ->
                     controller.heart.setCoachLevel(level)
                 },
-            )
+            ) }
             }
         }
     }
@@ -1211,6 +1245,8 @@ private fun ControlScreen(
             onCommit = { if (state.workoutMode == WorkoutMode.RUNNING) controller.setIncline(Math.round(it * 2) / 2.0) },
         )
 
+        if (state.isFtms) SpeedCheckCard(state, controller)
+
         CeilingRow(
             label = stringResource(R.string.speed_ceiling),
             value = units.speedFromKph(limits.maxSpeedKph),
@@ -1320,6 +1356,7 @@ private fun SliderRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.slider_format, label, shown(value), unit), style = MaterialTheme.typography.titleSmall)
         Slider(
+            modifier = Modifier.remoteSlider(),
             value = value.coerceIn(range.start, range.endInclusive).toFloat(),
             onValueChange = {
                 latest[0] = it.toDouble()
@@ -1328,6 +1365,54 @@ private fun SliderRow(
             onValueChangeFinished = { onCommit(latest[0]) },
             valueRange = range.start.toFloat()..range.endInclusive.toFloat(),
         )
+    }
+}
+
+/**
+ * FTMS treadmills only: some read the km/h they are sent as mph and run too fast (issue #7). The
+ * runner compares the two displays once, and OpenFit corrects the speed for that treadmill from then on.
+ */
+@Composable
+private fun SpeedCheckCard(state: TreadmillState, controller: TreadmillController) {
+    val units = LocalUnits.current
+    val correction by controller.speedCorrection.collectAsStateWithLifecycle()
+    var shown by remember(units) { mutableStateOf("") }
+    // A decimal comma is as good as a point.
+    val entered = shown.replace(',', '.').toDoubleOrNull()
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Speed check", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Does the treadmill run faster than OpenFit asks? Start the belt at a walk, wait until it is steady, and " +
+                    "enter the speed on the treadmill's own display, in ${units.speedUnit}. OpenFit then corrects every speed it " +
+                    "sends to this treadmill. It can only slow the belt down.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (!correction.isNone) {
+                Text(
+                    "Corrected: this treadmill ran %.2f times as fast as it was told.".format(correction.command),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = shown,
+                    onValueChange = { shown = it },
+                    label = { Text("Treadmill shows (${units.speedUnit})") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+                    ),
+                    modifier = Modifier.weight(1f).remoteTextField(),
+                )
+                Button(
+                    enabled = entered != null && state.workoutMode == WorkoutMode.RUNNING,
+                    onClick = { entered?.let { controller.correctSpeed(units.speedToKph(it)) }; shown = "" },
+                ) { Text("Correct") }
+                if (!correction.isNone) OutlinedButton(onClick = controller::clearSpeedCorrection) { Text("Remove") }
+            }
+        }
     }
 }
 
@@ -1397,17 +1482,20 @@ private fun ManualControlScreen(
                 onOpenWorkouts = onOpenWorkouts,
             )
         } else {
-            controller.savedDevice()?.let { saved ->
-                TreadmillHero(name = saved.name, limits = limits, onConnect = controller::connectToSaved)
-                Spacer(Modifier.height(16.dp))
+            // Scrolls: on a phone on its side the card alone fills the screen (issue #6).
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                controller.savedDevice()?.let { saved ->
+                    TreadmillHero(name = saved.name, limits = limits, onConnect = controller::connectToSaved)
+                    Spacer(Modifier.height(16.dp))
+                }
+                ConnectScreen(
+                    devices = devices,
+                    scanning = scanning,
+                    onScan = onScan,
+                    onConnect = controller::connect,
+                    onOpenWorkouts = onOpenWorkouts,
+                )
             }
-            ConnectScreen(
-                devices = devices,
-                scanning = scanning,
-                onScan = onScan,
-                onConnect = controller::connect,
-                onOpenWorkouts = onOpenWorkouts,
-            )
         }
     }
 }
@@ -1469,6 +1557,9 @@ private fun WorkoutSummaryScreen(
     }
 }
 
+/** Devices shows the treadmill and the heart-rate monitor side by side from this width. */
+private const val TWO_COLUMN_WIDTH_DP = 840
+
 /**
  * Devices: the treadmill on the left (its state, connect, "No treadmill", and the scan for another),
  * the heart-rate strap on the right (strap, zones, Hold zone).
@@ -1486,21 +1577,29 @@ private fun DevicesScreen(
     val demo by controller.demo.collectAsStateWithLifecycle()
     val saved = controller.savedDevice()
     val connected = state.connectionState == ConnectionState.CONNECTED
+    val findEquipment: @Composable () -> Unit = {
+        ConnectScreen(
+            devices = devices,
+            scanning = scanning,
+            onScan = onScan,
+            onConnect = controller::connect,
+            onOpenWorkouts = {},
+        )
+    }
     Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
+            // The whole page scrolls: on a phone on its side only the first card fitted, and
+            // "Look for equipment" could not be reached (issue #6).
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader(stringResource(R.string.screen_devices), stringResource(R.string.screen_devices_sub), onBack = onBack)
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            FocusScrollColumn(
-                scroll = rememberScrollState(),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+        val treadmillSide: @Composable (Modifier) -> Unit = { side ->
+            Column(side, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.treadmill_label), style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0x99FFFFFF))
                 // The treadmill as a hero card, in Home's style (Lane 1b "exciting screen" pass).
                 val accent = MaterialTheme.colorScheme.primary
@@ -1565,6 +1664,8 @@ private fun DevicesScreen(
                             }
                         }
                 }
+                // Nothing set up yet: finding the treadmill is what this screen is for, so it comes first.
+                if (saved == null) findEquipment()
                 Row(
                     Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(androidx.compose.ui.graphics.Color(0xFF1C1A22)).padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1613,18 +1714,27 @@ private fun DevicesScreen(
                         if (needs) askAdvertise.launch(android.Manifest.permission.BLUETOOTH_ADVERTISE) else controller.setShareFtms(on)
                     }, modifier = Modifier.focusScrollReporter())
                 }
-                Text(stringResource(R.string.label_another_treadmill), style = MaterialTheme.typography.titleMedium)
-                ConnectScreen(
-                    devices = devices,
-                    scanning = scanning,
-                    onScan = onScan,
-                    onConnect = controller::connect,
-                    onOpenWorkouts = {},
-                )
+                if (saved != null) {
+                    Text(stringResource(R.string.label_another_treadmill), style = MaterialTheme.typography.titleMedium)
+                    findEquipment()
+                }
             }
-            FocusScrollColumn(scroll = rememberScrollState(), modifier = Modifier.weight(1f).fillMaxHeight()) {
+        }
+        val heartSide: @Composable (Modifier) -> Unit = { side ->
+            Column(side) {
                 com.ofit.app.heart.HeartRateScreen(manager = controller.heart, onBack = onBack, embedded = true)
             }
+        }
+        // Side by side only where both fit; a phone gets one column, the treadmill first.
+        if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= TWO_COLUMN_WIDTH_DP) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                // Groups, so a remote's Down goes through one column before it crosses to the other.
+                treadmillSide(Modifier.weight(1f).focusGroup())
+                heartSide(Modifier.weight(1f).focusGroup())
+            }
+        } else {
+            treadmillSide(Modifier.fillMaxWidth())
+            heartSide(Modifier.fillMaxWidth())
         }
     }
 }
