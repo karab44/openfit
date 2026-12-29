@@ -1,6 +1,7 @@
 package com.ofit.app.workout
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.ui.distanceUnitLongLabel
+import com.ofit.app.ui.speedUnitLabel
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.filled.FastForward
@@ -292,26 +293,36 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
         )
 
         // Top: the chosen stats. Tap the bar to pick which.
+        @Composable
         fun tileOf(key: String): Pair<String, String> {
             val dist = shown?.distanceMeters ?: 0.0
             val elapsedS = (snap.totalElapsedMillis / 1000.0).coerceAtLeast(1.0)
+            val speedUnit = units.speedUnitLabel()
+            val bpm = stringResource(R.string.label_bpm)
+            val hr = liveHeart
+            val hrZone = hr?.zone
+            // The protocol spells a step's name in English, so look it up rather than showing it raw.
+            val stepName = stringResource(
+                if (snap.coolingDown) R.string.ride_step_cool_down
+                else step?.label?.let { RideLabels.stepLabelRes(it) } ?: R.string.ride_step_ride,
+            )
             return when (key) {
-                "remaining" -> "REMAINING" to clock(snap.totalRemainingMillis)
-                "elapsed" -> "ELAPSED" to clock(snap.totalElapsedMillis)
-                "step" -> ((if (snap.coolingDown) "COOL-DOWN" else step?.label?.uppercase() ?: "RIDE") + "  ${snap.stepIndex + 1}/${snap.stepCount}") to clock(snap.stepRemainingMillis)
-                "power" -> "AVG POWER" to "${stats.averagePowerWatts} W"
-                "np" -> "NORMALIZED" to (stats.normalizedPowerWatts?.let { "$it W" } ?: "--")
-                "kcal" -> "CALORIES" to "${stats.kcal}"
-                "kj" -> "WORK" to "%.0f kJ".format(stats.kilojoules)
-                "distance" -> units.distanceUnit.uppercase() to "%.2f".format(units.distanceFromMeters(dist))
-                "speed" -> ("SPEED " + units.speedUnit.uppercase()) to "%.1f".format(units.speedFromKph(shownSpeed))
-                "avgspeed" -> ("AVG " + units.speedUnit.uppercase()) to "%.1f".format(units.speedFromKph(dist / elapsedS * 3.6))
-                "vert" -> "VERT GAIN" to ("%.0f ".format(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) vertGain * 3.281 else vertGain) + if (units == com.ofit.protocol.UnitSystem.IMPERIAL) "ft" else "m")
-                "cadence" -> "AVG CADENCE" to "${stats.averageCadenceRpm} rpm"
-                "tss" -> "TRAINING STRESS" to (stats.trainingStress()?.toString() ?: "--")
-                "heart" -> ("HEART" + (liveHeart?.zone?.let { "  ZONE $it" } ?: "")) to (liveHeart?.bpm?.let { "$it bpm" } ?: "--")
-                "avgheart" -> "AVG HEART" to (if (hrHist.isNotEmpty()) "${hrHist.average().toInt()} bpm" else "--")
-                else -> key.uppercase() to ""
+                "remaining" -> stringResource(R.string.hud_stat_remaining) to clock(snap.totalRemainingMillis)
+                "elapsed" -> stringResource(R.string.hud_stat_elapsed) to clock(snap.totalElapsedMillis)
+                "step" -> (stepName + "  ${snap.stepIndex + 1}/${snap.stepCount}") to clock(snap.stepRemainingMillis)
+                "power" -> stringResource(R.string.ride_tile_avg_power) to "${stats.averagePowerWatts} W"
+                "np" -> stringResource(R.string.ride_tile_normalized) to (stats.normalizedPowerWatts?.let { "$it W" } ?: "--")
+                "kcal" -> stringResource(R.string.hud_stat_calories) to "${stats.kcal}"
+                "kj" -> stringResource(R.string.ride_tile_work) to "%.0f kJ".format(stats.kilojoules)
+                "distance" -> units.distanceUnitLongLabel() to "%.2f".format(units.distanceFromMeters(dist))
+                "speed" -> stringResource(R.string.hud_stat_speed) + " " + speedUnit to "%.1f".format(units.speedFromKph(shownSpeed))
+                "avgspeed" -> stringResource(R.string.ride_tile_avg_speed, speedUnit) to "%.1f".format(units.speedFromKph(dist / elapsedS * 3.6))
+                "vert" -> stringResource(R.string.hud_stat_vert_gain) to ("%.0f ".format(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) vertGain * 3.281 else vertGain) + stringResource(if (units == com.ofit.protocol.UnitSystem.IMPERIAL) R.string.unit_length_ft else R.string.unit_length_m))
+                "cadence" -> stringResource(R.string.ride_tile_avg_cadence) to "${stats.averageCadenceRpm} ${stringResource(R.string.bike_rpm)}"
+                "tss" -> stringResource(R.string.ride_tile_training_stress) to (stats.trainingStress()?.toString() ?: "--")
+                "heart" -> (if (hrZone != null) stringResource(R.string.ride_tile_heart_zone, hrZone) else stringResource(R.string.ride_tile_heart)) to (hr?.bpm?.let { "$it $bpm" } ?: "--")
+                "avgheart" -> stringResource(R.string.hud_stat_avg_heart_rate) to (if (hrHist.isNotEmpty()) "${hrHist.average().toInt()} $bpm" else "--")
+                else -> key to ""
             }
         }
         Row(
@@ -327,33 +338,33 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
 
         // The cards: power on the left, cadence on the right, each a fixed size so nothing moves.
         RideCard(
-            "POWER", "$power", "watts", zoneColour, Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
+            stringResource(R.string.bike_power), "$power", stringResource(R.string.bike_watts), zoneColour, Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
             up = "+5", down = "-5", onUp = { powerOffset += 5 }, onDown = { powerOffset -= 5 },
             canUp = phase == RideEngine.Phase.RUNNING && powerOffset < 150, canDown = phase == RideEngine.Phase.RUNNING && powerOffset > -150,
             footer = {
                 Text(
-                    if (targetWatts != null) "Target $targetWatts W" + if (powerOffset != 0) "\n${"%+d".format(powerOffset)} W" else "" else "",
+                    if (targetWatts != null) stringResource(R.string.ride_target_watts, targetWatts) + if (powerOffset != 0) "\n${"%+d".format(powerOffset)} W" else "" else "",
                     fontSize = 12.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 14.sp,
                 )
             },
-            sub = if (power == 0) "not pedalling" else "Z$zone ${PowerZones.zone(zone).name}",
+            sub = if (power == 0) stringResource(R.string.bike_not_pedalling) else stringResource(R.string.ride_power_zone, zone, stringResource(RideLabels.powerZoneRes(zone))),
         )
         RideCard(
-            "CADENCE", "$shownCadence", "rpm", Color(0xFF38BDF8), Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+            stringResource(R.string.bike_cadence), "$shownCadence", stringResource(R.string.bike_rpm), Color(0xFF38BDF8), Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
             up = "+5", down = "-5", onUp = { cadenceOffset += 5 }, onDown = { cadenceOffset -= 5 },
             canUp = phase == RideEngine.Phase.RUNNING && cadenceOffset < 40, canDown = phase == RideEngine.Phase.RUNNING && cadenceOffset > -40,
             footer = {
                 Text(
-                    step?.cadenceRpm?.let { "Target $it rpm" } ?: "Free cadence",
+                    step?.cadenceRpm?.let { stringResource(R.string.ride_target_cadence, it) } ?: stringResource(R.string.ride_free_cadence),
                     fontSize = 12.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center,
                 )
             },
-            sub = "%.1f %s".format(units.speedFromKph(shownSpeed), units.speedUnit),
+            sub = "%.1f %s".format(units.speedFromKph(shownSpeed), units.speedUnitLabel()),
         )
         // The bike's resistance: the level it would be set to for the power and cadence now, 1 to 20.
         val level = if (phase == RideEngine.Phase.RUNNING && power > 0) rideLevel(power, ftp, shownCadence) else 0
         RideCard(
-            "RESISTANCE", if (level == 0) "--" else "$level", "of 20", Color(0xFFA78BFA), Modifier.align(Alignment.CenterEnd).padding(end = 144.dp),
+            stringResource(R.string.ride_card_resistance), if (level == 0) "--" else "$level", stringResource(R.string.ride_resistance_of_20), Color(0xFFA78BFA), Modifier.align(Alignment.CenterEnd).padding(end = 144.dp),
             up = "+1", down = "-1", onUp = { resistanceTrim += 1 }, onDown = { resistanceTrim -= 1 },
             canUp = phase == RideEngine.Phase.RUNNING && resistanceTrim < 6, canDown = phase == RideEngine.Phase.RUNNING && resistanceTrim > -6,
             footer = { Text(if (resistanceTrim != 0) stringResource(R.string.ride_resistance_trimmed, resistanceTrim) else stringResource(R.string.ride_resistance_as_asked), fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
@@ -362,7 +373,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
         // The incline: the workout's grade plus the rider's own change.
         val grade = (shown?.gradePercent ?: ((step?.gradePercent ?: 0.0) + gradeTrim)).coerceIn(-10.0, 20.0)
         RideCard(
-            "INCLINE", "%+.1f".format(grade), "%", Color(0xFF34D399), Modifier.align(Alignment.CenterStart).padding(start = 144.dp),
+            stringResource(R.string.ride_card_incline), "%+.1f".format(grade), "%", Color(0xFF34D399), Modifier.align(Alignment.CenterStart).padding(start = 144.dp),
             up = "+.5", down = "-.5", onUp = { gradeTrim += 0.5 }, onDown = { gradeTrim -= 0.5 },
             canUp = grade < 20.0, canDown = grade > -10.0,
             footer = { Text(if (gradeTrim != 0.0) stringResource(R.string.ride_grade_workout, step?.gradePercent ?: 0.0) else stringResource(R.string.ride_grade_course), fontSize = 11.sp, color = Color(0xB3FFFFFF), textAlign = TextAlign.Center, lineHeight = 13.sp) },
@@ -412,7 +423,7 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                     }
                 }
                 Text(
-                    program.name, fontSize = 13.sp, color = Color(0x88FFFFFF), maxLines = 1,
+                    RideLabels.programTitle(program), fontSize = 13.sp, color = Color(0x88FFFFFF), maxLines = 1,
                     modifier = Modifier.weight(1f).padding(horizontal = 12.dp), textAlign = TextAlign.Center,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -425,13 +436,13 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                         runCoach = if (coachOn) activeCoach.choice else CoachChoice.OFF, coachSpeaks = coachSpeaks, coachVolume = coachVolume,
                         onCoachVolume = { coachVolume = it; videoPrefs.edit().putFloat("coach_volume", it).apply() },
                     )
-                    HudSquareButton(Icons.Filled.FastRewind, "Back 30 seconds", active, { seekBy(-30_000) })
-                    HudSquareButton(Icons.Filled.FastForward, "Forward 30 seconds", active, { seekBy(30_000) })
+                    HudSquareButton(Icons.Filled.FastRewind, stringResource(R.string.hud_a11y_back_30), active, { seekBy(-30_000) })
+                    HudSquareButton(Icons.Filled.FastForward, stringResource(R.string.hud_a11y_forward_30), active, { seekBy(30_000) })
                     HudActionButton(
                         icon = if (phase == RideEngine.Phase.RUNNING) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         label = when (phase) {
-                            RideEngine.Phase.NOT_STARTED -> if (countdown > 0) "$countdown" else "Start"
-                            RideEngine.Phase.RUNNING -> "Pause"; RideEngine.Phase.PAUSED -> "Resume"; RideEngine.Phase.DONE -> "Done"
+                            RideEngine.Phase.NOT_STARTED -> if (countdown > 0) "$countdown" else stringResource(R.string.start)
+                            RideEngine.Phase.RUNNING -> stringResource(R.string.hud_btn_pause); RideEngine.Phase.PAUSED -> stringResource(R.string.resume); RideEngine.Phase.DONE -> stringResource(R.string.done)
                         },
                         background = if (phase == RideEngine.Phase.RUNNING) Color(0x33FFFFFF) else Color(0xFF2563EB),
                         enabled = true,
@@ -444,8 +455,8 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
                             }
                         },
                     )
-                    HudActionButton(Icons.Filled.SkipNext, "Skip", active, { engine.skip() })
-                    HudActionButton(Icons.Filled.Stop, "End", active, { askEnd = true }, background = Color(0x33F87171))
+                    HudActionButton(Icons.Filled.SkipNext, stringResource(R.string.hud_label_skip), active, { engine.skip() })
+                    HudActionButton(Icons.Filled.Stop, stringResource(R.string.hud_label_end), active, { askEnd = true }, background = Color(0x33F87171))
                 }
             }
         }
@@ -453,8 +464,11 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
         // What comes next, as the ribbon's "Next:" pill does on the treadmill screens.
         val next = snap.next
         if (next != null && phase == RideEngine.Phase.RUNNING) {
+            // The step's name comes from the protocol in English, so resolve it like every other label.
+            val nextName = next.label.ifBlank { null }?.let { RideLabels.stepLabelRes(it) }?.let { stringResource(it) }
+                ?: stringResource(R.string.ride_step_ride)
             Text(
-                "Next: ${next.label.ifBlank { "Ride" }} · ${next.watts(ftp)} W" + (if (next.gradePercent != 0.0) " · ${"%+.1f".format(next.gradePercent)} %" else ""),
+                stringResource(R.string.ride_next_format, nextName, next.watts(ftp), if (next.gradePercent != 0.0) " · ${"%+.1f".format(next.gradePercent)} %" else ""),
                 fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 100.dp).clip(RoundedCornerShape(50)).background(Color(0xB30A0E17)).padding(horizontal = 14.dp, vertical = 5.dp),
             )
@@ -465,22 +479,22 @@ fun RideScreen(program: RideProgram, ftpWatts: Int?, weightKg: Double?, onSaveFt
             }
         }
         if (editTiles) {
-            val all = listOf("remaining" to "Time remaining", "elapsed" to "Time elapsed", "step" to "Step", "power" to "Average power", "np" to "Normalized power", "kcal" to "Calories", "kj" to "Work (kJ)",
-                "distance" to "Distance", "speed" to "Speed", "avgspeed" to "Average speed", "vert" to "Vertical gain", "cadence" to "Average cadence", "tss" to "Training stress", "heart" to "Heart rate", "avgheart" to "Average heart rate")
+            val all = listOf("remaining" to R.string.ride_tile_pick_remaining, "elapsed" to R.string.ride_tile_pick_elapsed, "step" to R.string.ride_tile_pick_step, "power" to R.string.ride_tile_pick_avg_power, "np" to R.string.ride_tile_pick_normalized, "kcal" to R.string.ride_tile_pick_calories, "kj" to R.string.ride_tile_pick_work,
+                "distance" to R.string.ride_tile_pick_distance, "speed" to R.string.ride_tile_pick_speed, "avgspeed" to R.string.ride_tile_pick_avg_speed, "vert" to R.string.ride_tile_pick_vert, "cadence" to R.string.ride_tile_pick_avg_cadence, "tss" to R.string.ride_tile_pick_tss, "heart" to R.string.ride_tile_pick_heart, "avgheart" to R.string.ride_tile_pick_avg_heart)
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { editTiles = false },
                 title = { Text(stringResource(R.string.visual_editor_top_bar_stats)) },
                 text = {
                     @OptIn(ExperimentalLayoutApi::class)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        all.forEach { (key, label) ->
+                        all.forEach { (key, labelRes) ->
                             androidx.compose.material3.FilterChip(
                                 selected = key in tiles,
                                 onClick = {
                                     tiles = if (key in tiles) (if (tiles.size > 1) tiles - key else tiles) else if (tiles.size < 6) tiles + key else tiles
                                     videoPrefs.edit().putString("ride_tiles", tiles.joinToString(",")).apply()
                                 },
-                                label = { Text(label, fontSize = 13.sp) },
+                                label = { Text(stringResource(labelRes), fontSize = 13.sp) },
                             )
                         }
                     }
@@ -643,7 +657,7 @@ private fun rideLevel(power: Int, ftp: Int, cadence: Int): Int =
     if (power <= 0) 0 else (1 + 19.0 * (power / (ftp * 1.5)) * (90.0 / (if (cadence > 0) cadence else 90).coerceAtLeast(40))).toInt().coerceIn(1, 20)
 
 private val GRAPH_COLOURS = mapOf("power" to Color.White, "cadence" to Color(0xFF38BDF8), "incline" to Color(0xFF34D399), "resistance" to Color(0xFFA78BFA))
-private val GRAPH_NAMES = listOf("power" to "Power", "cadence" to "Cadence", "incline" to "Incline", "resistance" to "Resistance")
+private val GRAPH_NAMES = listOf("power" to R.string.ride_graph_power, "cadence" to R.string.ride_graph_cadence, "incline" to R.string.ride_graph_incline, "resistance" to R.string.ride_graph_resistance)
 
 /**
  * Independent graphs for the ride's metrics, as the treadmill screens' ribbon has speed and incline: each metric is its own line
@@ -670,12 +684,12 @@ private fun RideGraphs(
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            GRAPH_NAMES.forEach { (key, label) ->
+            GRAPH_NAMES.forEach { (key, labelRes) ->
                 val on = key in shown
                 val c = GRAPH_COLOURS.getValue(key)
                 androidx.compose.material3.FilterChip(
                     selected = on, onClick = { onToggle(key) },
-                    label = { Text(label, fontSize = 13.sp, color = if (on) Color(0xFF111111) else Color.White) },
+                    label = { Text(stringResource(labelRes), fontSize = 13.sp, color = if (on) Color(0xFF111111) else Color.White) },
                     colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(selectedContainerColor = c, containerColor = Color(0xB30A0E17)),
                     shape = RoundedCornerShape(50),
                 )

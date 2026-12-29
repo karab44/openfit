@@ -1557,4 +1557,42 @@
     <string name="ctrl_take_control_first">Najpierw przejmij sterowanie bieżnią.</string>
     <string name="ctrl_no_answer">Bieżnia nie odpowiedziała: %1$s</string>
     <string name="ctrl_refused_change">Bieżnia odrzuciła tę zmianę.</string>
+
+    <!-- Ride screen: top-bar tiles, the four gauge cards, transport buttons, tile picker and graphs. -->
+    <string name="ride_tile_step">Etap</string>
+    <string name="ride_tile_avg_power">Śr. moc</string>
+    <string name="ride_tile_normalized">Moc normalizowana</string>
+    <string name="ride_tile_work">Praca</string>
+    <string name="ride_tile_avg_speed">Śr. %1$s</string>
+    <string name="ride_tile_avg_cadence">Śr. kadens</string>
+    <string name="ride_tile_training_stress">Obciążenie treningowe</string>
+    <string name="ride_tile_heart">Tętno</string>
+    <string name="ride_tile_heart_zone">Tętno  strefa %1$d</string>
+    <string name="ride_card_resistance">Opór</string>
+    <string name="ride_card_incline">Nachylenie</string>
+    <string name="ride_resistance_of_20">z 20</string>
+    <string name="ride_target_watts">Cel: %1$d W</string>
+    <string name="ride_power_zone">Z%1$d %2$s</string>
+    <string name="ride_target_cadence">Cel: %1$d obr/min</string>
+    <string name="ride_free_cadence">Dowolna kadens</string>
+    <string name="ride_next_format">Następny: %1$s · %2$d W%3$s</string>
+    <string name="ride_tile_pick_remaining">Pozostały czas</string>
+    <string name="ride_tile_pick_elapsed">Czas od startu</string>
+    <string name="ride_tile_pick_step">Etap</string>
+    <string name="ride_tile_pick_avg_power">Średnia moc</string>
+    <string name="ride_tile_pick_normalized">Moc normalizowana</string>
+    <string name="ride_tile_pick_calories">Kalorie</string>
+    <string name="ride_tile_pick_work">Praca (kJ)</string>
+    <string name="ride_tile_pick_distance">Dystans</string>
+    <string name="ride_tile_pick_speed">Prędkość</string>
+    <string name="ride_tile_pick_avg_speed">Średnia prędkość</string>
+    <string name="ride_tile_pick_vert">Suma przewyższeń</string>
+    <string name="ride_tile_pick_avg_cadence">Średnia kadens</string>
+    <string name="ride_tile_pick_tss">Obciążenie treningowe</string>
+    <string name="ride_tile_pick_heart">Tętno</string>
+    <string name="ride_tile_pick_avg_heart">Średnie tętno</string>
+    <string name="ride_graph_power">Moc</string>
+    <string name="ride_graph_cadence">Kadens</string>
+    <string name="ride_graph_incline">Nachylenie</string>
+    <string name="ride_graph_resistance">Opór</string>
 </resources>

@@ -16,9 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ofit.app.R
 
 /**
  * Run | Ride, at the top of the screens that come in a running and a cycling version (user 2026-11-26: "consolidate menus where
@@ -27,8 +29,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RunRideSwitch(ride: Boolean, onRun: () -> Unit, onRide: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SwitchButton("Run", !ride, onRun)
-        SwitchButton("Ride", ride, onRide)
+        SwitchButton(stringResource(R.string.sport_run), !ride, onRun)
+        SwitchButton(stringResource(R.string.sport_ride), ride, onRide)
     }
 }
 

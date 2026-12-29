@@ -1548,4 +1548,42 @@
     <string name="ctrl_take_control_first">Take control of the treadmill first.</string>
     <string name="ctrl_no_answer">The treadmill did not answer: %1$s</string>
     <string name="ctrl_refused_change">The treadmill refused that change.</string>
+
+    <!-- Ride screen: top-bar tiles, the four gauge cards, transport buttons, tile picker and graphs. -->
+    <string name="ride_tile_step">Step</string>
+    <string name="ride_tile_avg_power">Avg power</string>
+    <string name="ride_tile_normalized">Normalized</string>
+    <string name="ride_tile_work">Work</string>
+    <string name="ride_tile_avg_speed">Avg %1$s</string>
+    <string name="ride_tile_avg_cadence">Avg cadence</string>
+    <string name="ride_tile_training_stress">Training stress</string>
+    <string name="ride_tile_heart">Heart</string>
+    <string name="ride_tile_heart_zone">Heart  zone %1$d</string>
+    <string name="ride_card_resistance">Resistance</string>
+    <string name="ride_card_incline">Incline</string>
+    <string name="ride_resistance_of_20">of 20</string>
+    <string name="ride_target_watts">Target %1$d W</string>
+    <string name="ride_power_zone">Z%1$d %2$s</string>
+    <string name="ride_target_cadence">Target %1$d rpm</string>
+    <string name="ride_free_cadence">Free cadence</string>
+    <string name="ride_next_format">Next: %1$s · %2$d W%3$s</string>
+    <string name="ride_tile_pick_remaining">Time remaining</string>
+    <string name="ride_tile_pick_elapsed">Time elapsed</string>
+    <string name="ride_tile_pick_step">Step</string>
+    <string name="ride_tile_pick_avg_power">Average power</string>
+    <string name="ride_tile_pick_normalized">Normalized power</string>
+    <string name="ride_tile_pick_calories">Calories</string>
+    <string name="ride_tile_pick_work">Work (kJ)</string>
+    <string name="ride_tile_pick_distance">Distance</string>
+    <string name="ride_tile_pick_speed">Speed</string>
+    <string name="ride_tile_pick_avg_speed">Average speed</string>
+    <string name="ride_tile_pick_vert">Vertical gain</string>
+    <string name="ride_tile_pick_avg_cadence">Average cadence</string>
+    <string name="ride_tile_pick_tss">Training stress</string>
+    <string name="ride_tile_pick_heart">Heart rate</string>
+    <string name="ride_tile_pick_avg_heart">Average heart rate</string>
+    <string name="ride_graph_power">Power</string>
+    <string name="ride_graph_cadence">Cadence</string>
+    <string name="ride_graph_incline">Incline</string>
+    <string name="ride_graph_resistance">Resistance</string>
 </resources>

@@ -92,6 +92,21 @@ object RideLabels {
     }
 
     /**
+     * The seven power zones, by number. [PowerZones.ZONES] carries the English names because the
+     * protocol module has no resources and its tests assert on them, so the UI looks them up here.
+     */
+    @StringRes
+    fun powerZoneRes(zone: Int): Int = when (zone.coerceIn(1, 7)) {
+        1 -> R.string.power_zone_1
+        2 -> R.string.power_zone_2
+        3 -> R.string.power_zone_3
+        4 -> R.string.power_zone_4
+        5 -> R.string.power_zone_5
+        6 -> R.string.power_zone_6
+        else -> R.string.power_zone_7
+    }
+
+    /**
      * The protocol builds a workout's name as "Name · N min", so the part before the separator is the
      * workout's identity and the part after it is display. Keying on the identity keeps every lookup
      * working whatever the language, and keeps working if a workout's length changes.
