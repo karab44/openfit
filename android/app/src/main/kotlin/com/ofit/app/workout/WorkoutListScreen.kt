@@ -493,10 +493,11 @@ private fun WorkoutCard(
 ) {
     val p = saved.program
     val accent = MaterialTheme.colorScheme.primary
-    // A TV remote (issue #2, the same wiring HistoryScreen uses): OK on the card drops focus onto
-    // Start instead of starting the run, so the six controls are one RIGHT away and LEFT comes back
-    // to the card. This also retires the old reason for canFocus = false — the card click no longer
-    // duplicates Start, it hands focus to it.
+    // A TV remote (issue #2): OK on the card drops focus onto Start instead of starting the run, so
+    // the six controls are one press away. RIGHT is deliberately not pinned to Start — in a
+    // two-column grid that made the remote jump to this tile's own button instead of walking across
+    // to the tile beside it, so the grid's focus search owns it. This also retires the old reason for
+    // canFocus = false — the card click no longer duplicates Start, it hands focus to it.
     val cardFocus = remember { FocusRequester() }
     val startFocus = remember { FocusRequester() }
     Card(
@@ -506,7 +507,6 @@ private fun WorkoutCard(
         // card the stop (as RideCard already is) is what brings the whole tile on screen.
         modifier = Modifier.fillMaxWidth()
             .focusRequester(cardFocus)
-            .focusProperties { right = startFocus }
             .clickable(onClick = { startFocus.requestFocus() }),
         shape = RoundedCornerShape(18.dp),
     ) {
