@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.ofit" parent="android:Theme.Material.NoActionBar">
+        <!--
+          The parent is the dark Material theme, whose window background is a flat #303030 grey.
+          Without this the window shows that grey until Compose draws, then snaps to the app's own
+          near-black: a visible flash on every cold start.
+        -->
+        <item name="android:windowBackground">@color/ofit_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

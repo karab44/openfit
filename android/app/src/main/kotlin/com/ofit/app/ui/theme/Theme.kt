@@ -38,6 +38,8 @@ fun OfitTheme(accent: OfitAccent = OfitAccent.LAVENDER, content: @Composable () 
             onPrimaryContainer = Color.White,
             secondaryContainer = accent.container,
             onSecondaryContainer = Color.White,
+            // Keep in step with @color/ofit_background in res/values/colors.xml, which paints the
+            // window before the first frame: a different value there is a flash on cold start.
             background = Color(0xFF0F0F12),
             surface = Color(0xFF0F0F12),
             surfaceVariant = Color(0xFF26262C),
