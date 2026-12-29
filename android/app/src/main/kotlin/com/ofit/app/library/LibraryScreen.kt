@@ -262,15 +262,15 @@ private fun CommunityGridCard(
     val isSaved = saved || tapped
     val accent = MaterialTheme.colorScheme.primary
     // A TV remote, the same wiring the run tile uses (WorkoutListScreen): OK on the card drops focus
-    // onto Save instead of saving, so the pill and the five stars are one RIGHT away and LEFT comes
-    // back to the card. The card was not focusable at all before, so there was nothing to jump from.
+    // onto Save instead of saving, so the pill and the five stars are one press away. RIGHT is
+    // deliberately not pinned to Save — in a two-column grid that made the remote jump to this tile's
+    // own pill instead of walking across to the tile beside it, so the grid's focus search owns it.
     val cardFocus = remember { FocusRequester() }
     val saveFocus = remember { FocusRequester() }
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(cardFocus)
-            .focusProperties { right = saveFocus }
             .clickable(onClick = { saveFocus.requestFocus() }),
         shape = RoundedCornerShape(18.dp),
     ) {
