@@ -121,7 +121,9 @@ private fun PlanCard(plan: TrainingPlans.Plan, onPick: () -> Unit) {
     ) {
         // The busiest session draws the plan best (intervals rather than a flat block).
         val sessions = remember(plan) { List(plan.totalSessions) { plan.session(it) } }
-        ProfileArt(sessions.maxBy { it.steps.size }.steps, accent, Modifier.width(220.dp).height(110.dp).clip(RoundedCornerShape(16.dp)))
+        // On a narrow screen the picture gives way: it left the plan's name two letters a line.
+        val roomy = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 700
+        if (roomy) ProfileArt(sessions.maxBy { it.steps.size }.steps, accent, Modifier.width(220.dp).height(110.dp).clip(RoundedCornerShape(16.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(planNameRes(plan.id)), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(planDetailRes(plan.id)), color = Color(0xCCFFFFFF))
@@ -157,7 +159,9 @@ private fun clockText(minute: Int): String {
 @Composable
 private fun DayChips(days: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         WEEK.forEach { d ->
             val on = d in days
             Box(

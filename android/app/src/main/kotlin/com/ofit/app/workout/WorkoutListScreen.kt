@@ -3,6 +3,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
+import com.ofit.app.ui.sidewaysWhereNarrow
 import com.ofit.app.ui.theme.remoteTextField
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -24,8 +25,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import com.ofit.app.ui.MenuButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -298,22 +297,17 @@ fun WorkoutListScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            // Tighter than the 16.dp/14.dp this had: every dp taken off the header and the filter
-            // rows is a dp the grid gets, and the grid has to fit a whole tile or its buttons are
-            // unreachable by remote. See TILE_PICTURE_HEIGHT.
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    // A phone on its side is so short that the header and the filters left the list no room: there they
+    // scroll away with it. They stay part of the grid even when nothing matches, so that the search
+    // field is not rebuilt, and the keyboard shut, in the middle of a word.
+    val short = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+    val top: @Composable () -> Unit = {
         // Header: title, count and the main actions, kept compact.
         com.ofit.app.ui.ScreenHeader(
             stringResource(R.string.workout_list_title),
             stringResource(R.string.workout_list_subtitle, workouts.size, rides.size),
             onBack = onBack,
+            manyActions = true,
         ) {
             Button(onClick = { choosingTemplate = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
@@ -342,11 +336,7 @@ fun WorkoutListScreen(
         // FlowRow pushed the sort pills onto lines of their own, and Polish "Najkrótsze" and
         // "Najdłuższe" are wider than the English and made that worse. A scrollable Row keeps every
         // pill composed and brings the focused one into view, so a TV remote still reaches them all.
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.sidewaysWhereNarrow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -389,11 +379,7 @@ fun WorkoutListScreen(
         }
         // Sport, effort and type: the same one scrollable row, so "Bieg" and "Bieg-spacer" stay
         // beside "Spacer" instead of falling onto a line of their own.
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.sidewaysWhereNarrow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 "All" to R.string.filter_all,
                 "Run" to R.string.sport_run,
@@ -410,7 +396,8 @@ fun WorkoutListScreen(
                 androidx.compose.material3.FilterChip(selected = kindFilter == option, onClick = { kindFilter = option }, label = { Text(stringResource(kindFilterLabelRes(option))) })
             }
         }
-
+    }
+    val nothing: @Composable () -> Unit = {
         if (workouts.isEmpty() && sport == "Run") {
             Column(
                 Modifier.fillMaxWidth().padding(top = 48.dp),
@@ -424,10 +411,25 @@ fun WorkoutListScreen(
                     OutlinedButton(onClick = onFindVideo) { Text(stringResource(R.string.workout_list_from_video)) }
                 }
             }
-            return@Column
-        }
-        if (shown.isEmpty()) {
+        } else {
             Text(if (query.isBlank()) stringResource(R.string.no_workouts_match_filters) else stringResource(R.string.nothing_matches_query, query), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            // Tighter than the 16.dp/14.dp this had: every dp taken off the header and the filter
+            // rows is a dp the grid gets, and the grid has to fit a whole tile or its buttons are
+            // unreachable by remote. See TILE_PICTURE_HEIGHT.
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (!short) top()
+        if (!short && shown.isEmpty()) {
+            nothing()
             return@Column
         }
 
@@ -437,6 +439,14 @@ fun WorkoutListScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(bottom = 8.dp),
         ) {
+            if (short) {
+                item(key = "top", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { top() }
+                }
+                if (shown.isEmpty()) {
+                    item(key = "nothing", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { nothing() }
+                }
+            }
             gridItems(shown, key = { if (it is SavedWorkout) it.id else "ride:" + (it as com.ofit.protocol.RideProgram).name }) { item ->
                 if (item is com.ofit.protocol.RideProgram) { RideCard(item, Modifier.fillMaxWidth()) { onPickRide(item) }; return@gridItems }
                 val saved = item as SavedWorkout
@@ -458,6 +468,9 @@ fun WorkoutListScreen(
 }
 
 private var lastSport = "All"
+
+/** Under this height, in dp, the header and filters scroll with the list. */
+private const val SHORT_SCREEN_DP = 480
 
 /** A ride's effort as the same Easy / Medium / Hard words the runs use. */
 private fun rideLevel(r: com.ofit.protocol.RideProgram): String = LEVEL_FILTERS.getOrElse(when { r.hardestPercent < 80 -> 1; r.hardestPercent < 100 -> 2; else -> 3 }) { LEVEL_FILTERS[0] }

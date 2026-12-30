@@ -6,8 +6,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.material.icons.filled.Replay
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.aspectRatio
 
 import com.ofit.app.ui.MenuButton
@@ -49,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ofit.app.settings.LocalUnits
+import com.ofit.app.ui.sidewaysWhereNarrow
 import com.ofit.protocol.HistoryEntry
 import com.ofit.protocol.HistoryTotals
 import com.ofit.protocol.UnitSystem
@@ -132,12 +131,9 @@ fun HistoryScreen(
                     // way the Treningi and Biblioteka screens do. Together they are far wider than a
                     // phone or a TV viewport, so a FlowRow pushed the sort pills onto lines of their
                     // own. A scrollable Row keeps every pill composed and brings the focused one into
-                    // view, so a TV remote still reaches them all.
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    // view, so a TV remote still reaches them all. Above 1200dp there is room for all
+                    // of it, so sidewaysWhereNarrow() leaves the row unscrolled there.
+                    Row(Modifier.sidewaysWhereNarrow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         androidx.compose.material3.OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
