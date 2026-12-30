@@ -27,6 +27,10 @@
     <string name="section_settings">Ustawienia</string>
     <string name="fullscreen">Pełny ekran</string>
     <string name="fullscreen_description">Ukryj pasek stanu i pasek zadań</string>
+    <string name="app_size">Rozmiar aplikacji</string>
+    <string name="app_size_description">Mniejsze lub większe wszędzie</string>
+    <string name="app_size_smaller">Pomniejsz</string>
+    <string name="app_size_larger">Powiększ</string>
     <string name="automatic_speed">Automatyczna prędkość</string>
     <string name="automatic_speed_on">Treningi ustawiają prędkość i nachylenie pasa</string>
     <string name="automatic_speed_off">Prędkość ustawiasz sam; treningi ustawiają tylko nachylenie</string>

@@ -237,16 +237,16 @@ private fun AppSizeSetting(percent: Int, onChange: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("App size", color = OfitMenuColors.text, fontSize = 15.sp)
-            Text("Smaller or larger everywhere", color = OfitMenuColors.muted, fontSize = 12.sp)
+            Text(stringResource(R.string.app_size), color = OfitMenuColors.text, fontSize = 15.sp)
+            Text(stringResource(R.string.app_size_description), color = OfitMenuColors.muted, fontSize = 12.sp)
         }
         androidx.compose.material3.IconButton(
             onClick = { onChange(AppSize.clean(percent - AppSize.STEP)) },
-        ) { Icon(Icons.Filled.Remove, contentDescription = "Smaller", tint = tint(percent > AppSize.SMALLEST)) }
+        ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.app_size_smaller), tint = tint(percent > AppSize.SMALLEST)) }
         Text("$percent %", color = OfitMenuColors.text, fontSize = 15.sp)
         androidx.compose.material3.IconButton(
             onClick = { onChange(AppSize.clean(percent + AppSize.STEP)) },
-        ) { Icon(Icons.Filled.Add, contentDescription = "Larger", tint = tint(percent < AppSize.LARGEST)) }
+        ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.app_size_larger), tint = tint(percent < AppSize.LARGEST)) }
     }
     }
 }
