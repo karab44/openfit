@@ -479,6 +479,20 @@
     <string name="legal_no_ads">Bez reklam. Kiedykolwiek.</string>
     <string name="legal_safety_and_legal">Bezpieczeństwo i kwestie prawne</string>
     <string name="legal_support_openfit">Wspomóż OpenFit</string>
+    <string name="legal_risk_title">Korzystasz na własną odpowiedzialność</string>
+    <string name="legal_risk_body">OpenFit to darmowe oprogramowanie wysyłające polecenia do sprzętu do ćwiczeń, który może poruszać się z dużą prędkością, zmieniać nachylenie i spowodować poważne obrażenia. Oprogramowanie udostępniane jest „tak jak jest”, bez jakiejkolwiek gwarancji. W maksymalnym zakresie dozwolonym przez prawo autorzy i współpracownicy nie ponoszą odpowiedzialności za obrażenia, śmierć, szkody lub straty wynikające z jego używania (GNU GPL v3, sekcje 15 i 16).</string>
+    <string name="legal_equipment_safety_title">Bezpieczeństwo sprzętu</string>
+    <string name="legal_equipment_safety_body">Zawsze przymocuj klucz bezpieczeństwa bieżni do ubrania i wiedz, gdzie znajduje się przycisk STOP na konsoli: oprogramowanie, Bluetooth i tablety mogą zawieść. Zaczynaj powoli, nigdy nie stawaj na poruszającym się pasie, utrzymuj wolną przestrzeń za bieżnią, trzymaj dzieci i zwierzęta z dala od niej i nigdy nie zostawiaj jej włączonej bez nadzoru.</string>
+    <string name="legal_health_title">Zdrowie</string>
+    <string name="legal_health_body">OpenFit nie jest urządzeniem medycznym. Tętno, strefy, kalorie i dystans to jedynie szacunki. Porozmawiaj z lekarzem przed rozpoczęciem programu ćwiczeń. Natychmiast przerwij, jeśli poczujesz ból, osłabienie, zawroty głowy lub duszność. Funkcja Hold zone zależy od czujnika, który może się rozłączyć: obserwuj siebie, a nie tylko ekran.</string>
+    <string name="legal_your_equipment_title">Twój sprzęt</string>
+    <string name="legal_your_equipment_body">Sterowanie sprzętem za pomocą oprogramowania firm trzecich może wpłynąć na jego gwarancję. Za to, czy możesz używać OpenFit ze swoim sprzętem, odpowiadasz sam.</string>
+    <string name="legal_not_affiliated_title">Brak powiązania</string>
+    <string name="legal_not_affiliated_body">OpenFit jest niezależnym projektem i nie jest tworzony, popierany ani wspierany przez firmy iFit, NordicTrack, ProForm ani żadnego producenta. Ich nazwy są znakami towarowymi ich właścicieli. OpenFit nie zawiera kodu ani treści iFit.</string>
+    <string name="legal_trademarks_title">Znaki towarowe</string>
+    <string name="legal_trademarks_body">iFIT, NordicTrack i ProForm są znakami towarowymi ich właściciela. Bluetooth jest zastrzeżonym znakiem towarowym Bluetooth SIG, Inc. YouTube i Android są znakami towarowymi Google LLC. Pozostałe nazwy są znakami towarowymi ich odpowiednich właścicieli. Służą wyłącznie do wskazania, z czym OpenFit jest kompatybilny; nie oznacza to żadnego poparcia.</string>
+    <string name="legal_third_party_content_title">Treści firm trzecich</string>
+    <string name="legal_third_party_content_body">Wideo odtwarzane jest za pośrednictwem własnego odtwarzacza YouTube na warunkach YouTube. Treningi społecznościowe pochodzą od innych użytkowników i nie są sprawdzane; ich prędkości i nachylenia mogą nie odpowiadać Twoim.</string>
 
     <!-- Common actions -->
     <string name="action_back">Wstecz</string>

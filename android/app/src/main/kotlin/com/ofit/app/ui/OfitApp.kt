@@ -476,6 +476,7 @@ fun OfitApp(
                 versionName = runCatching {
                     context.packageManager.getPackageInfo(context.packageName, 0).versionName
                 }.getOrNull() ?: "",
+                buildTime = com.ofit.app.BuildConfig.BUILD_TIME,
                 updater = controller.updater,
                 onBack = { onNavigate(AppScreen.Home) },
             )

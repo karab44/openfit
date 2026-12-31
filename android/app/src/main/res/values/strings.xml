@@ -480,6 +480,20 @@
     <string name="legal_no_ads">No ads. Ever.</string>
     <string name="legal_safety_and_legal">Safety and legal</string>
     <string name="legal_support_openfit">Support OpenFit</string>
+    <string name="legal_risk_title">You use it at your own risk</string>
+    <string name="legal_risk_body">OpenFit is free software that sends commands to exercise equipment that can move fast, change incline and cause serious injury. It is provided "as is", without warranty of any kind. To the fullest extent the law allows, its authors and contributors are not liable for any injury, death, damage or loss arising from its use (GNU GPL v3, sections 15 and 16).</string>
+    <string name="legal_equipment_safety_title">Equipment safety</string>
+    <string name="legal_equipment_safety_body">Always attach the treadmill\'s safety key to your clothing and know where the console\'s STOP button is: software, Bluetooth and tablets can fail. Start slowly, never step onto a moving belt, keep the area behind the treadmill clear, keep children and pets away, and never leave it running unattended.</string>
+    <string name="legal_health_title">Health</string>
+    <string name="legal_health_body">OpenFit is not a medical device. Heart rate, zones, calories and distance are estimates. Talk to a doctor before starting an exercise programme. Stop at once if you feel pain, faintness, dizziness or shortness of breath. Hold zone depends on a sensor that can drop out: watch yourself, not only the screen.</string>
+    <string name="legal_your_equipment_title">Your equipment</string>
+    <string name="legal_your_equipment_body">Controlling your equipment with third-party software may affect its warranty. You are responsible for whether you may use OpenFit with it.</string>
+    <string name="legal_not_affiliated_title">Not affiliated</string>
+    <string name="legal_not_affiliated_body">OpenFit is independent and is not made, endorsed or supported by iFit, NordicTrack, ProForm or any manufacturer. Their names are trademarks of their owners. OpenFit contains no iFit code or content.</string>
+    <string name="legal_trademarks_title">Trademarks</string>
+    <string name="legal_trademarks_body">iFIT, NordicTrack and ProForm are trademarks of their owner. Bluetooth is a registered trademark of Bluetooth SIG, Inc. YouTube and Android are trademarks of Google LLC. Other names are trademarks of their respective owners. They are used only to say what OpenFit is compatible with; no endorsement is implied.</string>
+    <string name="legal_third_party_content_title">Third-party content</string>
+    <string name="legal_third_party_content_body">Videos play through YouTube\'s own player under YouTube\'s terms. Community workouts come from other users and are not checked; their speeds and inclines may not suit you.</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>

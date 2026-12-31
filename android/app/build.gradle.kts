@@ -1,4 +1,11 @@
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Properties
+
+// Stamped into BuildConfig.BUILD_TIME so the About & legal screen can show when
+// this build was made. Evaluated once per Gradle configuration, in the build
+// machine's local time zone.
+val buildTime = ZonedDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"))
 
 plugins {
     alias(libs.plugins.android.application)
@@ -15,6 +22,7 @@ android {
         targetSdk = 36
         versionCode = 13
         versionName = "0.8.2"
+        buildConfigField("String", "BUILD_TIME", "\"$buildTime\"")
     }
 
     // Release signing: the key and its passwords live outside the repository. Point
@@ -49,6 +57,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

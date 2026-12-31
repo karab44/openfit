@@ -12,7 +12,6 @@ import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,55 +31,49 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
-/** The legal text, kept in step with DISCLAIMER.md in the repository. */
+/** The legal text, kept in step with DISCLAIMER.md in the repository.
+ *  Titles and bodies are string resources (titleRes to bodyRes), so the
+ *  screen follows the system language (or an in-app language choice). */
 object Legal {
     /** Bump when the text changes, so everyone sees and accepts it again. */
     const val VERSION = 2
 
-    val sections: List<Pair<String, String>> = listOf(
-        "You use it at your own risk" to
-            "OpenFit is free software that sends commands to exercise equipment that can move fast, change " +
-            "incline and cause serious injury. It is provided \"as is\", without warranty of any kind. To the " +
-            "fullest extent the law allows, its authors and contributors are not liable for any injury, death, " +
-            "damage or loss arising from its use (GNU GPL v3, sections 15 and 16).",
-        "Equipment safety" to
-            "Always attach the treadmill's safety key to your clothing and know where the console's STOP button " +
-            "is: software, Bluetooth and tablets can fail. Start slowly, never step onto a moving belt, keep the " +
-            "area behind the treadmill clear, keep children and pets away, and never leave it running unattended.",
-        "Health" to
-            "OpenFit is not a medical device. Heart rate, zones, calories and distance are estimates. Talk to a " +
-            "doctor before starting an exercise programme. Stop at once if you feel pain, faintness, dizziness or " +
-            "shortness of breath. Hold zone depends on a sensor that can drop out: watch yourself, not only the screen.",
-        "Your equipment" to
-            "Controlling your equipment with third-party software may affect its warranty. You are responsible " +
-            "for whether you may use OpenFit with it.",
-        "Not affiliated" to
-            "OpenFit is independent and is not made, endorsed or supported by iFit, NordicTrack, ProForm or any " +
-            "manufacturer. Their names are trademarks of their owners. OpenFit contains no iFit code or content.",
-        "Trademarks" to
-            "iFIT, NordicTrack and ProForm are trademarks of their owner. Bluetooth is a registered trademark of " +
-            "Bluetooth SIG, Inc. YouTube and Android are trademarks of Google LLC. Other names are trademarks of their " +
-            "respective owners. They are used only to say what OpenFit is compatible with; no endorsement is implied.",
-        "Third-party content" to
-            "Videos play through YouTube's own player under YouTube's terms. Community workouts come from other " +
-            "users and are not checked; their speeds and inclines may not suit you.",
+    val sections: List<Pair<Int, Int>> = listOf(
+        R.string.legal_risk_title to R.string.legal_risk_body,
+        R.string.legal_equipment_safety_title to R.string.legal_equipment_safety_body,
+        R.string.legal_health_title to R.string.legal_health_body,
+        R.string.legal_your_equipment_title to R.string.legal_your_equipment_body,
+        R.string.legal_not_affiliated_title to R.string.legal_not_affiliated_body,
+        R.string.legal_trademarks_title to R.string.legal_trademarks_body,
+        R.string.legal_third_party_content_title to R.string.legal_third_party_content_body,
     )
 }
 
@@ -87,43 +81,90 @@ object Legal {
 @Composable
 fun DisclaimerGate(onAccept: () -> Unit) {
     var agreed by remember { mutableStateOf(false) }
-    // A Surface, so text takes the theme's light-on-dark colour (it was black on dark without one).
-    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-    Box(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            Modifier
-                .widthIn(max = 900.dp)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Text(stringResource(R.string.misc_openfit), color = MaterialTheme.colorScheme.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.legal_before_you_start), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(16.dp))
-            LegalSections()
-            Spacer(Modifier.height(16.dp))
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0x14FFFFFF))
-                    .padding(end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = agreed, onCheckedChange = { agreed = it })
-                Text(stringResource(R.string.legal_safety_acknowledgment))
-            }
-            Spacer(Modifier.height(16.dp))
-            Button(onClick = onAccept, enabled = agreed) { Text(stringResource(R.string.legal_agree_continue)) }
+    val scrollState = rememberScrollState()
+    val scrollFocus = remember { FocusRequester() }
+    val checkboxFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    var controlsFocused by remember { mutableStateOf(false) }
+    // A D-pad / remote has no swipe: verticalScroll alone never takes focus and
+    // handles no keys, so up/down would only move between the checkbox and the
+    // button. Take focus on entry (retrying: a request before layout silently
+    // fails) and scroll on up/down from a preview handler, which fires whether
+    // the column, a control, or nothing yet has focus. While a control is
+    // focused, up/down is left to normal focus movement instead.
+    LaunchedEffect(Unit) {
+        repeat(20) {
+            if (scrollFocus.requestFocus()) return@LaunchedEffect
+            kotlinx.coroutines.delay(50)
         }
     }
+    // A Surface, so text takes the theme's light-on-dark colour (it was black on dark without one).
+    // The whole screen scrolls vertically: a fillMaxSize column with verticalScroll, like LegalScreen,
+    // so the checkbox and button stay reachable on small screens instead of being centred/clipped.
+    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .focusRequester(scrollFocus)
+                .focusable()
+                .onPreviewKeyEvent { e ->
+                    if (controlsFocused || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    val step = with(density) { 240.dp.toPx() }
+                    when (e.key) {
+                        Key.DirectionDown -> {
+                            if (scrollState.canScrollForward) {
+                                scope.launch { scrollState.scrollTo((scrollState.value + step).toInt().coerceIn(0, scrollState.maxValue)) }
+                                true
+                            } else {
+                                // At the bottom: hand focus to the checkbox so it can be ticked.
+                                runCatching { checkboxFocus.requestFocus() }
+                                true
+                            }
+                        }
+                        Key.DirectionUp -> {
+                            if (scrollState.canScrollBackward) {
+                                scope.launch { scrollState.scrollTo((scrollState.value - step).toInt().coerceIn(0, scrollState.maxValue)) }
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        else -> false
+                    }
+                }
+                .verticalScroll(scrollState)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 900.dp).fillMaxWidth()) {
+                Text(stringResource(R.string.misc_openfit), color = MaterialTheme.colorScheme.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.legal_before_you_start), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(16.dp))
+                LegalSections()
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0x14FFFFFF))
+                        .padding(end = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = agreed, onCheckedChange = { agreed = it }, modifier = Modifier.focusRequester(checkboxFocus).onFocusChanged { controlsFocused = it.isFocused })
+                    Text(stringResource(R.string.legal_safety_acknowledgment))
+                }
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = onAccept, enabled = agreed, modifier = Modifier.fillMaxWidth().onFocusChanged { controlsFocused = it.isFocused }) { Text(stringResource(R.string.legal_agree_continue)) }
+            }
+        }
     }
 }
 
 /** Menu → About & legal. */
 @Composable
-fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.settings.AppUpdater? = null) {
+fun LegalScreen(versionName: String, buildTime: String, onBack: () -> Unit, updater: com.ofit.app.settings.AppUpdater? = null) {
     Column(
         Modifier
             .fillMaxSize()
@@ -138,7 +179,7 @@ fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.s
         // left, safety and legal on the right, so the whole width is used.
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                AboutCard(versionName)
+                AboutCard(versionName, buildTime)
                 updater?.let { UpdatesCard(it) }
                 DonateCard()
                 Column(
@@ -175,7 +216,7 @@ fun LegalScreen(versionName: String, onBack: () -> Unit, updater: com.ofit.app.s
 @Composable
 private fun LegalSections() {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Legal.sections.forEach { (title, body) ->
+        Legal.sections.forEach { (titleRes, bodyRes) ->
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -183,9 +224,9 @@ private fun LegalSections() {
                     .background(Color(0x0FFFFFFF))
                     .padding(16.dp),
             ) {
-                Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(titleRes), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
-                Text(body, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(bodyRes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -252,7 +293,7 @@ private fun DonateCard() {
 
 /** About: what OpenFit is, its version and licence, and links to the source on GitHub. */
 @Composable
-private fun AboutCard(versionName: String) {
+private fun AboutCard(versionName: String, buildTime: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
     fun open(url: String) {
@@ -295,7 +336,7 @@ private fun AboutCard(versionName: String) {
             Text(stringResource(R.string.misc_openfit), fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Text(
                 "Open treadmill control: run your treadmill from your own workouts and videos. " +
-                    "Version $versionName · free software under the GNU GPL v3.",
+                    "Version $versionName · Built $buildTime · free software under the GNU GPL v3.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color(0xCCFFFFFF),
             )
