@@ -25,8 +25,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Owns the session and everything the user interface talks to.
@@ -67,6 +69,8 @@ class TreadmillController(context: Context) {
     /** Whether the treadmill connected now is an FTMS one. */
     @Volatile
     private var connectedFtms = false
+    @Volatile
+    private var ftmsInclineFirstTargetSequence = false
     private var ftmsJob: kotlinx.coroutines.Job? = null
 
     /** The current machine state. */
@@ -116,7 +120,7 @@ class TreadmillController(context: Context) {
     /** Drives an FTMS treadmill through the same safety limits as the console (issue #1). */
     private val ftmsSink = com.ofit.protocol.FtmsWorkoutSink(
         // Always the treadmill's current link (a bike that connected takes the old one away).
-        control = com.ofit.protocol.FtmsControl { payload -> sendFtms(payload) },
+        control = com.ofit.protocol.FtmsControl { payload -> sendFtms(payload, "engine") },
         limits = { _limits.value },
         readiness = { holder.state.value.readiness },
         arm = {
@@ -126,6 +130,12 @@ class TreadmillController(context: Context) {
             }
         },
         correction = { _speedCorrection.value },
+        inclineBeforeSpeed = { ftmsInclineFirstTargetSequence },
+        awaitInclineTarget = ::awaitFtmsInclineTarget,
+        targetsBeforeStart = { ftmsInclineFirstTargetSequence },
+        awaitStartupReset = ::awaitFtmsStartupReset,
+        launchStartupReapply = { action -> scope.launch { action() } },
+        onStartupReapplyFailure = { message -> _message.value = message },
     )
 
     private val _speedCorrection = MutableStateFlow(com.ofit.protocol.SpeedCorrection.NONE)
@@ -138,10 +148,79 @@ class TreadmillController(context: Context) {
     @Volatile private var ftmsReportedKph: Double? = null
 
     /** Every command to an FTMS treadmill goes through here, so the last accepted speed is known. */
-    private suspend fun sendFtms(payload: ByteArray): com.ofit.protocol.Ftms.Response {
+    private suspend fun sendFtms(payload: ByteArray, source: String = "unknown"): com.ofit.protocol.Ftms.Response {
         val answer = ftmsTransport.send(payload)
+        // Diagnostic: who wrote what, what the machine answered, and what the app believed it owned.
+        // A speed target the machine ACKs but never applies is otherwise invisible in the log.
+        android.util.Log.i(
+            "ofit-ftms",
+            "write[$source] ${describeFtms(payload)} -> ${answer.result} ownsRun=${ftmsSink.ownsRun} " +
+                "sentKph=$ftmsSentKph reportedKph=$ftmsReportedKph",
+        )
         if (answer.accepted) com.ofit.protocol.Ftms.targetSpeedIn(payload)?.let { ftmsSentKph = it }
         return answer
+    }
+
+    /** A short description of an FTMS control payload, for the diagnostic log in [sendFtms]. */
+    private fun describeFtms(payload: ByteArray): String {
+        if (payload.isEmpty()) return "empty"
+        return when (val opcode = payload[0].toInt() and 0xFF) {
+            0x00 -> "request-control"
+            0x02 -> "set-target-speed(${com.ofit.protocol.Ftms.targetSpeedIn(payload)} kph)"
+            0x03 -> "set-target-incline(${ftmsInclineIn(payload)} %)"
+            0x07 -> "start"
+            0x08 -> if (payload.getOrNull(1)?.toInt() == 0x02) "pause" else "stop"
+            else -> "opcode-0x%02X".format(opcode)
+        }
+    }
+
+    /** The signed 16-bit little-endian incline, in percent, a set-target-inclination command carries. */
+    private fun ftmsInclineIn(payload: ByteArray): Double? {
+        if (payload.size != 3) return null
+        val raw = ((payload[1].toInt() and 0xFF) or ((payload[2].toInt() and 0xFF) shl 8)).toShort()
+        return raw / 10.0
+    }
+
+    private suspend fun awaitFtmsInclineTarget(inclinePercent: Double) {
+        if (!ftmsInclineFirstTargetSequence) return
+        val actualIncline = holder.state.value.actualInclinePercent
+        if (actualIncline != null && kotlin.math.abs(actualIncline - inclinePercent) < 0.051) return
+
+        val status = withTimeoutOrNull(FTMS_TARGET_TIMEOUT_MILLIS) {
+            ftmsTransport.machineStatus.first { update ->
+                update.event == com.ofit.protocol.Ftms.MachineEvent.TARGET_INCLINE_CHANGED &&
+                    update.targetInclinePercent?.let {
+                        kotlin.math.abs(it - inclinePercent) < 0.051
+                    } == true
+            }
+        }
+        if (status == null) {
+            android.util.Log.w(
+                "ofit-ftms",
+                "incline target echo not received for $inclinePercent%; continuing after FTMS success",
+            )
+        }
+    }
+
+    private suspend fun awaitFtmsStartupReset(expectedSpeedKph: Double) {
+        if (!ftmsInclineFirstTargetSequence) return
+        val resetSpeedKph = ftmsTransport.speedRange.value?.min ?: 1.0
+        if (expectedSpeedKph <= resetSpeedKph + 0.05) return
+
+        val reset = withTimeoutOrNull(FTMS_STARTUP_RESET_TIMEOUT_MILLIS) {
+            ftmsTransport.machineStatus.first { update ->
+                update.event == com.ofit.protocol.Ftms.MachineEvent.TARGET_SPEED_CHANGED &&
+                    update.targetSpeedKph?.let {
+                        kotlin.math.abs(it - resetSpeedKph) < 0.051
+                    } == true
+            }
+        }
+        if (reset == null) {
+            android.util.Log.w(
+                "ofit-ftms",
+                "startup speed reset echo not received; reapplying initial targets after timeout",
+            )
+        }
     }
 
     /** The people who use this tablet; each has their own settings, strap and history. */
@@ -344,7 +423,9 @@ class TreadmillController(context: Context) {
         const val SAVED_NAME = "name"
         /** Domyos's own protocol service; a Domyos offering it is not really FTMS (qdomyos-zwift). */
         const val DOMYOS_NATIVE_SERVICE = "49535343-fe7d-4ae5-8fa9-9fafd205e455"
-
+        private const val FTMS_INCLINE_FIRST_DEVICE = "TF04-S001-3530"
+        private const val FTMS_TARGET_TIMEOUT_MILLIS = 3_000L
+        private const val FTMS_STARTUP_RESET_TIMEOUT_MILLIS = 8_000L
         /** Whether the remembered treadmill speaks FTMS (issue #1). */
         const val SAVED_IS_FTMS = "saved_is_ftms"
 
@@ -624,6 +705,8 @@ class TreadmillController(context: Context) {
                         return@onSuccess
                     }
                     _speedCorrection.value = loadSpeedCorrection(device.address)
+                    ftmsInclineFirstTargetSequence =
+                        device.name.equals(FTMS_INCLINE_FIRST_DEVICE, ignoreCase = true)
                     ftmsSentKph = null
                     ftmsReportedKph = null
                     connectedFtms = true
@@ -716,6 +799,7 @@ class TreadmillController(context: Context) {
             ftmsTransport.connectionState.collect { link ->
                 if (link == ConnectionState.DISCONNECTED || link == ConnectionState.FAILED) {
                     connectedFtms = false
+                    ftmsInclineFirstTargetSequence = false
                     workouts.ftmsSink = null
                     holder.update { it.copy(connectionState = link, readiness = MachineReadiness.UNKNOWN, isFtms = false) }
                     ftmsJob?.cancel()
@@ -775,7 +859,7 @@ class TreadmillController(context: Context) {
                 val wanted = _speedCorrection.value.command * sent
                 val before = _speedCorrection.value
                 saveSpeedCorrection(address, outcome.correction)
-                if (outcome.correction.command > before.command) setSpeed(wanted)
+                if (outcome.correction.command > before.command) setSpeed(wanted, "correction")
             }
         }
     }
@@ -1183,11 +1267,13 @@ class TreadmillController(context: Context) {
         }
     }
 
-    /** Set the target speed. */
-    fun setSpeed(kph: Double) {
+    /**
+     * Set the target speed. [source] names the caller in the diagnostic log; it is not shown to users.
+     */
+    fun setSpeed(kph: Double, source: String = "slider") {
         scope.launch {
             if (connectedFtms) {
-                sendFtmsTarget(_limits.value.checkSpeed(kph), com.ofit.protocol.Ftms.setTargetSpeed(_speedCorrection.value.toSend(kph)))
+                sendFtmsTarget(_limits.value.checkSpeed(kph), com.ofit.protocol.Ftms.setTargetSpeed(_speedCorrection.value.toSend(kph)), source)
                 return@launch
             }
             when (val result = session.setSpeed(kph)) {
@@ -1197,11 +1283,13 @@ class TreadmillController(context: Context) {
         }
     }
 
-    /** Set the target incline. */
-    fun setIncline(percent: Double) {
+    /**
+     * Set the target incline. [source] names the caller in the diagnostic log; it is not shown to users.
+     */
+    fun setIncline(percent: Double, source: String = "slider") {
         scope.launch {
             if (connectedFtms) {
-                sendFtmsTarget(_limits.value.checkIncline(percent), com.ofit.protocol.Ftms.setTargetInclination(percent))
+                sendFtmsTarget(_limits.value.checkIncline(percent), com.ofit.protocol.Ftms.setTargetInclination(percent), source)
                 return@launch
             }
             val result = session.setIncline(percent)
@@ -1255,16 +1343,19 @@ class TreadmillController(context: Context) {
     }
 
     /** One FTMS speed or incline target, sent only if the safety limits accept it. */
-    private suspend fun sendFtmsTarget(check: LimitCheck, payload: ByteArray) {
+    private suspend fun sendFtmsTarget(check: LimitCheck, payload: ByteArray, source: String = "slider") {
+        if (source == "slider") ftmsSink.cancelStartupReapply()
         if (check is LimitCheck.Refused) {
+            android.util.Log.i("ofit-ftms", "write[$source] ${describeFtms(payload)} -> never sent, limits refused: ${check.reason.explanation}")
             _message.value = check.reason.explanation
             return
         }
         if (holder.state.value.readiness != MachineReadiness.ARMED) {
+            android.util.Log.i("ofit-ftms", "write[$source] ${describeFtms(payload)} -> never sent, machine is ${holder.state.value.readiness}")
             _message.value = appContext.getString(R.string.ctrl_take_control_first)
             return
         }
-        val answer = runCatching { sendFtms(payload) }
+        val answer = runCatching { sendFtms(payload, source) }
         _message.value = when {
             answer.isFailure -> appContext.getString(R.string.ctrl_no_answer, answer.exceptionOrNull()?.message)
             answer.getOrNull()?.accepted == false -> appContext.getString(R.string.ctrl_refused_change)

@@ -309,6 +309,14 @@
     <string name="ready_to_accept_commands">Gotowy do przyjmowania poleceń</string>
     <string name="unlock_treadmill">Odblokuj bieżnię</string>
     <string name="take_control">Przejmij kontrolę</string>
+    <string name="status_read_only">Tylko obserwacja — przyciski nadal działają</string>
+    <string name="status_locked">Zablokowana — bieżnia wymaga odblokowania</string>
+    <string name="status_unlocked">Odblokowana, jeszcze nie gotowa</string>
+    <string name="status_busy_local">Bieżnia wykonuje własny trening</string>
+    <string name="status_errored">Bieżnia zgłosiła błąd</string>
+    <string name="status_connected_checking">Połączono — sprawdzanie bieżni…</string>
+    <string name="status_not_connected">Nie połączono</string>
+    <string name="status_ceiling">Limit: %1$s, nachylenie %2$s</string>
 
     <!-- Slider / ceiling rows -->
     <string name="slider_row">%1$s: %2$s</string>

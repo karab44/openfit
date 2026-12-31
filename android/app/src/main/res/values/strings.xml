@@ -310,6 +310,14 @@
     <string name="ready_to_accept_commands">Ready to accept commands</string>
     <string name="unlock_treadmill">Unlock the treadmill</string>
     <string name="take_control">Take control</string>
+    <string name="status_read_only">Watching only - the buttons still work</string>
+    <string name="status_locked">Locked - the treadmill needs an unlock</string>
+    <string name="status_unlocked">Unlocked, not yet ready</string>
+    <string name="status_busy_local">The treadmill is running its own workout</string>
+    <string name="status_errored">The treadmill reported an error</string>
+    <string name="status_connected_checking">Connected - checking the treadmill…</string>
+    <string name="status_not_connected">Not connected</string>
+    <string name="status_ceiling">Ceiling: %1$s, %2$s incline</string>
 
     <!-- Slider / ceiling rows -->
     <string name="slider_row">%1$s: %2$s</string>

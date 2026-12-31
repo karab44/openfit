@@ -1145,10 +1145,17 @@ private fun ControlScreen(
     controller: TreadmillController,
     onOpenWorkouts: () -> Unit,
 ) {
-    var speed by remember { mutableStateOf(state.targetSpeedKph ?: 0.0) }
-    var incline by remember { mutableStateOf(state.targetInclinePercent ?: 0.0) }
-    var unlockHex by remember { mutableStateOf("") }
     val units = LocalUnits.current
+    // The slider must not offer a value the machine will refuse. Starting the speed range at 0 let
+    // the user drag below the treadmill's own floor, where checkSpeed refuses the target: the belt
+    // stayed put and nothing said why. Clamped so a bad report cannot invert the range.
+    val speedFloor = minOf(limits.machineMinSpeedKph ?: 0.0, limits.effectiveMaxSpeedKph)
+    val inclineFloor = minOf(limits.machineMinInclinePercent ?: 0.0, limits.effectiveMaxInclinePercent)
+    // Default to the floor rather than to zero: a zero target sits below the machine's minimum and
+    // would be refused at Start.
+    var speed by remember { mutableStateOf(state.targetSpeedKph ?: speedFloor) }
+    var incline by remember { mutableStateOf(state.targetInclinePercent ?: inclineFloor) }
+    var unlockHex by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -1211,19 +1218,21 @@ private fun ControlScreen(
         ) {
             Text(
                 when (state.readiness) {
-                    MachineReadiness.ARMED -> "Ready to accept commands"
-                    MachineReadiness.LOCKED -> "Unlock the treadmill"
-                    else -> "Take control"
+                    MachineReadiness.ARMED -> stringResource(R.string.ready_to_accept_commands)
+                    MachineReadiness.LOCKED -> stringResource(R.string.unlock_treadmill)
+                    else -> stringResource(R.string.take_control)
                 },
             )
         }
 
         SliderRow(
-            label = "Speed",
+            label = stringResource(R.string.speed),
             value = speed,
-            range = 0.0..limits.effectiveMaxSpeedKph,
+            range = speedFloor..limits.effectiveMaxSpeedKph,
             unit = units.speedUnit,
             shown = { units.speedFromKph(it) },
+            // One keypress is one tenth of a display unit, the grid the value is rounded to.
+            step = units.speedToKph(0.1),
             // Whole tenths in the user's unit, so 1.0 mph is exactly that.
             onValueChange = { speed = units.speedToKph(Math.round(units.speedFromKph(it) * 10) / 10.0) },
             // Only a running belt is sent a new speed; before Start the slider just picks one.
@@ -1235,13 +1244,15 @@ private fun ControlScreen(
         )
 
         SliderRow(
-            label = "Incline",
+            label = stringResource(R.string.incline),
             value = incline,
             // The machine's own lowest incline (0 % on the T 6.5, which has no decline), in half-percent
             // steps: a slider value of -0.008 % was refused by the console.
-            range = (limits.machineMinInclinePercent ?: 0.0)..limits.effectiveMaxInclinePercent,
+            range = inclineFloor..limits.effectiveMaxInclinePercent,
             unit = "%",
             shown = { it },
+            // Half a percent, the grid the value is rounded to.
+            step = 0.5,
             onValueChange = { incline = Math.round(it * 2) / 2.0 },
             // The same half-percent steps the slider shows (it sent a raw 1.49 for "1.5").
             onCommit = { if (state.workoutMode == WorkoutMode.RUNNING) controller.setIncline(Math.round(it * 2) / 2.0) },
@@ -1276,16 +1287,20 @@ private fun StatusCard(state: TreadmillState, limits: SafetyLimits) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = when (state.readiness) {
-                    MachineReadiness.ARMED -> "Ready to accept commands"
-                    MachineReadiness.READ_ONLY -> "Watching only - the buttons still work"
-                    MachineReadiness.LOCKED -> "Locked - the treadmill needs an unlock"
-                    MachineReadiness.UNLOCKED -> "Unlocked, not yet ready"
-                    MachineReadiness.BUSY_LOCAL -> "The treadmill is running its own workout"
-                    MachineReadiness.ERRORED -> "The treadmill reported an error"
+                    MachineReadiness.ARMED -> stringResource(R.string.ready_to_accept_commands)
+                    MachineReadiness.READ_ONLY -> stringResource(R.string.status_read_only)
+                    MachineReadiness.LOCKED -> stringResource(R.string.status_locked)
+                    MachineReadiness.UNLOCKED -> stringResource(R.string.status_unlocked)
+                    MachineReadiness.BUSY_LOCAL -> stringResource(R.string.status_busy_local)
+                    MachineReadiness.ERRORED -> stringResource(R.string.status_errored)
                     // Linked but the handshake is still running: "Not connected" here contradicted
                     // the "Connected" message above it (seen on the tablet).
                     MachineReadiness.UNKNOWN ->
-                        if (state.connectionState == ConnectionState.CONNECTED) "Connected - checking the treadmill…" else "Not connected"
+                        if (state.connectionState == ConnectionState.CONNECTED) {
+                            stringResource(R.string.status_connected_checking)
+                        } else {
+                            stringResource(R.string.status_not_connected)
+                        }
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -1293,8 +1308,11 @@ private fun StatusCard(state: TreadmillState, limits: SafetyLimits) {
                 Text(stringResource(R.string.label_serial, it), style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                text = "Ceiling: ${units.speedText(limits.effectiveMaxSpeedKph)}, " +
-                    "${limits.effectiveMaxInclinePercent} % incline",
+                text = stringResource(
+                    R.string.status_ceiling,
+                    units.speedText(limits.effectiveMaxSpeedKph),
+                    "${limits.effectiveMaxInclinePercent} %",
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -1349,6 +1367,7 @@ private fun SliderRow(
     range: ClosedFloatingPointRange<Double>,
     unit: String,
     shown: (Double) -> Double,
+    step: Double,
     onValueChange: (Double) -> Unit,
     onCommit: (Double) -> Unit,
 ) {
@@ -1356,6 +1375,16 @@ private fun SliderRow(
     // from here, not from `value` (which sent 0 when the slider was let go).
     val latest = remember { DoubleArray(1) }
     latest[0] = value
+    // Material3 moves the value by range / (steps + 1) per arrow key, and defaults to range / 100.
+    // On a 0..15 % incline that is 0.15 %, which the half-percent rounding in onValueChange snaps
+    // straight back to the same value, so the remote could never push the thumb off the floor.
+    // Derive the count from the grid the value is rounded to, so one keypress is one visible step.
+    val width = range.endInclusive - range.start
+    val steps = if (step > 0.0 && width > 0.0) {
+        (Math.round(width / step) - 1).toInt().coerceAtLeast(0)
+    } else {
+        0
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.slider_format, label, shown(value), unit), style = MaterialTheme.typography.titleSmall)
         Slider(
@@ -1367,6 +1396,7 @@ private fun SliderRow(
             },
             onValueChangeFinished = { onCommit(latest[0]) },
             valueRange = range.start.toFloat()..range.endInclusive.toFloat(),
+            steps = steps,
         )
     }
 }

@@ -1,6 +1,8 @@
 package com.ofit.protocol
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -101,7 +103,131 @@ class FtmsTreadmillTest {
         assertTrue(s.applyStep(6.0, 0.0))
         // Incline 0 is sent, not skipped (the fork skipped it, which left the deck up).
         assertEquals(listOf(0x07, 0x02, 0x03, 0x02, 0x03), fake.ops())
+        assertEquals(Ftms.setTargetSpeed(6.0).toList(), fake.sent[fake.sent.lastIndex - 1].toList())
         assertEquals(Ftms.setTargetInclination(0.0).toList(), fake.sent.last().toList())
+    }
+
+    @Test
+    fun `incline-first devices settle changed incline before speed and skip repeated incline`() = runBlocking {
+        val fake = FakeTreadmill()
+        val settledInclines = mutableListOf<Double>()
+        val s = FtmsWorkoutSink(
+            fake,
+            { limits },
+            { MachineReadiness.ARMED },
+            inclineBeforeSpeed = { true },
+            awaitInclineTarget = { settledInclines += it },
+        )
+
+        assertTrue(s.startWorkout(5.0, 3.0))
+        assertTrue(s.applyStep(6.0, 3.0))
+
+        assertEquals(listOf(0x07, 0x03, 0x02, 0x02), fake.ops())
+        assertEquals(listOf(3.0), settledInclines)
+    }
+
+    @Test
+    fun `startup targets are staged before Start and replayed after the startup reset`() = runBlocking {
+        val fake = FakeTreadmill()
+        val events = mutableListOf<String>()
+        val reapply = mutableListOf<suspend () -> Unit>()
+        val s = FtmsWorkoutSink(
+            fake,
+            { limits },
+            { MachineReadiness.ARMED },
+            inclineBeforeSpeed = { true },
+            awaitInclineTarget = { events += "incline:$it" },
+            targetsBeforeStart = { true },
+            awaitStartupReset = { events += "reset:$it" },
+            launchStartupReapply = { action -> reapply += action },
+        )
+
+        assertTrue(s.startWorkout(5.0, 3.0))
+        assertEquals(listOf(0x03, 0x02, 0x07), fake.ops())
+        assertEquals(1, reapply.size)
+        reapply.single().invoke()
+
+        assertEquals(listOf(0x03, 0x02, 0x07, 0x03, 0x02), fake.ops())
+        assertEquals(listOf("incline:3.0", "reset:5.0", "incline:3.0"), events)
+    }
+
+    @Test
+    fun `stopping during startup reset wait prevents target replay`() = runBlocking {
+        val fake = FakeTreadmill()
+        val waitStarted = CompletableDeferred<Unit>()
+        val releaseWait = CompletableDeferred<Unit>()
+        val reapply = mutableListOf<suspend () -> Unit>()
+        val s = FtmsWorkoutSink(
+            fake,
+            { limits },
+            { MachineReadiness.ARMED },
+            inclineBeforeSpeed = { true },
+            awaitInclineTarget = {},
+            targetsBeforeStart = { true },
+            awaitStartupReset = {
+                waitStarted.complete(Unit)
+                releaseWait.await()
+            },
+            launchStartupReapply = { action -> reapply += action },
+        )
+
+        assertTrue(s.startWorkout(5.0, 3.0))
+        val applying = async { reapply.single().invoke() }
+        waitStarted.await()
+        assertTrue(s.stopWorkout())
+        releaseWait.complete(Unit)
+
+        applying.await()
+        assertEquals(listOf(0x03, 0x02, 0x07, 0x08), fake.ops())
+    }
+
+    @Test
+    fun `manual target change cancels queued startup replay`() = runBlocking {
+        val fake = FakeTreadmill()
+        val events = mutableListOf<String>()
+        val reapply = mutableListOf<suspend () -> Unit>()
+        val s = FtmsWorkoutSink(
+            fake,
+            { limits },
+            { MachineReadiness.ARMED },
+            inclineBeforeSpeed = { true },
+            awaitInclineTarget = {},
+            targetsBeforeStart = { true },
+            awaitStartupReset = { events += "wait" },
+            launchStartupReapply = { action -> reapply += action },
+        )
+
+        assertTrue(s.startWorkout(5.0, 3.0))
+        s.cancelStartupReapply()
+        reapply.single().invoke()
+
+        assertEquals(listOf(0x03, 0x02, 0x07), fake.ops())
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun `a stop during incline settling prevents the queued speed write`() = runBlocking {
+        val fake = FakeTreadmill()
+        val waitStarted = CompletableDeferred<Unit>()
+        val releaseWait = CompletableDeferred<Unit>()
+        val s = FtmsWorkoutSink(
+            fake,
+            { limits },
+            { MachineReadiness.ARMED },
+            inclineBeforeSpeed = { true },
+            awaitInclineTarget = {
+                waitStarted.complete(Unit)
+                releaseWait.await()
+            },
+        )
+
+        val starting = async { s.startWorkout(5.0, 3.0) }
+        waitStarted.await()
+        assertTrue(s.stopWorkout())
+        releaseWait.complete(Unit)
+
+        assertFalse(starting.await())
+        assertEquals(listOf(0x07, 0x03, 0x08), fake.ops())
     }
 
     @Test
@@ -140,7 +266,7 @@ class FtmsTreadmillTest {
     }
 
     @Test
-    fun `pause then the next step resumes with start before the targets`() = runBlocking {
+    fun `pause then the next step resumes before speed and incline targets`() = runBlocking {
         val fake = FakeTreadmill()
         val s = sink(fake)
         s.startWorkout(5.0, 0.0)
@@ -153,11 +279,11 @@ class FtmsTreadmillTest {
     }
 
     @Test
-    fun `a refused target stops the belt, and a refused step is a failure, not ignored`() = runBlocking {
+    fun `a refused initial target stops the belt, and a refused step is a failure`() = runBlocking {
         val fake = FakeTreadmill(refuse = setOf(0x03))
         val s = sink(fake)
         assertFalse(s.startWorkout(5.0, 2.0))
-        assertEquals(Ftms.stop().toList(), fake.sent.last().toList())
+        assertEquals(listOf(0x07, 0x02, 0x03, 0x08), fake.ops())
         assertTrue(s.lastRefusal!!.contains("refused"))
         fake.refuse = setOf(0x02)
         assertFalse(sink(fake).applyStep(5.0, 0.0))
