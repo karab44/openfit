@@ -7,6 +7,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Close
 
@@ -1392,6 +1394,8 @@ private fun HudProgressBar(snapshot: WorkoutEngineSnapshot, modifier: Modifier =
     val share = dragShare ?: (snapshot.totalElapsedMillis.toFloat() / total).coerceIn(0f, 1f)
     val currentTotal by androidx.compose.runtime.rememberUpdatedState(total)
     val active by androidx.compose.runtime.rememberUpdatedState(snapshot.isActive)
+    // Captured here: a focus handler cannot read a CompositionLocal itself.
+    val seekFocused = com.ofit.app.ui.theme.LocalSeekFocused.current
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -1411,6 +1415,8 @@ private fun HudProgressBar(snapshot: WorkoutEngineSnapshot, modifier: Modifier =
             Modifier
                 .weight(1f)
                 .height(36.dp)
+                // Left and right skip 30 s here, so the app root's left-edge handling leaves them alone.
+                .onFocusChanged { seekFocused.value = it.isFocused }
                 // A TV remote (issue #2): focus the bar, then left and right skip 30 s.
                 .onKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || !active) return@onKeyEvent false

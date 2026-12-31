@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -101,6 +104,12 @@ fun ProfileSelectionScreen(
     var editMode by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Profile?>(null) }
     var adding by remember { mutableStateOf(false) }
+    // The header Row is an overlay sibling of the scrollable picker, and D-pad focus search
+    // never crosses from it into the cards (focus stayed trapped on the two top buttons), so
+    // wire the crossing explicitly: Down from either header button lands on the first card,
+    // Up from the first card returns to the menu button.
+    val menuFocus = remember { FocusRequester() }
+    val firstCard = remember { FocusRequester() }
 
     // The menu stays reachable here too (top left), like every other screen.
     // A soft glow in the theme colour behind the picker (Lane 1b "exciting screen" pass).
@@ -116,10 +125,12 @@ fun ProfileSelectionScreen(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        com.ofit.app.ui.MenuButton()
+        com.ofit.app.ui.MenuButton(
+            modifier = Modifier.focusRequester(menuFocus).focusProperties { down = firstCard },
+        )
         // In edit mode, back leaves editing; otherwise it goes back.
-        if (editMode) com.ofit.app.ui.BackButton(onClick = { editMode = false })
-        else onBack?.let { com.ofit.app.ui.BackButton(onClick = it) }
+        if (editMode) com.ofit.app.ui.BackButton(onClick = { editMode = false }, modifier = Modifier.focusProperties { down = firstCard; right = firstCard })
+        else onBack?.let { com.ofit.app.ui.BackButton(onClick = it, modifier = Modifier.focusProperties { down = firstCard; right = firstCard }) }
     }
     Column(
         // Scrolls where it does not fit: on a phone on its side "Edit profiles" was out of reach (issue #6).
@@ -140,16 +151,22 @@ fun ProfileSelectionScreen(
             horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            profiles.forEach { profile ->
+            profiles.forEachIndexed { index, profile ->
                 ProfileCard(
                     profile = profile,
                     selected = profile.id == current.id,
                     editMode = editMode,
                     onClick = { if (editMode) editing = profile else onSelect(profile) },
+                    focusRequester = if (index == 0) firstCard else null,
+                    upFocus = if (index == 0) menuFocus else null,
                 )
             }
             if (profiles.size < MAX_PROFILES) {
-                AddProfileCard(onClick = { adding = true })
+                AddProfileCard(
+                    onClick = { adding = true },
+                    focusRequester = if (profiles.isEmpty()) firstCard else null,
+                    upFocus = if (profiles.isEmpty()) menuFocus else null,
+                )
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -198,11 +215,14 @@ fun ProfileSelectionScreen(
 }
 
 @Composable
-private fun ProfileCard(profile: Profile, selected: Boolean, editMode: Boolean, onClick: () -> Unit) {
+private fun ProfileCard(profile: Profile, selected: Boolean, editMode: Boolean, onClick: () -> Unit, focusRequester: FocusRequester? = null, upFocus: FocusRequester? = null) {
+    var modifier = Modifier
+        .width(210.dp)
+        .clip(RoundedCornerShape(24.dp))
+    if (focusRequester != null) modifier = modifier.focusRequester(focusRequester)
+    if (upFocus != null) modifier = modifier.focusProperties { up = upFocus }
     Column(
-        modifier = Modifier
-            .width(210.dp)
-            .clip(RoundedCornerShape(24.dp))
+        modifier = modifier
             .clickable(onClick = onClick)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -234,11 +254,14 @@ private fun ProfileCard(profile: Profile, selected: Boolean, editMode: Boolean, 
 }
 
 @Composable
-private fun AddProfileCard(onClick: () -> Unit) {
+private fun AddProfileCard(onClick: () -> Unit, focusRequester: FocusRequester? = null, upFocus: FocusRequester? = null) {
+    var modifier = Modifier
+        .width(210.dp)
+        .clip(RoundedCornerShape(24.dp))
+    if (focusRequester != null) modifier = modifier.focusRequester(focusRequester)
+    if (upFocus != null) modifier = modifier.focusProperties { up = upFocus }
     Column(
-        modifier = Modifier
-            .width(210.dp)
-            .clip(RoundedCornerShape(24.dp))
+        modifier = modifier
             .clickable(onClick = onClick)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

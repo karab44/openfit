@@ -1,9 +1,11 @@
 package com.ofit.app.ui.theme
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusDirection
@@ -17,6 +19,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+
+/**
+ * Focus is on an element that takes the left/right arrows for itself (a text field, a slider, the
+ * workout's seek bar). The app root's left-edge handling must leave those keys alone. One state per
+ * kind, so a focus move between two of them cannot leave a stale value behind.
+ */
+val LocalTextFieldFocused = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
+val LocalSliderFocused = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
+val LocalSeekFocused = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
 
 /**
  * A text field on a TV remote (issue #2). Moving the remote's focus through a search box must not
@@ -33,9 +44,12 @@ fun Modifier.remoteTextField(): Modifier = composed {
     val keyboard = LocalSoftwareKeyboardController.current
     val inputMode = LocalInputModeManager.current
     val focusManager = LocalFocusManager.current
+    // Captured here: a focus handler cannot read a CompositionLocal itself.
+    val textFieldFocused = LocalTextFieldFocused.current
     var typing by remember { mutableStateOf(false) }
     this
         .onFocusChanged { state ->
+            textFieldFocused.value = state.isFocused
             if (!state.isFocused) typing = false
             else if (inputMode.inputMode == InputMode.Keyboard && !typing) keyboard?.hide()
         }
@@ -80,8 +94,12 @@ fun Modifier.remoteTextField(): Modifier = composed {
 fun Modifier.remoteSlider(): Modifier = composed {
     val inputMode = LocalInputModeManager.current
     val focusManager = LocalFocusManager.current
-    this.onPreviewKeyEvent { e ->
-        if (inputMode.inputMode != InputMode.Keyboard) return@onPreviewKeyEvent false
+    // Captured here: a focus handler cannot read a CompositionLocal itself.
+    val sliderFocused = LocalSliderFocused.current
+    this
+        .onFocusChanged { sliderFocused.value = it.isFocused }
+        .onPreviewKeyEvent { e ->
+            if (inputMode.inputMode != InputMode.Keyboard) return@onPreviewKeyEvent false
         val direction = when (e.key) {
             Key.DirectionUp -> FocusDirection.Up
             Key.DirectionDown -> FocusDirection.Down

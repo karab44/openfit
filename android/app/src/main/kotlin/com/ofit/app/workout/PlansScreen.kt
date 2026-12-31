@@ -3,6 +3,7 @@ import androidx.compose.ui.res.stringResource
 import com.ofit.app.R
 
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -108,11 +109,16 @@ fun PlansScreen(
 @Composable
 private fun PlanCard(plan: TrainingPlans.Plan, onPick: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
+    // The plan in focus: while its Choose button holds D-pad focus, the whole card takes the
+    // 3dp white frame other selected elements use (QuickStart, Trails); at rest it keeps the
+    // 1dp faint frame, so the focused one stands out.
+    var focused by remember(plan.id) { mutableStateOf(false) }
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .border(if (focused) 3.dp else 1.dp, if (focused) Color.White else Color(0x33FFFFFF), RoundedCornerShape(24.dp))
             .focusProperties { canFocus = false } // TV remote: the Choose button does the same (issue #2)
             .clickable(onClick = onPick)
             .padding(20.dp),
@@ -140,7 +146,7 @@ private fun PlanCard(plan: TrainingPlans.Plan, onPick: () -> Unit) {
             }
             Text(stringResource(R.string.weeks_sessions_format, plan.weeks, plan.sessionsPerWeek, length), color = Color(0x99FFFFFF))
         }
-        Button(onClick = onPick, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(stringResource(R.string.action_choose)) }
+        Button(onClick = onPick, modifier = Modifier.onFocusChanged { focused = it.isFocused }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(stringResource(R.string.action_choose)) }
     }
 }
 
@@ -210,6 +216,8 @@ private fun PlanSetup(plan: TrainingPlans.Plan, onCancel: () -> Unit, onConfirm:
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            // The plan in focus: same 3dp white frame as other selected elements (QuickStart, Trails).
+            .border(3.dp, Color.White, RoundedCornerShape(24.dp))
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -245,6 +253,8 @@ private fun FollowedPlan(
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(accent.copy(alpha = 0.35f), Color(0xFF1A1A1A))))
+            // The plan in focus: same 3dp white frame as other selected elements (QuickStart, Trails).
+            .border(3.dp, Color.White, RoundedCornerShape(24.dp))
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

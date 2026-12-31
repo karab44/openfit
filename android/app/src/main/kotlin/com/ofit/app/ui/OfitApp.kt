@@ -1,5 +1,8 @@
 package com.ofit.app.ui
 
+import com.ofit.app.ui.theme.LocalSeekFocused
+import com.ofit.app.ui.theme.LocalSliderFocused
+import com.ofit.app.ui.theme.LocalTextFieldFocused
 import com.ofit.app.ui.theme.focusScrollReporter
 import com.ofit.app.ui.theme.remoteSlider
 import com.ofit.app.ui.theme.remoteTextField
@@ -57,7 +60,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.platform.LocalContext
@@ -261,6 +272,9 @@ fun OfitApp(
     // The menu is on every screen (user request). From a running workout, leaving asks first.
     val menuAllowed = true
     val openMenu: (() -> Unit)? = if (menuAllowed) ({ drawerScope.launch { drawerState.open() } }) else null
+    // The screen's own focus: where focus goes when the menu shuts, and when a screen opens with
+    // nothing focused. Declared here so the drawer can hand it back on Right.
+    val screenFocus = remember { FocusRequester() }
     // Back closes the open menu; on Home it left the app instead (a TV remote's Back, issue #4).
     BackHandler(enabled = drawerState.targetValue == androidx.compose.material3.DrawerValue.Open) {
         drawerScope.launch { drawerState.close() }
@@ -304,11 +318,18 @@ fun OfitApp(
                     appSize = appSize,
                     onAppSize = controller.settings::setAppSize,
                     open = drawerState.targetValue == androidx.compose.material3.DrawerValue.Open,
+                    onClose = { drawerScope.launch { drawerState.close() } },
+                    screenFocus = screenFocus,
                 )
             }
         },
     ) {
-    CompositionLocalProvider(LocalOpenMenu provides openMenu) {
+    CompositionLocalProvider(
+        LocalOpenMenu provides openMenu,
+        LocalTextFieldFocused provides remember { mutableStateOf(false) },
+        LocalSliderFocused provides remember { mutableStateOf(false) },
+        LocalSeekFocused provides remember { mutableStateOf(false) },
+    ) {
     // A TV remote needs somewhere to start (issue #4). When the screen changes, the button that had
     // focus goes with it, and from nothing focused Up and Down did nothing (only Left and Right found
     // the new screen), so the remote looked dead. With the remote in use (never with touch), a screen
@@ -317,18 +338,35 @@ fun OfitApp(
     // closed menu, whose items stay composed off to the side.
     val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
     var screenHasFocus by remember { mutableStateOf(false) }
-    val screenFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(screen) {
         if (inputModes.inputMode != androidx.compose.ui.input.InputMode.Keyboard) return@LaunchedEffect
         // Let the new screen compose and lay out first.
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         if (!screenHasFocus) screenFocus.requestFocus()
     }
+    // Captured here, during composition: a key handler cannot read a CompositionLocal itself.
+    val focusManager = LocalFocusManager.current
+    val textFieldFocused = LocalTextFieldFocused.current
+    val sliderFocused = LocalSliderFocused.current
+    val seekFocused = LocalSeekFocused.current
     Surface(
         modifier = Modifier.fillMaxSize()
             .onFocusChanged { screenHasFocus = it.hasFocus }
             .focusRequester(screenFocus)
-            .focusGroup(),
+            .focusGroup()
+            .onPreviewKeyEvent { e ->
+                // Left off the left edge of a screen opens the hamburger menu, instead of losing
+                // the selection. Only when nothing is to the left at all, and never while a text
+                // field, slider or seek bar has the arrows for itself. The drawer has its own
+                // focus, so this never fires while it is open.
+                if (e.key != Key.DirectionLeft || drawerState.targetValue == androidx.compose.material3.DrawerValue.Open ||
+                    textFieldFocused.value || sliderFocused.value || seekFocused.value
+                ) return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyDown && !focusManager.moveFocus(FocusDirection.Left)) {
+                    openMenu?.invoke()
+                }
+                true
+            },
     ) {
         when (screen) {
             AppScreen.Home -> HomeScreen(
